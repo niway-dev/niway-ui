@@ -6,6 +6,10 @@ pre-commit:
   jobs:
     - name: format
       glob: "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css,md,mdx}"
+      # public/r is `shadcn build` output; formatting it would break the
+      # freshness check (`shadcn build && git diff --exit-code public/r`).
+      exclude:
+        - "public/r/*"
       run: bunx oxfmt --write {staged_files}
       stage_fixed: true
     - name: lint

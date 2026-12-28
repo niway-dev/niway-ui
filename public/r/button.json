@@ -3,8 +3,13 @@
   "name": "button",
   "title": "Button",
   "description": "Button on Base UI useRender + mergeProps with StyleX variants, a separate hover layer and a type=\"button\" default.",
-  "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
-  "registryDependencies": ["@niway/tokens"],
+  "dependencies": [
+    "@base-ui/react",
+    "@stylexjs/stylex"
+  ],
+  "registryDependencies": [
+    "@niway/tokens"
+  ],
   "files": [
     {
       "path": "registry/ui/button.tsx",

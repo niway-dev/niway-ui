@@ -3,8 +3,12 @@
   "name": "popup",
   "title": "Popup",
   "description": "Shared floating-surface styles, option rows, modal scrim and the dialog-aware layer used by portaled components.",
-  "dependencies": ["@stylexjs/stylex"],
-  "registryDependencies": ["@niway/tokens"],
+  "dependencies": [
+    "@stylexjs/stylex"
+  ],
+  "registryDependencies": [
+    "@niway/tokens"
+  ],
   "files": [
     {
       "path": "registry/lib/popup.tsx",

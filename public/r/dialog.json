@@ -3,8 +3,16 @@
   "name": "dialog",
   "title": "Dialog",
   "description": "Modal dialog on Base UI with styled parts, state via data-attribute keys, focus return and an optional portaled container.",
-  "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
-  "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button"],
+  "dependencies": [
+    "@base-ui/react",
+    "@stylexjs/stylex",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@niway/tokens",
+    "@niway/popup",
+    "@niway/button"
+  ],
   "files": [
     {
       "path": "registry/ui/dialog.tsx",

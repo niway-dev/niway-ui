@@ -3,8 +3,15 @@
   "name": "select",
   "title": "Select",
   "description": "Select on Base UI styled with StyleX: highlighted and disabled rows via data attributes, dialog-aware stacking and an optional portaled container.",
-  "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
-  "registryDependencies": ["@niway/tokens", "@niway/popup"],
+  "dependencies": [
+    "@base-ui/react",
+    "@stylexjs/stylex",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@niway/tokens",
+    "@niway/popup"
+  ],
   "files": [
     {
       "path": "registry/ui/select.tsx",
