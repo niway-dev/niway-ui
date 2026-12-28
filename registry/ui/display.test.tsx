@@ -15,7 +15,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner, type SpinnerProps } from "@/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/table";
 
 afterEach(cleanup);
+
+// @ts-expect-error SpinnerProps omits className; overrides use style with a StyleX style
+const spinnerWithClassName: SpinnerProps = { className: "x" };
+void spinnerWithClassName;
 
 describe("Badge", () => {
   it("renders each variant with data-variant and supports render targets", () => {

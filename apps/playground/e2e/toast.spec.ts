@@ -93,6 +93,16 @@ test("toasts over the limit are hidden instead of leaving dead buttons", async (
   await expect(toastByTitle(page, "Overflow 4")).toBeVisible();
 });
 
+test("Toaster timeout Infinity keeps toasts open", async ({ page }) => {
+  await page.goto("/?persistent=1");
+  await page.getByRole("button", { name: "Plain toast" }).click();
+  const toast = toastByTitle(page, "Copied to clipboard");
+  await expect(toast).toBeVisible();
+  await settleToasts(page);
+  await page.waitForTimeout(800);
+  await expect(toast).toBeVisible();
+});
+
 test("a toast with duration Infinity stays open", async ({ page }) => {
   await page.getByRole("button", { name: "Infinite toast" }).click();
   const toast = toastByTitle(page, "Stays open");

@@ -54,12 +54,15 @@ function MenuFixture({ onAction }: { onAction: (action: string) => void }) {
           <DropdownMenuRadioItem value="a">Option A</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="b">Option B</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>More tools</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuItem>Sub item</DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <DropdownMenuGroup>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>More tools</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuLabel>Submenu label</DropdownMenuLabel>
+              <DropdownMenuItem>Sub item</DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -157,10 +160,84 @@ describe("DropdownMenu", () => {
     subTrigger.focus();
     await user.keyboard("{ArrowRight}");
     expect(await screen.findByRole("menuitem", { name: "Sub item" })).toBeTruthy();
+    // A loose label inside the submenu must not take over the outer group's name.
+    expect(screen.getByRole("group", { name: "Account" })).toBeTruthy();
+    const submenuLabel = screen.getByText("Submenu label");
+    expect(submenuLabel.getAttribute("aria-hidden")).toBeNull();
   });
 });
 
 describe("Toast", () => {
+  it("queues only before the first mount, keeps queued promise loading open, and stops after unmount", async () => {
+    let resolvePromise!: (value: string) => void;
+    const promise = new Promise<string>((resolve) => {
+      resolvePromise = resolve;
+    });
+    const originalWindow = globalThis.window;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: undefined,
+      writable: true,
+    });
+    try {
+      toast.info("Server toast", { duration: 0 });
+    } finally {
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: originalWindow,
+        writable: true,
+      });
+    }
+    act(() => {
+      toast.info("Early toast", { duration: 0 });
+    });
+    const promiseToast = toast.promise(promise, {
+      error: "Queued failed",
+      loading: "Queued loading",
+      success: "Queued loaded",
+    });
+
+    const { unmount } = render(<Toaster timeout={50} />);
+    expect(await screen.findByRole("dialog", { name: "Early toast" })).toBeTruthy();
+    const loading = await screen.findByRole("dialog", { name: "Queued loading" });
+    expect(loading.getAttribute("data-type")).toBe("loading");
+    expect(screen.queryByRole("dialog", { name: "Server toast" })).toBeNull();
+
+    // The queued loading toast has timeout 0, so the provider timeout cannot close it early.
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(screen.getByRole("dialog", { name: "Queued loading" })).toBeTruthy();
+
+    await act(async () => {
+      resolvePromise("ok");
+      await promiseToast;
+    });
+    const loaded = await screen.findByRole("dialog", { name: "Queued loaded" });
+    expect(loaded.getAttribute("data-type")).toBe("success");
+    // Once settled, it clears timeout 0 and uses the provider timeout again.
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Queued loaded" })).toBeNull();
+    });
+
+    // After the last Toaster unmounts, calls are no longer queued without bound.
+    unmount();
+    act(() => {
+      toast.info("After unmount", { duration: 0 });
+    });
+    render(<Toaster timeout={50} />);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(screen.queryByRole("dialog", { name: "After unmount" })).toBeNull();
+  });
+
+  it("keeps toasts open when the Toaster timeout is Infinity", async () => {
+    render(<Toaster timeout={Infinity} />);
+    act(() => {
+      toast.info("Provider persistent");
+    });
+    expect(await screen.findByRole("dialog", { name: "Provider persistent" })).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole("dialog", { name: "Provider persistent" })).toBeTruthy();
+  });
+
   it("shows a success toast from the module helper and closes it from the close button", async () => {
     const user = userEvent.setup();
     render(<Toaster closeLabel="Dismiss" richColors />);
@@ -217,36 +294,6 @@ describe("Toast", () => {
     await user.click(screen.getByRole("button", { name: "Keep open" }));
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog", { name: "Sticky error" })).toBe(toastRoot);
-  });
-
-  it("replays toasts fired before the Toaster mounts", async () => {
-    act(() => {
-      toast.info("Early toast", { duration: 0 });
-    });
-    expect(screen.queryByRole("dialog", { name: "Early toast" })).toBeNull();
-    render(<Toaster />);
-    expect(await screen.findByRole("dialog", { name: "Early toast" })).toBeTruthy();
-  });
-
-  it("does not queue toasts without a window (server render)", async () => {
-    const originalWindow = globalThis.window;
-    Object.defineProperty(globalThis, "window", {
-      configurable: true,
-      value: undefined,
-      writable: true,
-    });
-    try {
-      toast.info("Server toast", { duration: 0 });
-    } finally {
-      Object.defineProperty(globalThis, "window", {
-        configurable: true,
-        value: originalWindow,
-        writable: true,
-      });
-    }
-    render(<Toaster />);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByRole("dialog", { name: "Server toast" })).toBeNull();
   });
 
   it("shows a loading icon while toast.promise is pending and a success icon after", async () => {

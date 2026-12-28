@@ -73,6 +73,11 @@ test("labels name their menu groups, loose labels render, link items are not und
   await expect(subContent(page)).toBeVisible();
   await expect(moreTools).toHaveAttribute("data-popup-open", "");
   await expect.poll(() => backgroundColor(moreTools)).toBe("rgb(244, 244, 245)");
+  // The loose label inside the submenu must not take over the outer group's name.
+  await expect(page.getByRole("group", { name: "My account" })).toBeVisible();
+  const submenuLabel = subContent(page).getByText("Submenu label");
+  await expect(submenuLabel).toBeVisible();
+  expect(await submenuLabel.getAttribute("aria-hidden")).toBeNull();
 });
 
 test("keyboard opens, moves the highlight and Enter selects the highlighted item", async ({
@@ -150,21 +155,23 @@ test("disabled items ignore activation, checkbox and radio items toggle without 
   await expect(menu).toBeVisible();
 });
 
-test("radio items change selection and a submenu opens and activates its item", async ({
+test("radio items change selection and a submenu opens on hover and activates its item", async ({
   page,
 }) => {
-  await openMenu(page);
+  const menu = await openMenu(page);
   const radioA = page.getByRole("menuitemradio", { name: "Compact" });
   const radioB = page.getByRole("menuitemradio", { name: "Comfortable" });
   await expect(radioB).toHaveAttribute("aria-checked", "true");
   await radioA.click();
   await expect(radioA).toHaveAttribute("aria-checked", "true");
   await expect(radioB).toHaveAttribute("aria-checked", "false");
-  await expect(menuContent(page)).toBeVisible();
+  await expect(menu).toBeVisible();
 
+  // Wait for the popup transition to settle before pointer hover.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
+  await expect.poll(() => menu.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
   const moreTools = page.getByRole("menuitem", { name: "More tools" });
-  await moreTools.focus();
-  await page.keyboard.press("ArrowRight");
+  await moreTools.hover();
   await expect(subContent(page)).toBeVisible();
   const subItem = page.getByRole("menuitem", { name: "Sub tool" });
   await expect(subItem).toBeVisible();

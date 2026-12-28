@@ -205,16 +205,19 @@ type QueuedToast = {
 // is shared across requests, so nothing may be stored for a later request.
 const queuedToasts: QueuedToast[] = [];
 let mountedToasters = 0;
+let hasMountedToaster = false;
 let toastSequence = 0;
 
 const nextToastId = () => `niway-toast-${++toastSequence}`;
+const normalizeTimeout = (value: number | undefined) => (value === Infinity ? 0 : value);
+const shouldQueue = () =>
+  typeof window !== "undefined" && mountedToasters === 0 && !hasMountedToaster;
 
 function addToastNow(type: string, title: React.ReactNode, options: ToastOptions = {}): string {
   const { action, duration, timeout, ...rest } = options;
-  const requestedTimeout = timeout ?? duration;
   // Base UI treats timeout 0 as "never auto-dismiss"; setTimeout(Infinity)
   // overflows and fires at once, so map sonner's Infinity to 0.
-  const resolvedTimeout = requestedTimeout === Infinity ? 0 : requestedTimeout;
+  const resolvedTimeout = normalizeTimeout(timeout ?? duration);
   let toastId = options.id ?? "";
   const actionProps = action
     ? {
@@ -238,7 +241,7 @@ function addToastNow(type: string, title: React.ReactNode, options: ToastOptions
 }
 
 function addToast(type: string, title: React.ReactNode, options: ToastOptions = {}): string {
-  if (mountedToasters === 0 && typeof window !== "undefined") {
+  if (shouldQueue()) {
     const id = options.id ?? nextToastId();
     queuedToasts.push({ id, options: { ...options, id }, title, type });
     return id;
@@ -292,15 +295,22 @@ const toast: ToastFn = Object.assign(
       toastManager.close(toastId);
     },
     promise: <T,>(promiseValue: Promise<T>, options: ToastPromiseOptions<T>) => {
-      if (mountedToasters === 0 && typeof window !== "undefined") {
+      if (shouldQueue()) {
         const id = nextToastId();
-        queuedToasts.push({ id, options: { id }, title: options.loading, type: "loading" });
+        // A queued loading toast must not auto-dismiss before the promise settles.
+        queuedToasts.push({
+          id,
+          options: { id, timeout: 0 },
+          title: options.loading,
+          type: "loading",
+        });
         const settle = (type: "success" | "error", title: React.ReactNode) => {
           const index = queuedToasts.findIndex((item) => item.id === id);
           if (index >= 0) {
             queuedToasts[index] = { id, options: { id }, title, type };
           } else {
-            toastManager.update(id, { title, type });
+            // Clear the loading timeout 0 so the settled toast uses the provider timeout.
+            toastManager.update(id, { timeout: undefined, title, type });
           }
         };
         return promiseValue.then(
@@ -359,7 +369,7 @@ export type ToasterProps = {
   richColors?: boolean;
   /** Where the portal mounts; pass an element to keep a scoped theme's tokens. */
   container?: ToastPrimitive.Portal.Props["container"];
-  /** Default auto-dismiss delay in ms. */
+  /** Default auto-dismiss delay in ms; 0 or Infinity keeps toasts until dismissed. */
   timeout?: number;
   /** Maximum visible toasts; older ones collapse. */
   limit?: number;
@@ -380,6 +390,7 @@ const Toaster = ({
   // This effect runs after the child Provider's subscribe effect, so replaying
   // queued toasts here reaches a listening store. It only runs in the browser.
   React.useEffect(() => {
+    hasMountedToaster = true;
     mountedToasters += 1;
     const queued = queuedToasts.splice(0);
     for (const item of queued) addToastNow(item.type, item.title, item.options);
@@ -389,7 +400,11 @@ const Toaster = ({
   }, []);
 
   return (
-    <ToastPrimitive.Provider limit={limit} timeout={timeout} toastManager={toastManager}>
+    <ToastPrimitive.Provider
+      limit={limit}
+      timeout={normalizeTimeout(timeout)}
+      toastManager={toastManager}
+    >
       <ToastPrimitive.Portal container={container}>
         <ToastPrimitive.Viewport
           aria-label={label}
@@ -454,4 +469,3 @@ function ToastList({ closeLabel, richColors }: { closeLabel: string; richColors:
 }
 
 export { Toaster, toast };
-export type { ToasterProps as ToasterComponentProps };

@@ -35,7 +35,10 @@ const styles = stylex.create({
   },
 });
 
-export type SpinnerProps = Omit<React.ComponentProps<"svg">, "color" | "style" | "children"> & {
+export type SpinnerProps = Omit<
+  React.ComponentProps<"svg">,
+  "className" | "color" | "style" | "children"
+> & {
   /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
   /** Icon edge length in px. Defaults to 16. */

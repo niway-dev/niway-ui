@@ -280,6 +280,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [formSubmits, setFormSubmits] = useState(0);
   const [menuAction, setMenuAction] = useState("none");
   const [toastActionClicks, setToastActionClicks] = useState(0);
+  const [persistentToasts, setPersistentToasts] = useState(false);
   const scopedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -287,6 +288,12 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
     if (mode === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", mode);
   }, [mode]);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("persistent")) {
+      setPersistentToasts(true);
+    }
+  }, []);
 
   return (
     <>
@@ -618,6 +625,10 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                 <Label htmlFor="plain-input">Label + Input</Label>
                 <Input id="plain-input" placeholder="With a standalone Label" />
               </div>
+              <div {...stylex.props(styles.formStack)}>
+                <Label htmlFor="file-input">Upload file</Label>
+                <Input id="file-input" type="file" />
+              </div>
               <Field orientation="responsive">
                 <Checkbox />
                 <FieldLabel>Responsive terms</FieldLabel>
@@ -740,6 +751,15 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                     Delete
                   </DropdownMenuItem>
                   <DropdownMenuItem render={<a href="#menu-docs-link">Documentation</a>} />
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>More tools</DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuLabel>Submenu label</DropdownMenuLabel>
+                      <DropdownMenuItem onClick={() => setMenuAction("Sub tool")}>
+                        Sub tool
+                      </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -753,15 +773,6 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                   <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>More tools</DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuItem onClick={() => setMenuAction("Sub tool")}>
-                      Sub tool
-                    </DropdownMenuItem>
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
               </DropdownMenuContent>
             </DropdownMenu>
             <span data-testid="menu-action" {...stylex.props(styles.menuFeedback)}>
@@ -791,6 +802,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             <Badge variant="outline">Outline</Badge>
             <Badge variant="ghost">Ghost</Badge>
             <Badge variant="link">Link</Badge>
+            <Badge render={<a href="#badge-link">Linked badge</a>} variant="outline" />
           </div>
           <div {...stylex.props(styles.grid)}>
             <Card>
@@ -976,7 +988,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
         </section>
       </main>
       <PreMountToastProbe />
-      <Toaster richColors />
+      <Toaster richColors timeout={persistentToasts ? Infinity : undefined} />
     </>
   );
 }

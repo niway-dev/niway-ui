@@ -393,7 +393,7 @@ const DropdownMenuSubContent = ({
           {...stylex.props(popupStyles.surface, popupStyles.menuShape, styles.content, style)}
           {...props}
         >
-          {children}
+          <InGroupContext.Provider value={false}>{children}</InGroupContext.Provider>
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>

@@ -10,7 +10,7 @@ test("Badge variants render distinct computed colours and an outline border", as
   const defaultBadge = section.locator('[data-slot="badge"][data-variant="default"]').first();
   const secondary = section.locator('[data-slot="badge"][data-variant="secondary"]').first();
   const destructive = section.locator('[data-slot="badge"][data-variant="destructive"]');
-  const outline = section.locator('[data-slot="badge"][data-variant="outline"]');
+  const outline = section.locator('[data-slot="badge"][data-variant="outline"]').first();
   const ghost = section.locator('[data-slot="badge"][data-variant="ghost"]');
   const link = section.locator('[data-slot="badge"][data-variant="link"]');
 
@@ -23,6 +23,16 @@ test("Badge variants render distinct computed colours and an outline border", as
   expect(await backgroundColor(ghost)).toBe("rgba(0, 0, 0, 0)");
   expect(await color(link)).toBe("rgb(24, 24, 27)");
   expect(await backgroundColor(link)).toBe("rgba(0, 0, 0, 0)");
+
+  const linked = section.getByRole("link", { name: "Linked badge" });
+  expect(await linked.evaluate((element) => getComputedStyle(element).textDecorationLine)).toBe(
+    "none",
+  );
+  await link.hover();
+  await page.waitForTimeout(150);
+  expect(await link.evaluate((element) => getComputedStyle(element).textDecorationLine)).toBe(
+    "underline",
+  );
 });
 
 test("Card parts render with card surface colours and a separated footer", async ({ page }) => {

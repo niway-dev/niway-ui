@@ -290,11 +290,12 @@ Recorded here because the state mechanism fixes most of the API shape:
   they work outside React; `<Toaster />` renders the portal and viewport. Tones
   style from `[data-type]`; `richColors` tints background and border, and
   `[data-limited]` / `[inert]` hide toasts over the provider limit. Calls made
-  before the first `<Toaster />` subscribes are queued on the client and
-  replayed once on mount; the queue is skipped without `window`, so server
+  before the first `<Toaster />` mounts are queued on the client and replayed
+  once on mount; the queue is skipped without `window`, so server
   requests share no state. An action's click closes its toast unless the
-  handler calls `preventDefault()`; `duration: Infinity` maps to Base UI's
-  "never auto-dismiss" timeout `0`. The close button is Base UI's and stays
+  handler calls `preventDefault()`; `duration` or `Toaster timeout` `Infinity`
+  maps to Base UI's "never auto-dismiss" timeout `0`. The close button is
+  Base UI's and stays
   hidden from assistive tech until the viewport is hovered or focused.
 - **Select popup layout**: SelectContent is a flex column with
   `position: relative`, `overflow: hidden` and `maxHeight: var(--available-height)`;

@@ -86,6 +86,18 @@ test("Input and Textarea carry disabled, read-only, placeholder and disabled-lab
   expect(await disabledInput.evaluate((element) => getComputedStyle(element).cursor)).toBe(
     "not-allowed",
   );
+  // Hovering a disabled control must not show the enabled hover ring.
+  await disabledInput.hover({ force: true });
+  await page.waitForTimeout(200);
+  expect(await borderColor(disabledInput)).toBe("rgb(228, 228, 231)");
+
+  const fileInput = page.getByLabel("Upload file");
+  expect(await fileInput.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    "rgb(255, 255, 255)",
+  );
+  expect(await fileInput.evaluate((element) => getComputedStyle(element).color)).toBe(
+    "rgb(9, 9, 11)",
+  );
 
   const readonly = page.getByRole("textbox", { name: "Read-only input" });
   await expect(readonly).toHaveAttribute("readonly", "");

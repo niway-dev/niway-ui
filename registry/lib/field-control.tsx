@@ -7,7 +7,7 @@
  *
  * The look every text field shares: Input and Textarea apply `control` first
  * and then their own box. State is read from DOM attributes: `:disabled` for
- * disabled / read-only, `[data-invalid]` (set by Base UI Field.Root invalid) and
+ * disabled, `[readonly]` for read-only text controls, `[data-invalid]` (set by Base UI Field.Root invalid) and
  * `[aria-invalid="true"]` for invalid. Invalid selectors repeat the attribute
  * so they beat `:hover` and `:focus-visible`; a separate focused-invalid rule
  * raises the destructive halo from 20% to 55%, so keyboard focus stays visible
@@ -26,12 +26,12 @@ const fieldControlStyles = stylex.create({
     },
     backgroundColor: {
       ":disabled": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
-      ":read-only": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
+      "[readonly]": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
       default: colors.background,
     },
     borderColor: {
       ":focus-visible": colors.ring,
-      ":hover": colors.ring,
+      ":hover:not(:disabled)": colors.ring,
       default: colors.input,
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
@@ -50,7 +50,7 @@ const fieldControlStyles = stylex.create({
     boxSizing: "border-box",
     color: {
       ":disabled": colors.mutedForeground,
-      ":read-only": colors.mutedForeground,
+      "[readonly]": colors.mutedForeground,
       default: colors.foreground,
     },
     cursor: {

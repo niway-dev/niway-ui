@@ -40,6 +40,7 @@ const styles = stylex.create({
     overflow: "hidden",
     paddingBlock: 0,
     paddingInline: layout.space2,
+    textDecorationLine: "none",
     transitionDuration: {
       "@media (prefers-reduced-motion: reduce)": "0s",
       default: motion.durationFast,
