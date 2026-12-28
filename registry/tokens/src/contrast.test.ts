@@ -45,6 +45,13 @@ const DESTRUCTIVE_SURFACES = [
   "secondary",
 ] as const satisfies readonly ThemeTokenName[];
 
+/** Secondary/muted text also sits directly on the page, cards and popovers. */
+const MUTED_TEXT_SURFACES = [
+  "background",
+  "card",
+  "popover",
+] as const satisfies readonly ThemeTokenName[];
+
 /**
  * `ring` draws the focus outline and invalid/focus border: a non-text UI
  * boundary, held to WCAG 1.4.11 non-text contrast (3:1) on every surface a
@@ -70,6 +77,10 @@ describe.each(THEMES)("%s theme", (_name, theme) => {
 
   it.each(DESTRUCTIVE_SURFACES)("destructive on %s meets WCAG AA (4.5:1)", (surface) => {
     expect(contrast(theme.destructive, theme[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(MUTED_TEXT_SURFACES)("mutedForeground on %s meets WCAG AA (4.5:1)", (surface) => {
+    expect(contrast(theme.mutedForeground, theme[surface])).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(RING_SURFACES)("ring on %s meets WCAG non-text contrast (3:1)", (surface) => {

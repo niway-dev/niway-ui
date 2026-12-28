@@ -38,7 +38,29 @@ test("a disabled Button rendered as a link does not navigate, fire onClick or ta
 });
 
 test("a disabled native Button keeps native disabled semantics", async ({ page }) => {
-  const disabled = page.getByRole("button", { name: "Disabled" });
+  const disabled = page.getByRole("button", { name: "Disabled", exact: true });
   await expect(disabled).toBeDisabled();
   await expect(disabled).not.toHaveAttribute("aria-disabled");
+});
+
+test("a disabled Button rendering a DialogTrigger component does not open the dialog", async ({
+  page,
+}) => {
+  const trigger = page.getByRole("button", { name: "Disabled dialog trigger" });
+  await expect(trigger).toBeDisabled();
+  await expect(trigger).toHaveAttribute("type", "button");
+  await trigger.click({ force: true });
+  await page.waitForTimeout(200);
+  await expect(page.locator('[data-slot="dialog-content"]')).toBeHidden();
+});
+
+test("a Button rendering a custom component forwards type=button so it does not submit a form", async ({
+  page,
+}) => {
+  const custom = page.getByRole("button", { name: "Custom button" });
+  await expect(custom).toHaveAttribute("type", "button");
+  await custom.click();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("form-submits")).toHaveText("0");
+  expect(new URL(page.url()).search).toBe("");
 });

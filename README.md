@@ -101,7 +101,7 @@ module.exports = {
 Install the theme **once**, together with the components you want:
 
 ```sh
-bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --yes
+bunx shadcn add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --yes
 ```
 
 `@niway/theme` writes `src/lib/tokens.css`, and that file is yours from then
@@ -112,7 +112,7 @@ the defaults.
 To update component code later, add the other items only:
 
 ```sh
-bunx shadcn@4.24.1 add @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes
+bunx shadcn add @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes
 ```
 
 `@niway/tokens` is the brand-free `var(--*)` contract table and is safe to
@@ -134,6 +134,15 @@ for dark, `.light` or `[data-theme="light"]` to force light, neither for
 `prefers-color-scheme`. A scoped theme is an inline custom-property override on
 a subtree; pass that element as `container` to `SelectContent` or
 `DialogContent` so its portal stays inside the subtree.
+
+Every styled part takes `style?: StyleXStyles` instead of `className`. One
+limit to know: **override with the same property the component sets, using
+longhands when it does**. StyleX puts shorthands such as `padding` in a lower
+priority layer than `padding-inline` / `padding-block`, so
+`style={{ padding: 40 }}` on a `Button` does nothing (use `paddingInline: 40`
+and `paddingBlock: 40`); `style={{ padding: 40 }}` on `DialogContent` works
+because the dialog sets `padding` itself. `margin` against the dialog footer's
+`marginInline` / `marginBlock` behaves the same way. See ADR 0001.
 
 ## Local development
 
@@ -161,7 +170,7 @@ consumer update at `@niway/theme` with `--overwrite`.
 bun run lint && bunx oxfmt --check .
 bun run check-types
 bun run test
-bunx shadcn@4.24.1 build && git diff --exit-code public/r
+bunx shadcn build && git diff --exit-code public/r
 bun run registry:serve & bun run playground:install
 bun run --cwd apps/playground build
 bun run --cwd apps/playground e2e

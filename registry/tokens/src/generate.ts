@@ -4,7 +4,9 @@ import { base } from "./base";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
 import {
+  BASE_TOKEN_NAMES,
   COLOR_TOKEN_NAMES,
+  THEME_TOKEN_NAMES,
   TOKEN_NAMES,
   type BaseTokenName,
   type ThemeTokens,
@@ -21,6 +23,10 @@ const CSS_HEADER = `/*
  * These are the defaults shipped by the niway-ui repository. :root holds the
  * light theme; dark applies through \`.dark\`, [data-theme="dark"], or the system
  * preference when neither \`.light\` nor [data-theme="light"] is set.
+ *
+ * Dark values live in TWO blocks: \`.dark\` / [data-theme="dark"] and the
+ * \`prefers-color-scheme: dark\` media block. When you change a dark value,
+ * edit both.
  */`;
 
 const STYLEX_HEADER = `/*
@@ -61,19 +67,30 @@ const declarations = (tokens: TokenSet, names: readonly TokenName[], indent = " 
 /**
  * Render the token stylesheet.
  *
- * Every theme block declares every token. That lets any token — colour, shadow,
- * border width, radius, motion — differ per theme by editing the theme source,
- * and makes each block self-contained. Light lives on `:root` and on `.light` /
- * `[data-theme="light"]` so a light subtree can opt out of a dark page. Dark
- * applies on `.dark` / `[data-theme="dark"]`, and through the system preference
- * for `:root` when neither light switch is present. Every block declares
- * `color-scheme` so native controls and `light-dark()` follow the same signal.
+ * The light block on `:root` / `.light` / `[data-theme="light"]` declares every
+ * token: the light colours and shadows plus every structural default from
+ * `base.ts` (with any light overrides on top). The dark blocks declare the
+ * theme tokens (every colour and shadow) plus only the structural tokens the
+ * dark theme actually overrides. Structural defaults therefore stay defined
+ * once on `:root`, so a consumer's `:root { --radius-md: 20px }` survives dark
+ * mode, while a dark theme can still override any structural token by setting
+ * it in `themes/dark.ts`.
+ *
+ * Light lives on `:root` and on `.light` / `[data-theme="light"]` so a light
+ * subtree can opt out of a dark page. Dark applies on `.dark` /
+ * `[data-theme="dark"]`, and through the system preference for `:root` when
+ * neither light switch is present. Every block declares `color-scheme` so
+ * native controls and `light-dark()` follow the same signal.
  */
 export function generateCss(
   sources: { light: ThemeTokens; dark: ThemeTokens } = { light, dark },
 ): string {
   const lightTokens = resolveTheme(sources.light);
   const darkTokens = resolveTheme(sources.dark);
+  const darkStructuralOverrides = BASE_TOKEN_NAMES.filter((name) =>
+    Object.hasOwn(sources.dark, name),
+  );
+  const darkNames: TokenName[] = [...THEME_TOKEN_NAMES, ...darkStructuralOverrides];
   const lightBlock = [
     ":root,",
     ".light,",
@@ -86,14 +103,14 @@ export function generateCss(
     ".dark,",
     '[data-theme="dark"] {',
     "  color-scheme: dark;",
-    ...declarations(darkTokens, TOKEN_NAMES),
+    ...declarations(darkTokens, darkNames),
     "}",
   ];
   const systemDark = [
     "@media (prefers-color-scheme: dark) {",
     '  :root:not(.light):not([data-theme="light"]) {',
     "    color-scheme: dark;",
-    ...declarations(darkTokens, TOKEN_NAMES, "    "),
+    ...declarations(darkTokens, darkNames, "    "),
     "  }",
     "}",
   ];

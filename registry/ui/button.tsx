@@ -227,24 +227,45 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "className" | "st
   style?: StyleXStyles;
   render?: ButtonPrimitive.Props["render"];
   /**
-   * Whether the rendered element is a native `<button>`. Defaults to true when
-   * `render` is omitted or renders `<button>`; any other `render` (for example
-   * an `<a>`) is treated as non-native so `disabled` can block navigation,
-   * clicks and keyboard focus and set `aria-disabled`.
+   * Whether the rendered element is a native `<button>`.
+   *
+   * Defaults to `false` only when `render` is an intrinsic DOM element other
+   * than `<button>` (`<a>`, `<div>`, ...). Components (`<DialogTrigger />`,
+   * `<SomeComponent />`) and render functions count as native by default, so
+   * `disabled` and `type="button"` are forwarded to them unchanged. Pass
+   * `nativeButton={false}` when `render` is a component that renders a link or
+   * another non-button element.
+   *
+   * When non-native and `disabled`: an intrinsic `<a>` loses its `href`, and
+   * the element gets `aria-disabled`, `tabIndex={-1}` (unless
+   * `focusableWhenDisabled`) and `preventDefault` on `click` and `auxclick`.
+   * Any other render (for example a router `<Link>`) keeps its `href`, because
+   * router links throw without one, so it may still open in a new tab on a
+   * middle click. A non-native non-link render (`<div>`) gets no
+   * `role="button"` and no Enter/Space handling: `render` must be a button or a
+   * link, or the caller adds role and key handling.
    */
   nativeButton?: boolean;
   /** Keep a disabled non-native button focusable; `aria-disabled` is still set. */
   focusableWhenDisabled?: boolean;
 };
 
-/** Only an omitted `render` or an element literally rendering `<button>` is native. */
+/**
+ * Only an intrinsic DOM element other than `<button>` (an `<a>`, `<div>`, ...)
+ * is non-native by default. Components, render functions and `<button>` itself
+ * count as native.
+ */
 function isNativeRender(render: ButtonProps["render"]): boolean {
-  if (render === undefined) return true;
-  if (React.isValidElement(render)) {
-    return typeof render.type === "string" && render.type === "button";
-  }
-  return false;
+  return !(
+    React.isValidElement(render) &&
+    typeof render.type === "string" &&
+    render.type !== "button"
+  );
 }
+
+const blockDisabledEvent = (event: React.SyntheticEvent) => {
+  event.preventDefault();
+};
 
 const Button = ({
   variant = "default",
@@ -261,16 +282,25 @@ const Button = ({
 }: ButtonProps) => {
   const native = nativeButton ?? isNativeRender(render);
 
-  // A disabled link must stop being a link: drop its href so it cannot be
-  // focused or followed, and guard the click handler below.
+  // A disabled intrinsic link must stop being a link: drop its href so it
+  // cannot be focused or followed. Any rendered element's own click handlers
+  // are replaced with a blocking handler while disabled, so an `onClick` on
+  // the rendered element does not fire either. Router links are not intrinsic
+  // `<a>` elements, so their href is never touched.
   let resolvedRender = render;
   if (!native && disabled && React.isValidElement(resolvedRender)) {
-    const elementProps = resolvedRender.props as Record<string, unknown>;
-    if (elementProps["href"] !== undefined) {
-      resolvedRender = React.cloneElement(
-        resolvedRender as React.ReactElement<Record<string, unknown>>,
-        { href: undefined },
-      );
+    const element = resolvedRender as React.ReactElement<Record<string, unknown>>;
+    const elementProps = element.props;
+    const override: Record<string, unknown> = {};
+    if (element.type === "a" && elementProps["href"] !== undefined) {
+      override["href"] = undefined;
+    }
+    if (typeof elementProps["onClick"] === "function") override["onClick"] = blockDisabledEvent;
+    if (typeof elementProps["onAuxClick"] === "function") {
+      override["onAuxClick"] = blockDisabledEvent;
+    }
+    if (Object.keys(override).length > 0) {
+      resolvedRender = React.cloneElement(element, override);
     }
   }
 
@@ -305,6 +335,7 @@ const Button = ({
     if (tabIndex !== undefined) props["tabIndex"] = tabIndex;
   } else if (disabled) {
     props["aria-disabled"] = true;
+    props["onAuxClick"] = blockDisabledEvent;
     props["tabIndex"] = focusableWhenDisabled ? (tabIndex ?? 0) : -1;
   } else if (tabIndex !== undefined) {
     props["tabIndex"] = tabIndex;

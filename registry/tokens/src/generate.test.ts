@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { cssVarName, generateCss, generateStylex, kebabName, resolveTheme } from "./generate";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
-import { COLOR_TOKEN_NAMES, TOKEN_NAMES } from "./types";
+import { COLOR_TOKEN_NAMES, THEME_TOKEN_NAMES, TOKEN_NAMES } from "./types";
 
 const EXPECTED_NAMES = TOKEN_NAMES.map((name) => cssVarName(name));
+const DARK_THEME_NAMES = THEME_TOKEN_NAMES.map((name) => cssVarName(name));
 
 /** Every `--custom-property` declared inside a stylesheet fragment, in order. */
 const declaredNames = (fragment: string) =>
@@ -34,6 +35,7 @@ describe("generateCss", () => {
   it("opens with the consumer-facing theme header, not a do-not-edit banner", () => {
     expect(css.startsWith("/*\n * @niway/theme")).toBe(true);
     expect(css).toContain("This file is yours");
+    expect(css).toContain("Dark values live in TWO blocks");
     expect(css.slice(0, css.indexOf(":root"))).not.toContain("do not edit");
   });
 
@@ -61,23 +63,38 @@ describe("generateCss", () => {
     expect(mediaBlock).toContain("    --background: #09090b;");
   });
 
-  it("declares every token in every theme block, in the canonical order", () => {
+  it("declares every token in the light block, in canonical order", () => {
     expect(declaredNames(lightBlock)).toEqual(EXPECTED_NAMES);
-    expect(declaredNames(darkBlock)).toEqual(EXPECTED_NAMES);
-    expect(declaredNames(mediaBlock)).toEqual(EXPECTED_NAMES);
   });
 
-  it("lets a theme override a structural token and emits it in that theme's blocks", () => {
+  it("declares only theme tokens in the dark blocks, in canonical order", () => {
+    expect(declaredNames(darkBlock)).toEqual(DARK_THEME_NAMES);
+    expect(declaredNames(mediaBlock)).toEqual(DARK_THEME_NAMES);
+  });
+
+  it("leaves structural base defaults out of dark blocks so :root overrides survive dark mode", () => {
+    expect(lightBlock).toContain("  --radius-md: 6px;");
+    expect(darkBlock).not.toContain("--radius-md");
+    expect(mediaBlock).not.toContain("--radius-md");
+    expect(darkBlock).not.toContain("--space-4");
+    expect(mediaBlock).not.toContain("--space-4");
+  });
+
+  it("emits a structural override only into the blocks of the theme that declares it", () => {
     const overridden = generateCss({ light, dark: { ...dark, borderWidth: "2px" } });
     const darkStartAt = overridden.indexOf('.dark,\n[data-theme="dark"] {');
     const overriddenDark = overridden.slice(darkStartAt, overridden.indexOf("\n}", darkStartAt));
     const overriddenMedia = overridden.slice(
       overridden.indexOf("@media (prefers-color-scheme: dark) {"),
     );
+    const expectedDarkNames = [...DARK_THEME_NAMES, cssVarName("borderWidth")];
     expect(lightBlock).toContain("  --border-width: 1px;");
     expect(overriddenDark).toContain("  --border-width: 2px;");
     expect(overriddenMedia).toContain("    --border-width: 2px;");
-    expect(declaredNames(overriddenDark)).toEqual(EXPECTED_NAMES);
+    expect(declaredNames(overriddenDark)).toEqual(expectedDarkNames);
+    expect(declaredNames(overriddenMedia)).toEqual(expectedDarkNames);
+    expect(overriddenDark).not.toContain("--radius-md");
+    expect(overriddenMedia).not.toContain("--radius-md");
     expect(resolveTheme({ ...dark, borderWidth: "3px" }).borderWidth).toBe("3px");
   });
 

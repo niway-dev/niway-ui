@@ -36,8 +36,12 @@ for (const scenario of scenarios) {
     expect(scriptPath).toBeTruthy();
     if (scriptPath) {
       const bundle = await (await page.request.get(`${SSR_ORIGIN}${scriptPath}`)).text();
-      expect(bundle.length).toBeGreaterThan(100_000);
-      expect(bundle).toMatch(/development/i);
+      // A warning string that exists only in React's development bundle; the
+      // production build strips it, so this fails if dist-dev ever holds a
+      // production React build.
+      expect(bundle).toContain(
+        "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties",
+      );
     }
 
     await page.goto(`${SSR_ORIGIN}/ssr-${scenario.name}.html`, { waitUntil: "networkidle" });

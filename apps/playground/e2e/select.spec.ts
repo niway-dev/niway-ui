@@ -52,13 +52,13 @@ test("opens with the mouse and keyboard, arrow keys move the highlight, Enter se
   await expect(popup).toBeHidden();
 });
 
-test("the selected option shows the check indicator in --primary", async ({ page }) => {
+test("the selected option shows the check indicator", async ({ page }) => {
   await frameworkSelect(page).click();
   const selected = page.getByRole("option", { name: "React 19" });
   await expect(selected).toHaveAttribute("data-selected");
   const indicator = selected.locator('[data-slot="select-item-indicator"]');
   await expect(indicator).toBeVisible();
-  expect(await color(indicator)).toBe("rgb(24, 24, 27)");
+  await expect(indicator.locator("svg")).toBeVisible();
 });
 
 test("a disabled item is visibly disabled and cannot be selected", async ({ page }) => {
@@ -101,7 +101,7 @@ test("a disabled item is visibly disabled and cannot be selected", async ({ page
 });
 
 test("scroll arrows do not cover the highlighted item in a long list", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Zone" }).click();
+  await page.getByRole("combobox", { name: "Zone", exact: true }).click();
   const popup = selectPopup(page);
   await expect(popup).toBeVisible();
   const list = popup.locator('[role="listbox"]');
@@ -112,6 +112,7 @@ test("scroll arrows do not cover the highlighted item in a long list", async ({ 
   const expectClearOfArrows = async (label: string) => {
     const option = page.getByRole("option", { name: label });
     await expect(option).toHaveAttribute("data-highlighted");
+    await page.waitForTimeout(120);
     const geometry = await page.evaluate((name) => {
       const optionElement = [...document.querySelectorAll('[role="option"]')].find(
         (element) => element.textContent === name,
@@ -176,9 +177,10 @@ test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", as
   await expect(fieldTrigger).toHaveAttribute("data-invalid", "");
   await expect(fieldTrigger).toHaveAttribute("aria-invalid", "true");
   expect(await borderColor(fieldTrigger)).toBe("rgb(185, 28, 28)");
-  expect(await fieldTrigger.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe(
-    "none",
+  const unfocusedShadow = await fieldTrigger.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
   );
+  expect(unfocusedShadow).not.toBe("none");
 
   // Still invalid while the list is open (data-invalid beats data-popup-open).
   await fieldTrigger.click();
@@ -188,6 +190,27 @@ test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", as
   await page.keyboard.press("Escape");
   await expect(selectPopup(page)).toBeHidden();
 
+  // An invalid trigger still shows a visible keyboard focus ring: the focused
+  // invalid shadow must differ from the unfocused invalid shadow.
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  let reached = false;
+  for (let press = 0; press < 60; press++) {
+    await page.keyboard.press("Tab");
+    reached = await fieldTrigger.evaluate((element) => document.activeElement === element);
+    if (reached) break;
+  }
+  expect(reached).toBe(true);
+  // The trigger transitions box-shadow for 120 ms; read the settled value.
+  await page.waitForTimeout(200);
+  const focusedShadow = await fieldTrigger.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
+  );
+  expect(focusedShadow).not.toBe("none");
+  expect(focusedShadow).not.toBe(unfocusedShadow);
+  expect(await borderColor(fieldTrigger)).toBe("rgb(185, 28, 28)");
+
   const ariaTrigger = page.getByRole("combobox", { name: "Invalid select (aria-invalid)" });
   await expect(ariaTrigger).toHaveAttribute("aria-invalid", "true");
   expect(await borderColor(ariaTrigger)).toBe("rgb(185, 28, 28)");
@@ -195,6 +218,150 @@ test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", as
   // A valid select keeps its normal border.
   const validTrigger = frameworkSelect(page);
   expect(await borderColor(validTrigger)).toBe("rgb(228, 228, 231)");
+});
+
+test("a consumer maxHeight caps SelectContent and the list still scrolls to the end", async ({
+  page,
+}) => {
+  for (const name of ["Zone (maxHeight 200)", "Zone below trigger (maxHeight 200)"]) {
+    await page.getByRole("combobox", { name }).click();
+    const popup = selectPopup(page);
+    await expect(popup).toBeVisible();
+    const layout = await popup.evaluate((element) => {
+      const popupRect = element.getBoundingClientRect();
+      const computed = getComputedStyle(element);
+      const border = parseFloat(computed.borderTopWidth);
+      const listRect = element.querySelector('[role="listbox"]')?.getBoundingClientRect();
+      return {
+        display: computed.display,
+        flexDirection: computed.flexDirection,
+        maxHeight: computed.maxHeight,
+        position: computed.position,
+        border,
+        height: popupRect.height,
+        listInside:
+          listRect !== undefined &&
+          listRect.top >= popupRect.top + border - 0.5 &&
+          listRect.bottom <= popupRect.bottom - border + 0.5,
+      };
+    });
+    expect(layout, name).toMatchObject({
+      display: "flex",
+      flexDirection: "column",
+      maxHeight: "200px",
+      position: "relative",
+      listInside: true,
+    });
+    expect(layout.height).toBeLessThanOrEqual(200.5);
+    expect(layout.height).toBeGreaterThan(150);
+
+    // Default is zone-40: 40 ArrowDowns reach the last item.
+    for (let press = 0; press < 40; press++) await page.keyboard.press("ArrowDown");
+    const last = popup.getByRole("option", { name: "Zone 80", exact: true });
+    await expect(last).toHaveAttribute("data-highlighted");
+    await page.waitForTimeout(150);
+    const end = await page.evaluate(() => {
+      const popupElement = document.querySelector('[data-slot="select-content"][data-open]');
+      const list = popupElement?.querySelector('[role="listbox"]');
+      const optionElement = [...(list?.querySelectorAll('[role="option"]') ?? [])].find(
+        (element) => element.textContent === "Zone 80",
+      );
+      const upArrow = popupElement?.querySelector('[data-slot="select-scroll-up-button"]');
+      if (!popupElement || !list || !optionElement) return null;
+      const popupRect = popupElement.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+      const optionRect = optionElement.getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(popupElement).borderTopWidth);
+      const upRect = upArrow?.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        optionRect.left + optionRect.width / 2,
+        optionRect.top + optionRect.height / 2,
+      );
+      return {
+        scrollTop: list.scrollTop,
+        maxScrollTop: list.scrollHeight - list.clientHeight,
+        listTop: listRect.top,
+        listBottom: listRect.bottom,
+        popupTop: popupRect.top,
+        popupBottom: popupRect.bottom,
+        border,
+        optionTop: optionRect.top,
+        optionBottom: optionRect.bottom,
+        upTop: upRect ? upRect.top : null,
+        upBottom: upRect ? upRect.bottom : null,
+        hitInsideOption: Boolean(hit && (hit === optionElement || optionElement.contains(hit))),
+      };
+    });
+    expect(end, name).not.toBeNull();
+    if (end) {
+      expect(end.scrollTop, `${name} reached end`).toBeGreaterThanOrEqual(end.maxScrollTop - 1);
+      expect(end.listBottom, `${name} list inside border`).toBeLessThanOrEqual(
+        end.popupBottom - end.border + 0.5,
+      );
+      expect(end.optionBottom, `${name} last option inside list`).toBeLessThanOrEqual(
+        end.listBottom + 0.5,
+      );
+      expect(end.optionTop, `${name} last option inside list`).toBeGreaterThanOrEqual(
+        end.listTop - 0.5,
+      );
+      expect(end.hitInsideOption, `${name} last option hit`).toBe(true);
+      expect(end.upTop, `${name} up arrow top inside border`).not.toBeNull();
+      if (end.upTop !== null && end.upBottom !== null) {
+        expect(end.upTop).toBeGreaterThanOrEqual(end.popupTop + end.border - 0.5);
+        expect(end.optionTop, `${name} clear of the up arrow`).toBeGreaterThanOrEqual(
+          end.upBottom - 0.5,
+        );
+      }
+    }
+
+    // 79 ArrowUps return to the first item, clear of the bottom arrow.
+    for (let press = 0; press < 79; press++) await page.keyboard.press("ArrowUp");
+    const first = popup.getByRole("option", { name: "Zone 01", exact: true });
+    await expect(first).toHaveAttribute("data-highlighted");
+    await page.waitForTimeout(150);
+    const top = await page.evaluate(() => {
+      const popupElement = document.querySelector('[data-slot="select-content"][data-open]');
+      const list = popupElement?.querySelector('[role="listbox"]');
+      const optionElement = [...(list?.querySelectorAll('[role="option"]') ?? [])].find(
+        (element) => element.textContent === "Zone 01",
+      );
+      const downArrow = popupElement?.querySelector('[data-slot="select-scroll-down-button"]');
+      if (!popupElement || !list || !optionElement) return null;
+      const popupRect = popupElement.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+      const optionRect = optionElement.getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(popupElement).borderTopWidth);
+      const downRect = downArrow?.getBoundingClientRect();
+      return {
+        scrollTop: list.scrollTop,
+        optionTop: optionRect.top,
+        optionBottom: optionRect.bottom,
+        listTop: listRect.top,
+        popupBottom: popupRect.bottom,
+        border,
+        downTop: downRect ? downRect.top : null,
+        downBottom: downRect ? downRect.bottom : null,
+      };
+    });
+    expect(top, name).not.toBeNull();
+    if (top) {
+      expect(top.scrollTop, `${name} back at top`).toBe(0);
+      expect(top.optionTop, `${name} first option inside list`).toBeGreaterThanOrEqual(
+        top.listTop - 0.5,
+      );
+      expect(top.downTop, `${name} down arrow visible`).not.toBeNull();
+      if (top.downTop !== null && top.downBottom !== null) {
+        expect(top.downBottom, `${name} down arrow inside border`).toBeLessThanOrEqual(
+          top.popupBottom - top.border + 0.5,
+        );
+        expect(top.optionBottom, `${name} clear of the down arrow`).toBeLessThanOrEqual(
+          top.downTop + 0.5,
+        );
+      }
+    }
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+  }
 });
 
 test("a Select inside a Dialog opens above it and selects", async ({ page }) => {

@@ -33,7 +33,7 @@ jobs:
 
       - name: Registry build is fresh
         run: |
-          bunx shadcn@4.24.1 build
+          bunx shadcn build
           git diff --exit-code public/r
 
       - name: Serve registry

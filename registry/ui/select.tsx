@@ -36,11 +36,16 @@ const styles = stylex.create({
     borderRadius: radius.md,
     borderStyle: "solid",
     borderWidth: layout.borderWidth,
+    // An invalid trigger keeps its destructive border but must still show a
+    // visible keyboard focus ring: focused invalid states use a stronger
+    // destructive halo than the resting invalid shadow.
     boxShadow: {
       ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
       default: null,
       "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
+      "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
+      '[aria-invalid="true"][aria-invalid="true"]:focus-visible': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
     },
     color: colors.foreground,
     cursor: {
@@ -102,7 +107,15 @@ const styles = stylex.create({
     outline: "none",
   },
   content: {
+    display: "flex",
+    flexDirection: "column",
     isolation: "isolate",
+    // The popup is the height-constrained flex column; the list is the single
+    // shrinking child. A consumer `style={{ maxHeight: 200 }}` on SelectContent
+    // therefore caps the popup (border-box, so the 1 px border is inside the
+    // 200 px) and the list fills the remaining content box and still scrolls
+    // to its last item.
+    maxHeight: "var(--available-height)",
     minWidth: "9rem",
     // A select popup fades only: Base UI measures an aligned popup (the default
     // overlaps the trigger) and owns its transform origin, so a scale would
@@ -112,9 +125,9 @@ const styles = stylex.create({
       "[data-starting-style]": 0,
       default: 1,
     },
-    // The list scrolls inside the popup so the absolutely positioned scroll
-    // arrows stay pinned over it instead of scrolling away with the items.
+    // The absolutely positioned scroll arrows anchor to the popup.
     overflow: "hidden",
+    position: "relative",
     transitionDuration: {
       "@media (prefers-reduced-motion: reduce)": motion.durationFast,
       default: motion.durationBase,
@@ -125,7 +138,8 @@ const styles = stylex.create({
   },
   list: {
     boxSizing: "border-box",
-    maxHeight: "var(--available-height)",
+    flex: "1 1 auto",
+    minHeight: 0,
     overflowY: "auto",
     // Both scroll arrows are 24px tall (16px icon + 2 x 4px padding). This
     // padding keeps a keyboard-highlighted item scrolled clear of them.

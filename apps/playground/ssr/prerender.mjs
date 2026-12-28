@@ -13,6 +13,10 @@ const target = process.argv[2] ?? "dist";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { renderPage } = await import("../dist-ssr/entry-server.js");
 const template = readFileSync(`${root}${target}/index.html`, "utf8");
+const ROOT_PLACEHOLDER = '<div id="root"></div>';
+if (!template.includes(ROOT_PLACEHOLDER)) {
+  throw new Error(`prerender: ${target}/index.html has no ${ROOT_PLACEHOLDER} placeholder`);
+}
 
 const scenarios = {
   closed: { dialog: false, fruit: false, framework: false },
@@ -26,7 +30,7 @@ for (const [name, open] of Object.entries(scenarios)) {
   if (!html.includes("niway-ui playground")) {
     throw new Error(`SSR render for ${name} produced unexpected markup`);
   }
-  const page = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+  const page = template.replace(ROOT_PLACEHOLDER, `<div id="root">${html}</div>`);
   writeFileSync(`${root}${target}/ssr-${name}.html`, page);
   console.log(`SSR ${target} ${name}: ${html.length} bytes of markup`);
 }

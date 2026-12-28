@@ -1,6 +1,6 @@
 import { Field } from "@base-ui/react/field";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import * as stylex from "@stylexjs/stylex";
 
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,9 @@ const styles = stylex.create({
     fontSize: 12,
     lineHeight: "16px",
   },
+  limited: {
+    maxHeight: 200,
+  },
   label: {
     fontSize: 13,
     fontWeight: 500,
@@ -138,9 +141,15 @@ const zones = Array.from({ length: 80 }, (_, index) => {
   return { label: `Zone ${number}`, value: `zone-${number}` };
 });
 
+/** A plain custom component rendering a native button, used to check forwarding. */
+function CustomButton(props: ComponentProps<"button">) {
+  return <button {...props} />;
+}
+
 export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [mode, setMode] = useState<ThemeMode>("light");
   const [disabledLinkClicks, setDisabledLinkClicks] = useState(0);
+  const [formSubmits, setFormSubmits] = useState(0);
   const scopedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -193,12 +202,30 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
           <Button render={<a href="#link-button-target">Link button</a>} />
           <Button
             disabled
-            render={<a href="#disabled-link-target">Disabled link</a>}
+            render={
+              <a
+                href="#disabled-link-target"
+                onClick={() => setDisabledLinkClicks((count) => count + 1)}
+              >
+                Disabled link
+              </a>
+            }
             onClick={() => setDisabledLinkClicks((count) => count + 1)}
           />
           <span {...stylex.props(styles.linkFeedback)} data-testid="disabled-link-clicks">
             {disabledLinkClicks}
           </span>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              setFormSubmits((count) => count + 1);
+            }}
+          >
+            <Button render={<CustomButton>Custom button</CustomButton>} />
+            <span {...stylex.props(styles.linkFeedback)} data-testid="form-submits">
+              {formSubmits}
+            </span>
+          </form>
         </div>
       </section>
 
@@ -209,6 +236,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
         <div {...stylex.props(styles.row)}>
           <Dialog defaultOpen={open?.dialog}>
             <DialogTrigger render={<Button variant="outline">Open dialog</Button>} />
+            <Button disabled render={<DialogTrigger>Disabled dialog trigger</DialogTrigger>} />
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Edit profile</DialogTitle>
@@ -319,6 +347,40 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                {zones.map((zone) => (
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div {...stylex.props(styles.column)}>
+            <span id="limited-zone-label" {...stylex.props(styles.label)}>
+              Zone (maxHeight 200)
+            </span>
+            <Select items={zones} defaultValue="zone-40">
+              <SelectTrigger aria-labelledby="limited-zone-label">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent style={styles.limited}>
+                {zones.map((zone) => (
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div {...stylex.props(styles.column)}>
+            <span id="limited-zone-unlined-label" {...stylex.props(styles.label)}>
+              Zone below trigger (maxHeight 200)
+            </span>
+            <Select items={zones} defaultValue="zone-40">
+              <SelectTrigger aria-labelledby="limited-zone-unlined-label">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} style={styles.limited}>
                 {zones.map((zone) => (
                   <SelectItem key={zone.value} value={zone.value}>
                     {zone.label}

@@ -60,15 +60,21 @@ priority layer, after plain and pseudo-class rules. From the throwaway build
 .x1szrgyu[data-disabled]{opacity:.5}}
 ```
 
-And from this repo's playground build against the CLI-installed components:
+And from this repo's playground build against the CLI-installed components
+(the hash-suffixed class names change whenever a rule's source changes; this
+excerpt is from the current build):
 
 ```css
-@layer priority5{.x1dnyxmt[data-popup-open]{border-color:var(--destructive)}.xhfnb7r[data-popup-open]{border-color:var(--ring)}}
-@layer priority6{.xmi5aq2[data-highlighted]{background-color:var(--accent)}
+@layer priority6{.x1k9t8lv[data-invalid][data-invalid],.x9gv0s2[aria-invalid=true][aria-invalid=true]{border-color:var(--destructive)}.xhfnb7r[data-popup-open]{border-color:var(--ring)}}
+@layer priority7{.xmi5aq2[data-highlighted]{background-color:var(--accent)}
+.xha2rxg[aria-invalid=true][aria-invalid=true],.xth9v8v[data-invalid][data-invalid]{box-shadow:0 0 0 3px color-mix(in oklab,var(--destructive) 20%,transparent)}
+.x1h8uixq[data-invalid][data-invalid]:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--destructive) 55%,transparent)}
+.x1utxwdk[aria-invalid=true][aria-invalid=true]:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--destructive) 55%,transparent)}
 .x1hpns3a[data-highlighted]{color:var(--accent-foreground)}
 .x1j1ks5o[data-disabled]{cursor:not-allowed}.x1szrgyu[data-disabled]{opacity:.5}
 .x1hw7zpd[data-starting-style],.xiyypsa[data-ending-style]{opacity:0}
-.xffkzhw[data-starting-style],.xm1er3s[data-ending-style]{transform:translate(-50%,-50%) scale(.97)}}
+.x1tf0q58[data-ending-style],.xosha2z[data-starting-style]{transform:translate(-50%,-50%) var(--dialog-enter-scale)}}
+@media(prefers-reduced-motion:reduce){.x1gqx5d5.x1gqx5d5{--dialog-enter-scale:scale(1)}}
 ```
 
 Attribute selectors work on 0.19.2 for both state (`[data-highlighted]`,
@@ -241,24 +247,47 @@ Recorded here because the state mechanism fixes most of the API shape:
   variant, size and hover tables (hover repeats each variant's default value
   because a later style naming a property replaces it whole, including
   `default`), `type="button"` by default, and a `disabled` layer so disabled
-  styling also works when rendered as another element. A non-native `render`
-  (detected for `render={<a />}` and similar; `nativeButton` overrides the
-  detection) cannot use the native `disabled` attribute, so when disabled it
-  strips `href`, sets `aria-disabled="true"` and `tabIndex={-1}` (unless
-  `focusableWhenDisabled`) and blocks navigation and `onClick`.
+  styling also works when rendered as another element.
+  - `nativeButton` defaults to `false` **only** when `render` is an intrinsic
+    DOM element other than `<button>` (`<a>`, `<div>`, ...). Components
+    (`render={<DialogTrigger />}`, `<SomeComponent />`) and render functions
+    count as native, so `disabled` and `type="button"` are forwarded to them
+    unchanged (a disabled `Button` rendering `DialogTrigger` does not open the
+    dialog; a `Button` rendering a custom `<button>` inside a form does not
+    submit it). A consumer whose component renders a link or other non-button
+    passes `nativeButton={false}`.
+  - When non-native and disabled: an intrinsic `<a>` loses its `href`, and
+    every rendered element gets `aria-disabled="true"`, `tabIndex={-1}`
+    (unless `focusableWhenDisabled`), `preventDefault` on `click` and
+    `auxclick`, and its own `onClick`/`onAuxClick` replaced with a blocking
+    handler (so an `onClick` on the rendered element does not fire either).
+  - A non-intrinsic render (`<Link href>`) never gets `href: undefined`
+    injected, because router links throw without an `href`; it keeps its
+    `href` and may still open with a middle click. A non-native non-link
+    render (`<div>`) gets no `role="button"` and no Enter/Space handling:
+    `render` must be a button or a link, or the caller adds role and key
+    handling.
 - **Popups and theme**: every portaled component accepts a Base UI `container`
   prop, so a product can mount it inside a scoped theme subtree. The popup
   surface, option row, modal scrim (`--overlay`) and layers are shared through
   the `@niway/popup` item; `DialogLayer` / `usePopupLayer` raise a Select
   inside a Dialog onto the dialog's z-index (60), where portal order draws it
-  above the dialog. The Select list scrolls inside the popup with
-  `scroll-padding-block` equal to the 24 px scroll arrows, so keyboard
-  highlighting never scrolls under them.
+  above the dialog.
+- **Select popup layout**: SelectContent is a flex column with
+  `position: relative`, `overflow: hidden` and `maxHeight: var(--available-height)`;
+  the list is its single shrinking child (`flex: 1 1 auto; min-height: 0;
+overflow-y: auto`) and sets `scroll-padding-block` to the 24 px scroll
+  arrows. A consumer `style={{ maxHeight: 200 }}` on SelectContent therefore
+  caps the popup and the list still scrolls to its last item, with the arrows
+  pinned inside the border; keyboard highlighting never scrolls under them.
 - **Invalid fields**: SelectTrigger styles invalid from Base UI's
   `[data-invalid]` (set by `<Field.Root invalid>`) and from an explicit
   `aria-invalid="true"`. Both selectors repeat the attribute so their
-  specificity beats `[data-popup-open]`, `:hover` and `:focus-visible` in the
-  same StyleX priority layer.
+  specificity beats `[data-popup-open]`, `:hover` and `:focus-visible` for the
+  resting invalid border and shadow; a further
+  `[data-invalid][data-invalid]:focus-visible` rule raises the destructive
+  halo from 20% to 55% so an invalid trigger still shows a visible keyboard
+  focus state distinct from its unfocused invalid state.
 - **Pinned toolchain**: `@stylexjs/stylex`, `@stylexjs/babel-plugin`,
   `@stylexjs/postcss-plugin` at 0.19.2 (exact), `@base-ui/react` 1.10.0,
   `shadcn` CLI 4.24.1, Vite 7.3.0, React 19.2.3, TypeScript 5.9.3. The

@@ -21,9 +21,13 @@ yet: it is served locally for the playground and CI.
 
 1. Typed token sources in `registry/tokens/src/` generate `out/tokens.css` (values, with a
    consumer-facing "this file is yours" header) and `out/tokens.stylex.ts` (`defineConsts` of
-   `var(--*)`), both committed and drift-tested. Every theme block declares every token, and a
-   theme may override any structural token (shadows differ by default; `--overlay` is the modal
-   scrim).
+   `var(--*)`), both committed and drift-tested. The light block declares every token; the two
+   dark blocks declare the theme tokens (every colour and shadow) plus only the structural
+   tokens the dark theme actually overrides, so base structural defaults stay on `:root` and a
+   consumer `:root` override survives dark mode. A theme may override any structural token
+   (shadows differ by default; `--overlay` is the modal scrim). The header warns that dark
+   values live in two blocks (`.dark` / `[data-theme="dark"]` and the
+   `prefers-color-scheme: dark` media block).
 2. Components live in `registry/ui/` and shared surface helpers in `registry/lib/`.
 3. `registry.json` lists the items; `shadcn build` writes them to `public/r/` without a trailing
    newline and untouched by the formatter.
@@ -66,15 +70,28 @@ yet: it is served locally for the playground and CI.
   replaces the brand with the defaults. `bun run playground:install` is a clean bootstrap that
   wipes and reinstalls the disposable playground.
 - Base UI lets keyboard highlight land on a disabled Select option; it cannot be selected.
-- A disabled `Button` rendered as a link (`render={<a href>}`) strips `href`, sets
-  `aria-disabled="true"` and `tabindex="-1"` and blocks navigation and `onClick`;
-  `nativeButton` overrides the automatic detection and `focusableWhenDisabled` keeps it
-  focusable.
+- `Button`'s `nativeButton` defaults to `false` only for an intrinsic DOM element other than
+  `<button>` (`<a>`, `<div>`, ...). Components (`render={<DialogTrigger />}`) and render
+  functions count as native, so `disabled` and `type="button"` are forwarded to them; pass
+  `nativeButton={false}` for a component that renders a link or non-button.
+- A disabled non-native `Button`: intrinsic `<a>` loses `href`; every non-native render gets
+  `aria-disabled="true"`, `tabindex="-1"` (unless `focusableWhenDisabled`) and `preventDefault`
+  on `click` and `auxclick`, and the rendered element's own `onClick` does not fire. Router
+  links (non-intrinsic) keep their `href` and may still open with a middle click; non-native
+  non-link renders (`<div>`) get no `role="button"` or Enter/Space handling, so `render` must
+  be a button or a link.
+- Dark token values live in two blocks (`.dark` / `[data-theme="dark"]` and the
+  `prefers-color-scheme: dark` media block); edit both. Base structural tokens are emitted
+  only in the light block unless `themes/dark.ts` overrides them.
 - Select invalid styles come from `[data-invalid]` (set by `<Field.Root invalid>`) and
   `[aria-invalid="true"]`; the attribute is doubled in the selector so invalid beats
-  hover/open/focus inside StyleX's priority layer.
-- The Select list scrolls inside the popup with `scroll-padding-block` equal to the 24 px
-  arrows, so a keyboard-highlighted row is never covered by them.
+  hover/open/focus inside StyleX's priority layer, and a separate focused-invalid rule raises
+  the destructive halo (20% → 55%) so keyboard focus stays visible on an invalid trigger.
+- SelectContent is a flex column (`position: relative`, `overflow: hidden`,
+  `maxHeight: var(--available-height)`); the list is its shrinking child
+  (`flex: 1 1 auto; min-height: 0; overflow-y: auto`) with `scroll-padding-block` equal to the
+  24 px scroll arrows. A consumer `style={{ maxHeight: 200 }}` on SelectContent caps the popup
+  and the list still scrolls to its last item with the arrows pinned inside the border.
 - Reduced motion neutralises the Dialog enter/exit scale through `--dialog-enter-scale`; a
   media query on `transform` loses to the higher-layer `[data-starting-style]` rule.
 - Consumer shorthand overrides (`padding: 40`) lose to component longhands (`paddingInline`,
