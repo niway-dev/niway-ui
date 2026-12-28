@@ -24,6 +24,7 @@ export const dark: ThemeTokens = {
   border: "#27272a",
   input: "#3f3f46",
   ring: "#a1a1aa",
+  overlay: "rgba(0, 0, 0, 0.65)",
   chart1: "#60a5fa",
   chart2: "#4ade80",
   chart3: "#fbbf24",

@@ -48,7 +48,8 @@
     "tokens:generate": "bun registry/tokens/src/generate.ts",
     "registry:build": "shadcn build",
     "registry:serve": "bun scripts/serve-registry.ts",
-    "playground:install": "cd apps/playground && bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes",
+    "playground:install": "rm -rf apps/playground/src/lib apps/playground/src/components/ui && cd apps/playground && bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes",
+    "playground:update": "cd apps/playground && bunx shadcn@4.24.1 add @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes",
     "playground:e2e": "bun run --cwd apps/playground e2e",
     "prepare": "lefthook install"
   },

@@ -3,6 +3,7 @@
     "bun.lock",
     "public/r",
     "apps/playground/dist",
+    "apps/playground/dist-dev",
     "apps/playground/dist-ssr",
     "apps/playground/playwright-report",
     "apps/playground/test-results",

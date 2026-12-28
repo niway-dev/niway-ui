@@ -7,7 +7,7 @@
       "name": "theme",
       "type": "registry:file",
       "title": "Theme",
-      "description": "Default light and dark token values (tokens.css). Installed once and then owned by your app, so updating a component never resets your brand.",
+      "description": "Default light and dark token values (tokens.css). Installed once and then owned by your app; omit it from component update commands so --overwrite never resets your brand.",
       "files": [
         {
           "path": "registry/tokens/out/tokens.css",

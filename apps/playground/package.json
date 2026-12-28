@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs",
+    "build": "tsc --noEmit && vite build && vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs dist && NODE_ENV=development vite build --outDir dist-dev && node ssr/prerender.mjs dist-dev",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "ssr:build": "vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs"
+    "ssr:build": "vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs dist && NODE_ENV=development vite build --outDir dist-dev && node ssr/prerender.mjs dist-dev"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",

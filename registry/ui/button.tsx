@@ -3,7 +3,7 @@
 /*
  * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
  * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
- * See NOTICE at the repository root.
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  */
 
 import type { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -11,7 +11,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import type * as React from "react";
+import * as React from "react";
 
 import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
 
@@ -100,11 +100,11 @@ const variants = stylex.create({
 });
 
 /*
- * Hover is a separate layer applied only while the button is enabled, instead
- * of a `:hover` branch inside every variant. That matches the guard the CSS it
- * replaces had (`:not(:disabled)`). Each `default` repeats the variant's own
- * value and must: a later style that names a property replaces it whole, so
- * `default: null` erases the variant's fill instead of leaving it alone.
+ * Hover is a separate layer applied only while the button is enabled, so a
+ * disabled button keeps its variant fill and disabled opacity. Each `default`
+ * repeats the variant's own value and must: a later style that names a property
+ * replaces it whole, so `default: null` erases the variant's fill instead of
+ * leaving it alone.
  */
 const hovers = stylex.create({
   default: {
@@ -226,17 +226,54 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "className" | "st
   /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
   render?: ButtonPrimitive.Props["render"];
+  /**
+   * Whether the rendered element is a native `<button>`. Defaults to true when
+   * `render` is omitted or renders `<button>`; any other `render` (for example
+   * an `<a>`) is treated as non-native so `disabled` can block navigation,
+   * clicks and keyboard focus and set `aria-disabled`.
+   */
+  nativeButton?: boolean;
+  /** Keep a disabled non-native button focusable; `aria-disabled` is still set. */
+  focusableWhenDisabled?: boolean;
 };
+
+/** Only an omitted `render` or an element literally rendering `<button>` is native. */
+function isNativeRender(render: ButtonProps["render"]): boolean {
+  if (render === undefined) return true;
+  if (React.isValidElement(render)) {
+    return typeof render.type === "string" && render.type === "button";
+  }
+  return false;
+}
 
 const Button = ({
   variant = "default",
   size = "default",
   type = "button",
   disabled = false,
+  focusableWhenDisabled = false,
+  nativeButton,
   style,
   render,
+  onClick,
+  tabIndex,
   ...restProps
 }: ButtonProps) => {
+  const native = nativeButton ?? isNativeRender(render);
+
+  // A disabled link must stop being a link: drop its href so it cannot be
+  // focused or followed, and guard the click handler below.
+  let resolvedRender = render;
+  if (!native && disabled && React.isValidElement(resolvedRender)) {
+    const elementProps = resolvedRender.props as Record<string, unknown>;
+    if (elementProps["href"] !== undefined) {
+      resolvedRender = React.cloneElement(
+        resolvedRender as React.ReactElement<Record<string, unknown>>,
+        { href: undefined },
+      );
+    }
+  }
+
   const styleProps = stylex.props(
     styles.base,
     variants[variant],
@@ -247,21 +284,36 @@ const Button = ({
     style,
   );
 
+  const props: Record<string, unknown> = {
+    className: styleProps.className,
+    "data-size": size,
+    "data-slot": "button",
+    "data-variant": variant,
+    onClick: (event: React.MouseEvent<HTMLElement>) => {
+      if (disabled) {
+        event.preventDefault();
+        return;
+      }
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+    },
+    style: styleProps.style,
+  };
+
+  if (native) {
+    props["disabled"] = disabled;
+    props["type"] = type;
+    if (tabIndex !== undefined) props["tabIndex"] = tabIndex;
+  } else if (disabled) {
+    props["aria-disabled"] = true;
+    props["tabIndex"] = focusableWhenDisabled ? (tabIndex ?? 0) : -1;
+  } else if (tabIndex !== undefined) {
+    props["tabIndex"] = tabIndex;
+  }
+
   return useRender({
     defaultTagName: "button",
-    props: mergeProps(
-      {
-        className: styleProps.className,
-        "data-size": size,
-        "data-slot": "button",
-        "data-variant": variant,
-        disabled: disabled || undefined,
-        style: styleProps.style,
-        type,
-      },
-      restProps,
-    ),
-    render,
+    props: mergeProps(props, restProps),
+    render: resolvedRender,
     state: {
       disabled,
       size,

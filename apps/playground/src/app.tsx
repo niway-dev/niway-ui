@@ -1,3 +1,4 @@
+import { Field } from "@base-ui/react/field";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import * as stylex from "@stylexjs/stylex";
@@ -78,6 +79,16 @@ const styles = stylex.create({
     gap: layout.space2,
     maxWidth: 320,
   },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: layout.space2,
+    maxWidth: 320,
+  },
+  linkFeedback: {
+    fontSize: 12,
+    lineHeight: "16px",
+  },
   label: {
     fontSize: 13,
     fontWeight: 500,
@@ -120,8 +131,16 @@ const frameworks = [
   { label: "Angular (unavailable)", value: "angular", disabled: true },
 ];
 
+// Long enough to overflow the popup, so the scroll arrows appear and keyboard
+// navigation has to keep the highlighted row clear of them.
+const zones = Array.from({ length: 80 }, (_, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  return { label: `Zone ${number}`, value: `zone-${number}` };
+});
+
 export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [mode, setMode] = useState<ThemeMode>("light");
+  const [disabledLinkClicks, setDisabledLinkClicks] = useState(0);
   const scopedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -169,6 +188,17 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
           <Button size="icon" aria-label="Add item">
             <PlusIcon size={16} aria-hidden="true" />
           </Button>
+        </div>
+        <div {...stylex.props(styles.row)}>
+          <Button render={<a href="#link-button-target">Link button</a>} />
+          <Button
+            disabled
+            render={<a href="#disabled-link-target">Disabled link</a>}
+            onClick={() => setDisabledLinkClicks((count) => count + 1)}
+          />
+          <span {...stylex.props(styles.linkFeedback)} data-testid="disabled-link-clicks">
+            {disabledLinkClicks}
+          </span>
         </div>
       </section>
 
@@ -237,6 +267,67 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             </SelectContent>
           </Select>
         </div>
+        <div {...stylex.props(styles.row)}>
+          <Field.Root invalid {...stylex.props(styles.field)}>
+            <span id="field-invalid-label" {...stylex.props(styles.label)}>
+              Invalid select (Field.Root)
+            </span>
+            <Select items={frameworks} defaultValue="vue">
+              <SelectTrigger aria-labelledby="field-invalid-label">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {frameworks.map((framework) => (
+                  <SelectItem
+                    key={framework.value}
+                    value={framework.value}
+                    disabled={framework.disabled}
+                  >
+                    {framework.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field.Root>
+          <div {...stylex.props(styles.column)}>
+            <span id="aria-invalid-label" {...stylex.props(styles.label)}>
+              Invalid select (aria-invalid)
+            </span>
+            <Select items={frameworks} defaultValue="svelte">
+              <SelectTrigger aria-labelledby="aria-invalid-label" aria-invalid="true">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {frameworks.map((framework) => (
+                  <SelectItem
+                    key={framework.value}
+                    value={framework.value}
+                    disabled={framework.disabled}
+                  >
+                    {framework.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div {...stylex.props(styles.column)}>
+            <span id="zone-label" {...stylex.props(styles.label)}>
+              Zone
+            </span>
+            <Select items={zones} defaultValue="zone-40">
+              <SelectTrigger aria-labelledby="zone-label">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {zones.map((zone) => (
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </section>
 
       <section {...stylex.props(styles.section)} aria-labelledby="scoped-heading">
@@ -251,7 +342,12 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
           id="scoped-theme"
           ref={scopedRef}
           {...stylex.props(styles.scoped)}
-          style={{ "--primary": "rgb(220, 38, 38)" } as CSSProperties}
+          style={
+            {
+              "--accent-foreground": "rgb(5, 150, 105)",
+              "--primary": "rgb(220, 38, 38)",
+            } as CSSProperties
+          }
         >
           <span id="scoped-label" {...stylex.props(styles.label)}>
             Scoped select

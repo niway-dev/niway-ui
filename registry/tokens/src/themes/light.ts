@@ -2,9 +2,9 @@ import type { ThemeTokens } from "../types";
 
 /**
  * The light theme: white surfaces, near-black ink, zinc borders. Every text
- * pair clears WCAG AA (contrast.test.ts); `destructive` is dark enough to be
- * read as text on every light surface, because it styles button labels as well
- * as borders and icons.
+ * pair and the focus ring clear their WCAG ratio (contrast.test.ts);
+ * `destructive` is dark enough to be read as text on every light surface,
+ * because it styles button labels as well as borders and icons.
  */
 export const light: ThemeTokens = {
   background: "#ffffff",
@@ -24,7 +24,8 @@ export const light: ThemeTokens = {
   destructive: "#b91c1c",
   border: "#e4e4e7",
   input: "#e4e4e7",
-  ring: "#a1a1aa",
+  ring: "#71717a",
+  overlay: "rgba(9, 9, 11, 0.45)",
   chart1: "#2563eb",
   chart2: "#16a34a",
   chart3: "#d97706",

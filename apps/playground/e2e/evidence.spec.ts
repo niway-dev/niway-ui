@@ -3,16 +3,20 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { dialogContent, fruitSelect, scopedSelect, selectPopup, setTheme } from "./helpers";
 
-const evidenceDir = path.resolve(process.env.EVIDENCE_DIR ?? "test-results/evidence");
-mkdirSync(evidenceDir, { recursive: true });
+// Screenshots are opt-in: set EVIDENCE_DIR to capture the PR evidence frames.
+// `bun run --cwd apps/playground e2e` without it skips this file.
+const evidenceDir = process.env.EVIDENCE_DIR ? path.resolve(process.env.EVIDENCE_DIR) : null;
 
 const snap = async (page: Page, name: string) => {
+  if (evidenceDir === null) throw new Error("EVIDENCE_DIR is not set");
   // Let the 160 ms enter/exit transitions finish before the frame.
   await page.waitForTimeout(350);
   await page.screenshot({ path: path.join(evidenceDir, name) });
 };
 
 test.beforeEach(async ({ page }) => {
+  test.skip(evidenceDir === null, "set EVIDENCE_DIR to capture the PR screenshots");
+  mkdirSync(evidenceDir ?? ".", { recursive: true });
   await page.goto("/");
 });
 
@@ -20,6 +24,7 @@ test("button variants, light and dark", async ({ page }) => {
   const buttons = page.locator('section[aria-labelledby="buttons-heading"]');
   await buttons.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
+  if (evidenceDir === null) return;
   await buttons.screenshot({ path: path.join(evidenceDir, "buttons-light.png") });
   await setTheme(page, "dark");
   await page.waitForTimeout(200);

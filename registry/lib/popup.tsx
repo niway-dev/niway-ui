@@ -3,7 +3,7 @@
 /*
  * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
  * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
- * See NOTICE at the repository root.
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  *
  * What every floating primitive shares: the popup surface, the option row, the
  * modal scrim and the layer each one draws on.
@@ -23,7 +23,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { createContext, useContext, type ReactNode } from "react";
 
-import { colors, layout, motion, radius, shadows } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
 const zIndex = {
   popover: 50,
@@ -45,13 +45,14 @@ const popupStyles = stylex.create({
     boxSizing: "border-box",
     boxShadow: shadows.lg,
     color: colors.popoverForeground,
+    fontFamily: typography.fontSans,
     outline: "none",
   },
 
   overlay: {
     // StyleX emits the -webkit- prefix for backdropFilter itself.
     backdropFilter: "blur(4px)",
-    backgroundColor: "light-dark(rgba(9, 9, 11, 0.45), rgba(0, 0, 0, 0.65))",
+    backgroundColor: colors.overlay,
     inset: 0,
     isolation: "isolate",
     opacity: {
@@ -86,6 +87,7 @@ const popupStyles = stylex.create({
       default: "default",
     },
     display: "flex",
+    fontFamily: typography.fontSans,
     fontSize: 13,
     gap: layout.space2,
     lineHeight: "20px",
@@ -104,6 +106,7 @@ const popupStyles = stylex.create({
 
   optionLabel: {
     color: colors.mutedForeground,
+    fontFamily: typography.fontSans,
     fontSize: 12,
     fontWeight: 500,
     lineHeight: "16px",

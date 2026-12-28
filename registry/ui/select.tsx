@@ -3,7 +3,7 @@
 /*
  * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
  * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
- * See NOTICE at the repository root.
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  */
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
@@ -19,11 +19,19 @@ const styles = stylex.create({
   trigger: {
     alignItems: "center",
     backgroundColor: colors.background,
+    // Invalid comes from Base UI's `[data-invalid]` (set by <Field.Root invalid>)
+    // and from an explicit `aria-invalid` prop. The attribute is doubled on
+    // purpose: StyleX groups equal declarations into one priority layer, and
+    // the extra attribute raises the selector's specificity above
+    // `[data-popup-open]`, `:hover` and `:focus-visible`, so an invalid trigger
+    // stays destructive in every state.
     borderColor: {
       "[data-popup-open]": colors.ring,
       ":focus-visible": colors.ring,
       ":hover": colors.ring,
       default: colors.input,
+      "[data-invalid][data-invalid]": colors.destructive,
+      '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
     },
     borderRadius: radius.md,
     borderStyle: "solid",
@@ -31,6 +39,8 @@ const styles = stylex.create({
     boxShadow: {
       ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
       default: null,
+      "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
+      '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
     },
     color: colors.foreground,
     cursor: {
@@ -70,18 +80,6 @@ const styles = stylex.create({
     fontSize: 12,
     height: 28,
   },
-  triggerInvalid: {
-    borderColor: {
-      "[data-popup-open]": colors.destructive,
-      ":focus-visible": colors.destructive,
-      ":hover": colors.destructive,
-      default: colors.destructive,
-    },
-    boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 40%, transparent)`,
-      default: null,
-    },
-  },
   triggerIcon: {
     alignItems: "center",
     color: colors.mutedForeground,
@@ -105,7 +103,6 @@ const styles = stylex.create({
   },
   content: {
     isolation: "isolate",
-    maxHeight: "var(--available-height)",
     minWidth: "9rem",
     // A select popup fades only: Base UI measures an aligned popup (the default
     // overlaps the trigger) and owns its transform origin, so a scale would
@@ -115,9 +112,9 @@ const styles = stylex.create({
       "[data-starting-style]": 0,
       default: 1,
     },
-    overflowX: "hidden",
-    overflowY: "auto",
-    position: "relative",
+    // The list scrolls inside the popup so the absolutely positioned scroll
+    // arrows stay pinned over it instead of scrolling away with the items.
+    overflow: "hidden",
     transitionDuration: {
       "@media (prefers-reduced-motion: reduce)": motion.durationFast,
       default: motion.durationBase,
@@ -128,7 +125,12 @@ const styles = stylex.create({
   },
   list: {
     boxSizing: "border-box",
+    maxHeight: "var(--available-height)",
+    overflowY: "auto",
+    // Both scroll arrows are 24px tall (16px icon + 2 x 4px padding). This
+    // padding keeps a keyboard-highlighted item scrolled clear of them.
     padding: layout.space1,
+    scrollPaddingBlock: layout.space6,
   },
   group: {
     scrollMarginBlock: layout.space1,
@@ -158,9 +160,10 @@ const styles = stylex.create({
     cursor: "default",
     display: "flex",
     justifyContent: "center",
+    left: 0,
     paddingBlock: layout.space1,
-    position: "relative",
-    width: "100%",
+    position: "absolute",
+    right: 0,
     zIndex: 10,
   },
   scrollButtonDown: {
@@ -216,7 +219,6 @@ const SelectTrigger = ({
   style,
   ...props
 }: SelectTriggerProps) => {
-  const invalid = props["aria-invalid"] === true || props["aria-invalid"] === "true";
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -224,7 +226,6 @@ const SelectTrigger = ({
       {...stylex.props(
         styles.trigger,
         size === "sm" ? styles.triggerSm : styles.triggerDefault,
-        invalid && styles.triggerInvalid,
         style,
       )}
       {...props}

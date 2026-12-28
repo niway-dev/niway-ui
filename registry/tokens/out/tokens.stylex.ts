@@ -23,6 +23,7 @@ export const colors = stylex.defineConsts({
   input: "var(--input)",
   muted: "var(--muted)",
   mutedForeground: "var(--muted-foreground)",
+  overlay: "var(--overlay)",
   popover: "var(--popover)",
   popoverForeground: "var(--popover-foreground)",
   primary: "var(--primary)",

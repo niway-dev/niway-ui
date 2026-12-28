@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
-import type { ThemeTokens } from "./types";
+import type { ThemeTokenName, ThemeTokens } from "./types";
 
 /** WCAG relative luminance from a #rrggbb hex. */
 function luminance(hex: string): number {
@@ -30,14 +30,33 @@ const FOREGROUND_PAIRS = [
   ["secondaryForeground", "secondary"],
   ["mutedForeground", "muted"],
   ["accentForeground", "accent"],
-] as const;
+] as const satisfies readonly (readonly [ThemeTokenName, ThemeTokenName])[];
 
 /**
  * `destructive` has no `destructiveForeground` token: it styles the label of a
  * destructive control as well as its tint, so it is held to 4.5:1 as text on
  * every surface it can sit on.
  */
-const DESTRUCTIVE_SURFACES = ["background", "card", "popover", "muted", "secondary"] as const;
+const DESTRUCTIVE_SURFACES = [
+  "background",
+  "card",
+  "popover",
+  "muted",
+  "secondary",
+] as const satisfies readonly ThemeTokenName[];
+
+/**
+ * `ring` draws the focus outline and invalid/focus border: a non-text UI
+ * boundary, held to WCAG 1.4.11 non-text contrast (3:1) on every surface a
+ * focused control can sit on.
+ */
+const RING_SURFACES = [
+  "background",
+  "card",
+  "popover",
+  "muted",
+  "secondary",
+] as const satisfies readonly ThemeTokenName[];
 
 const THEMES: readonly (readonly [string, ThemeTokens])[] = [
   ["light", light],
@@ -51,5 +70,9 @@ describe.each(THEMES)("%s theme", (_name, theme) => {
 
   it.each(DESTRUCTIVE_SURFACES)("destructive on %s meets WCAG AA (4.5:1)", (surface) => {
     expect(contrast(theme.destructive, theme[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(RING_SURFACES)("ring on %s meets WCAG non-text contrast (3:1)", (surface) => {
+    expect(contrast(theme.ring, theme[surface])).toBeGreaterThanOrEqual(3);
   });
 });

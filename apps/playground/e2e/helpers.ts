@@ -28,6 +28,9 @@ export async function setTheme(page: Page, mode: "light" | "dark" | "system") {
 export const backgroundColor = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 
+export const borderColor = (locator: Locator) =>
+  locator.evaluate((element) => getComputedStyle(element).borderTopColor);
+
 export const color = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).color);
 

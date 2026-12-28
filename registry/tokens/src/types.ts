@@ -24,6 +24,7 @@ export const COLOR_TOKEN_NAMES = [
   "border",
   "input",
   "ring",
+  "overlay",
   "chart1",
   "chart2",
   "chart3",
@@ -31,19 +32,16 @@ export const COLOR_TOKEN_NAMES = [
   "chart5",
 ] as const;
 
-/**
- * Tokens whose value is set per theme: the colours and the three shadows.
- * Shadows live here because light and dark cast them differently (a dark
- * shadow on a dark surface reads as no elevation at all).
- */
-export const THEME_TOKEN_NAMES = [
-  ...COLOR_TOKEN_NAMES,
-  "shadowSm",
-  "shadowMd",
-  "shadowLg",
-] as const;
+export const SHADOW_TOKEN_NAMES = ["shadowSm", "shadowMd", "shadowLg"] as const;
 
-/** Structural tokens that keep one value in both themes. */
+/**
+ * Tokens every theme must define: the colours and the three shadows. Shadows
+ * are per-theme because a light shadow on a dark surface reads as no elevation
+ * at all.
+ */
+export const THEME_TOKEN_NAMES = [...COLOR_TOKEN_NAMES, ...SHADOW_TOKEN_NAMES] as const;
+
+/** Structural tokens with one default in `base.ts`; a theme may override any of them. */
 export const BASE_TOKEN_NAMES = [
   "radiusSm",
   "radiusMd",
@@ -67,15 +65,22 @@ export const BASE_TOKEN_NAMES = [
   "easeEmphasized",
 ] as const;
 
+/** Every token a theme block in `tokens.css` declares. */
+export const TOKEN_NAMES = [...THEME_TOKEN_NAMES, ...BASE_TOKEN_NAMES] as const;
+
 export type ColorTokenName = (typeof COLOR_TOKEN_NAMES)[number];
 export type ThemeTokenName = (typeof THEME_TOKEN_NAMES)[number];
 export type BaseTokenName = (typeof BASE_TOKEN_NAMES)[number];
-export type TokenName = ThemeTokenName | BaseTokenName;
-
-/** The full shape a theme must satisfy — a missing token is a compile error. */
-export type ThemeTokens = Record<ThemeTokenName, string>;
+export type TokenName = (typeof TOKEN_NAMES)[number];
 
 export type BaseTokens = Record<BaseTokenName, string>;
 
-/** A resolved theme: every token, whether it comes from base or the theme. */
+/**
+ * The shape a theme file must satisfy: every colour and shadow is required, and
+ * any structural token (radius, border width, space, font, motion, ...) may be
+ * overridden for that theme.
+ */
+export type ThemeTokens = Record<ThemeTokenName, string> & Partial<Record<BaseTokenName, string>>;
+
+/** A resolved theme: every token, whether from `base.ts` or the theme's override. */
 export type TokenSet = Record<TokenName, string>;

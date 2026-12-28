@@ -108,10 +108,24 @@ in `priority6`.
 `react-dom/server` `renderToString` with every Select closed and with
 `defaultOpen` rendered without throwing in all three approaches; hydrating the
 same markup in Chromium produced no console error, warning, hydration mismatch
-or page error. The same holds in this repo's playground for four scenarios
-(closed, dialog open, select open, dialog + select open). Portaled popup
-content is not part of the server HTML (Base UI portals render after mount);
-the triggers, including their open-state attributes, are, and hydration matches.
+or page error.
+
+In this repo's playground the four scenarios (closed, dialog open, select
+open, dialog + select open) are rendered with `renderToString` and hydrated
+against the **development** client build: React's production build does not
+report attribute hydration mismatches, so the hydration spec serves
+`dist-dev` (built with `NODE_ENV=development`) from a second preview server.
+A deliberate server/client attribute mismatch was injected once to prove the
+spec catches one: React logged "A tree hydrated but some attributes of the
+server rendered HTML didn't match the client properties" and the spec failed;
+the mismatch was then removed.
+
+Portaled popup content is never in the server HTML. A `defaultOpen` Dialog's
+server markup is byte-identical to the closed page, and a `defaultOpen` Select
+only adds `data-popup-open` and `data-pressed` to its trigger and flips
+`aria-expanded` to `true`; Base UI mounts the portal content after hydration.
+The SSR check is therefore about matching triggers and warning-free hydration,
+not about server-rendered popup markup.
 
 ### 5. Playwright states
 
@@ -168,19 +182,41 @@ and the Dialog popup fades with a small scale.
 
 ## Consequences
 
-- Components read the documented Base UI data attributes directly; if Base UI
-  renames one, the rule stops applying and the Playwright state tests fail
-  because they assert computed styles and attributes.
-- Attribute rules live in `priority6` (or `priority5` when combined with
-  pseudo-classes). Components must not rely on a data-attribute rule to beat a
-  consumer's `style`: `stylex.props` merge order already gives the consumer the
-  last word on any property it names.
+- Components read the documented Base UI data attributes directly. If Base UI
+  renames one, the rule stops applying silently. The Playwright suite catches a
+  rename only of the attributes it reads: `data-highlighted`, `data-selected`,
+  `data-disabled`, `data-popup-open`, `data-invalid`, `aria-invalid`, and the
+  absence of `data-starting-style` after transitions settle. A rename of
+  `data-ending-style` or of an attribute no test asserts would not be caught.
+- Attribute rules land in `priority5`–`priority7` depending on the selector.
+  Components must not rely on a data-attribute rule to beat a consumer's
+  `style`: `stylex.props` merge order already gives the consumer the last word
+  on any property it names.
 - `style?: StyleXStyles` is the only override prop on styled parts; there is no
   `className`. Passing a Tailwind class is not possible by type.
-- Overlay motion is expressed with CSS transitions on data attributes. StyleX
-  emits the reduced-motion media condition per duration/transform; under
-  `prefers-reduced-motion: reduce` the Dialog popup stays at its resting
-  translate and durations drop to `durationFast`.
+- **Shorthand overrides can lose to component longhands.** A consumer `style`
+  wins when it sets the same property the component sets (for example
+  `paddingInline` on a Button, or `padding` on DialogContent). A shorthand can
+  lose: StyleX's property-specificity resolution puts `padding` in `priority1`
+  and `padding-inline` / `padding-block` in `priority2`, and a higher priority
+  layer beats a later `stylex.props` argument. Button sizes set `paddingBlock:
+0` and `paddingInline: ...`, so `style={{ padding: 40 }}` on a Button changes
+  nothing; override `paddingInline: 40` / `paddingBlock: 40` (the longhands)
+  instead. DialogContent sets `padding` itself, so `style={{ padding: 40 }}`
+  there does win. The same limit applies to `margin` against component
+  `marginInline` / `marginBlock` (the Dialog footer, for example). This is
+  documented rather than fixed because a component whose two axes differ cannot
+  express that with the `padding` shorthand anyway; the longhand override is
+  explicit and reliable.
+- Overlay motion is expressed with CSS transitions on data attributes. Under
+  `prefers-reduced-motion: reduce`, durations drop to
+  `durationFast` and the Dialog popup's enter/exit scale is neutralised through
+  the `--dialog-enter-scale` custom property (`scale(1)` in the media query).
+  The scale lives in a variable because attribute-selector rules compile into a
+  higher StyleX priority layer than the media rule: a media query on
+  `transform` itself loses to `[data-starting-style]` / `[data-ending-style]`,
+  which was measured (`scale(.97)` still computed). With the variable the
+  popup keeps its resting translate and only fades.
 - Animations are short transitions, not keyframe animations; a future popup
   that needs a choreographed sequence reopens this decision.
 
@@ -205,12 +241,24 @@ Recorded here because the state mechanism fixes most of the API shape:
   variant, size and hover tables (hover repeats each variant's default value
   because a later style naming a property replaces it whole, including
   `default`), `type="button"` by default, and a `disabled` layer so disabled
-  styling also works when rendered as another element.
+  styling also works when rendered as another element. A non-native `render`
+  (detected for `render={<a />}` and similar; `nativeButton` overrides the
+  detection) cannot use the native `disabled` attribute, so when disabled it
+  strips `href`, sets `aria-disabled="true"` and `tabIndex={-1}` (unless
+  `focusableWhenDisabled`) and blocks navigation and `onClick`.
 - **Popups and theme**: every portaled component accepts a Base UI `container`
   prop, so a product can mount it inside a scoped theme subtree. The popup
-  surface and option-row tokens are shared through the `@niway/popup` item;
-  `DialogLayer` / `usePopupLayer` raise a Select inside a Dialog onto the
-  dialog's z-index (60), where portal order draws it above the dialog.
+  surface, option row, modal scrim (`--overlay`) and layers are shared through
+  the `@niway/popup` item; `DialogLayer` / `usePopupLayer` raise a Select
+  inside a Dialog onto the dialog's z-index (60), where portal order draws it
+  above the dialog. The Select list scrolls inside the popup with
+  `scroll-padding-block` equal to the 24 px scroll arrows, so keyboard
+  highlighting never scrolls under them.
+- **Invalid fields**: SelectTrigger styles invalid from Base UI's
+  `[data-invalid]` (set by `<Field.Root invalid>`) and from an explicit
+  `aria-invalid="true"`. Both selectors repeat the attribute so their
+  specificity beats `[data-popup-open]`, `:hover` and `:focus-visible` in the
+  same StyleX priority layer.
 - **Pinned toolchain**: `@stylexjs/stylex`, `@stylexjs/babel-plugin`,
   `@stylexjs/postcss-plugin` at 0.19.2 (exact), `@base-ui/react` 1.10.0,
   `shadcn` CLI 4.24.1, Vite 7.3.0, React 19.2.3, TypeScript 5.9.3. The

@@ -103,11 +103,16 @@ test("a scoped inline --primary override reaches a portaled select through conta
   });
   expect(inScope).toBe(true);
 
-  const indicator = page
-    .getByRole("option", { name: "React 19" })
-    .locator('[data-slot="select-item-indicator"]');
+  // The scope overrides --primary and --accent-foreground with two different
+  // colours, so the indicator colour can only come from --primary.
+  const scopedOption = page.getByRole("option", { name: "React 19" });
+  const indicator = scopedOption.locator('[data-slot="select-item-indicator"]');
   await expect(indicator).toBeVisible();
   expect(await indicator.evaluate((element) => getComputedStyle(element).color)).toBe(
     "rgb(220, 38, 38)",
+  );
+  await expect(scopedOption).toHaveAttribute("data-highlighted");
+  expect(await scopedOption.evaluate((element) => getComputedStyle(element).color)).toBe(
+    "rgb(5, 150, 105)",
   );
 });

@@ -1,14 +1,18 @@
 /*
- * Writes the pre-rendered SSR scenarios into dist/ after both Vite builds:
- * the client bundle (dist/) and the SSR bundle (dist-ssr/entry-server.js).
- * The Playwright SSR spec visits each file and checks hydration.
+ * Writes the pre-rendered SSR scenarios into a built output directory after
+ * both Vite builds: the client bundle (`dist/`, production React, and
+ * `dist-dev/`, development React so hydration mismatches are reported) and the
+ * SSR bundle (`dist-ssr/entry-server.js`).
+ *
+ * Usage: node ssr/prerender.mjs [dist | dist-dev]
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+const target = process.argv[2] ?? "dist";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { renderPage } = await import("../dist-ssr/entry-server.js");
-const template = readFileSync(`${root}dist/index.html`, "utf8");
+const template = readFileSync(`${root}${target}/index.html`, "utf8");
 
 const scenarios = {
   closed: { dialog: false, fruit: false, framework: false },
@@ -23,6 +27,6 @@ for (const [name, open] of Object.entries(scenarios)) {
     throw new Error(`SSR render for ${name} produced unexpected markup`);
   }
   const page = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
-  writeFileSync(`${root}dist/ssr-${name}.html`, page);
-  console.log(`SSR ${name}: ${html.length} bytes of markup`);
+  writeFileSync(`${root}${target}/ssr-${name}.html`, page);
+  console.log(`SSR ${target} ${name}: ${html.length} bytes of markup`);
 }

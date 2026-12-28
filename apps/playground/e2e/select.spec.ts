@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   backgroundColor,
+  borderColor,
   color,
   dialogContent,
   frameworkSelect,
@@ -97,6 +98,103 @@ test("a disabled item is visibly disabled and cannot be selected", async ({ page
   await angular.click({ force: true });
   await expect(popup).toBeVisible();
   await expect(trigger).toHaveText(/React 19/);
+});
+
+test("scroll arrows do not cover the highlighted item in a long list", async ({ page }) => {
+  await page.getByRole("combobox", { name: "Zone" }).click();
+  const popup = selectPopup(page);
+  await expect(popup).toBeVisible();
+  const list = popup.locator('[role="listbox"]');
+  expect(await list.evaluate((element) => getComputedStyle(element).scrollPaddingBlockStart)).toBe(
+    "24px",
+  );
+
+  const expectClearOfArrows = async (label: string) => {
+    const option = page.getByRole("option", { name: label });
+    await expect(option).toHaveAttribute("data-highlighted");
+    const geometry = await page.evaluate((name) => {
+      const optionElement = [...document.querySelectorAll('[role="option"]')].find(
+        (element) => element.textContent === name,
+      );
+      const listElement = document.querySelector('[role="listbox"]');
+      if (!optionElement || !listElement) return null;
+      const optionRect = optionElement.getBoundingClientRect();
+      const listRect = listElement.getBoundingClientRect();
+      const up = document
+        .querySelector('[data-slot="select-scroll-up-button"]')
+        ?.getBoundingClientRect();
+      const down = document
+        .querySelector('[data-slot="select-scroll-down-button"]')
+        ?.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        optionRect.left + optionRect.width / 2,
+        optionRect.top + optionRect.height / 2,
+      );
+      return {
+        optionTop: optionRect.top,
+        optionBottom: optionRect.bottom,
+        listTop: listRect.top,
+        listBottom: listRect.bottom,
+        upBottom: up ? up.bottom : null,
+        downTop: down ? down.top : null,
+        hitInsideOption: Boolean(hit && (optionElement === hit || optionElement.contains(hit))),
+      };
+    }, label);
+    expect(geometry, label).not.toBeNull();
+    if (!geometry) return;
+    // The row is inside the visible list viewport...
+    expect(geometry.optionTop, `${label} top inside list`).toBeGreaterThanOrEqual(
+      geometry.listTop - 0.5,
+    );
+    expect(geometry.optionBottom, `${label} bottom inside list`).toBeLessThanOrEqual(
+      geometry.listBottom + 0.5,
+    );
+    // ...and clear of whichever scroll arrows are showing...
+    if (geometry.upBottom !== null) {
+      expect(geometry.optionTop, `${label} clear of the up arrow`).toBeGreaterThanOrEqual(
+        geometry.upBottom - 0.5,
+      );
+    }
+    if (geometry.downTop !== null) {
+      expect(geometry.optionBottom, `${label} clear of the down arrow`).toBeLessThanOrEqual(
+        geometry.downTop + 0.5,
+      );
+    }
+    // ...and it is what the pointer actually hits at its centre.
+    expect(geometry.hitInsideOption, `${label} visible at its centre`).toBe(true);
+  };
+
+  await expectClearOfArrows("Zone 40");
+  for (let press = 0; press < 6; press++) await page.keyboard.press("ArrowDown");
+  await expectClearOfArrows("Zone 46");
+  for (let press = 0; press < 12; press++) await page.keyboard.press("ArrowUp");
+  await expectClearOfArrows("Zone 34");
+});
+
+test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", async ({ page }) => {
+  const fieldTrigger = page.getByRole("combobox", { name: "Invalid select (Field.Root)" });
+  await expect(fieldTrigger).toHaveAttribute("data-invalid", "");
+  await expect(fieldTrigger).toHaveAttribute("aria-invalid", "true");
+  expect(await borderColor(fieldTrigger)).toBe("rgb(185, 28, 28)");
+  expect(await fieldTrigger.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe(
+    "none",
+  );
+
+  // Still invalid while the list is open (data-invalid beats data-popup-open).
+  await fieldTrigger.click();
+  await expect(selectPopup(page)).toBeVisible();
+  await expect(fieldTrigger).toHaveAttribute("data-popup-open", "");
+  expect(await borderColor(fieldTrigger)).toBe("rgb(185, 28, 28)");
+  await page.keyboard.press("Escape");
+  await expect(selectPopup(page)).toBeHidden();
+
+  const ariaTrigger = page.getByRole("combobox", { name: "Invalid select (aria-invalid)" });
+  await expect(ariaTrigger).toHaveAttribute("aria-invalid", "true");
+  expect(await borderColor(ariaTrigger)).toBe("rgb(185, 28, 28)");
+
+  // A valid select keeps its normal border.
+  const validTrigger = frameworkSelect(page);
+  expect(await borderColor(validTrigger)).toBe("rgb(228, 228, 231)");
 });
 
 test("a Select inside a Dialog opens above it and selects", async ({ page }) => {

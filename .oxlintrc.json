@@ -7,7 +7,6 @@
   "rules": {
     "react/react-in-jsx-scope": "off",
     "typescript/consistent-type-imports": "warn",
-    "typescript/no-floating-promises": "warn",
     "unicorn/prefer-string-starts-ends-with": "warn"
   },
   "env": {
@@ -19,6 +18,7 @@
     "bun.lock",
     "public/r",
     "apps/playground/dist",
+    "apps/playground/dist-dev",
     "apps/playground/dist-ssr",
     "apps/playground/playwright-report",
     "apps/playground/test-results",

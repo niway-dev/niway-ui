@@ -5,11 +5,10 @@ the source into your project, you own it, and nothing is imported from an npm
 library at runtime. Public registry (`@niway`), MIT licensed.
 
 This repository is at the step-01 spike: it proves the install path end to end
-with `theme`, `tokens`, `popup` (lib), `button`, `dialog` and `select` in a Vite
-
-- React project with **no Tailwind**. The decisions behind it are recorded in
-  [ADR 0001 — state styling](docs/adr/0001-state-styling.md) and
-  [ADR 0002 — tokens](docs/adr/0002-tokens.md).
+with `theme`, `tokens`, `popup` (lib), `button`, `dialog` and `select` in a
+Vite + React project with **no Tailwind**. The decisions behind it are recorded
+in [ADR 0001 — state styling](docs/adr/0001-state-styling.md) and
+[ADR 0002 — tokens](docs/adr/0002-tokens.md).
 
 ## Layout
 
@@ -99,15 +98,30 @@ module.exports = {
 
 ### 3. Add items
 
+Install the theme **once**, together with the components you want:
+
 ```sh
-bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes
+bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --yes
 ```
 
+`@niway/theme` writes `src/lib/tokens.css`, and that file is yours from then
+on (edit its values to brand your app). Do **not** pass `@niway/theme` to an
+`add --overwrite` command again: the CLI would overwrite your brand values with
+the defaults.
+
+To update component code later, add the other items only:
+
+```sh
+bunx shadcn@4.24.1 add @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes
+```
+
+`@niway/tokens` is the brand-free `var(--*)` contract table and is safe to
+update; `@niway/popup` comes in automatically through `registryDependencies`.
 The items land under the aliases from `components.json`:
 
 | Item            | Files                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------- |
-| `@niway/theme`  | `src/lib/tokens.css` (the editable light/dark values)                                   |
+| `@niway/theme`  | `src/lib/tokens.css` (the editable light/dark values; install once, then owned by you)  |
 | `@niway/tokens` | `src/lib/tokens.stylex.ts` (the typed `var(--*)` table)                                 |
 | `@niway/popup`  | `src/lib/popup.tsx` (shared popup surface, option row, layers; pulled in automatically) |
 | `@niway/button` | `src/components/ui/button.tsx`                                                          |
@@ -135,6 +149,11 @@ bun run --cwd apps/playground dev
 The playground's installed files (`apps/playground/src/lib`,
 `apps/playground/src/components/ui`) are gitignored and reinstalled in CI, so
 the tests always run against what a consumer receives, never workspace imports.
+`bun run playground:install` is a clean bootstrap: it wipes those two folders
+and installs `@niway/theme` together with the components. To refresh component
+code without touching the playground's theme values, use
+`bun run playground:update`, which leaves `@niway/theme` out. Never point a
+consumer update at `@niway/theme` with `--overwrite`.
 
 ## Verification
 

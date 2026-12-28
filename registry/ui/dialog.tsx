@@ -3,7 +3,7 @@
 /*
  * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
  * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
- * See NOTICE at the repository root.
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  */
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -96,6 +96,14 @@ const styles = stylex.create({
     top: layout.space2,
   },
   content: {
+    // The enter/exit scale lives in a variable so the reduced-motion media
+    // query can neutralise it: attribute selectors compile into a higher
+    // StyleX priority layer than media queries, so a media rule on `transform`
+    // itself would lose to the data-attribute rule.
+    "--dialog-enter-scale": {
+      "@media (prefers-reduced-motion: reduce)": "scale(1)",
+      default: "scale(0.97)",
+    },
     display: "grid",
     fontSize: 14,
     gap: layout.space4,
@@ -108,8 +116,6 @@ const styles = stylex.create({
       "@media (min-width: 640px)": "24rem",
       default: "calc(100% - 2rem)",
     },
-    // The shorthand, so a caller's `overflow: "hidden"` replaces it: under StyleX's
-    // property-specificity a longhand here would beat the caller's shorthand.
     opacity: {
       "[data-ending-style]": 0,
       "[data-starting-style]": 0,
@@ -120,9 +126,8 @@ const styles = stylex.create({
     position: "fixed",
     top: "50%",
     transform: {
-      "@media (prefers-reduced-motion: reduce)": "translate(-50%, -50%)",
-      "[data-ending-style]": "translate(-50%, -50%) scale(0.97)",
-      "[data-starting-style]": "translate(-50%, -50%) scale(0.97)",
+      "[data-ending-style]": "translate(-50%, -50%) var(--dialog-enter-scale)",
+      "[data-starting-style]": "translate(-50%, -50%) var(--dialog-enter-scale)",
       default: "translate(-50%, -50%) scale(1)",
     },
     transitionDuration: {

@@ -32,13 +32,20 @@ consumer pastes.
 ### Source and generator
 
 `registry/tokens/src/` is the one typed source: `types.ts` declares the token
-names, `base.ts` the theme-invariant structural values, `themes/light.ts` and
-`themes/dark.ts` the per-theme values (all colors plus the three shadows).
-`generate.ts` renders two committed files under `registry/tokens/out/`:
+names (`TokenName`, `TokenSet`), `base.ts` the default structural values
+(radii, border width, spacing, fonts, motion), `themes/light.ts` and
+`themes/dark.ts` every colour and shadow plus any structural overrides for that
+theme. A theme's type is
+`Record<ThemeTokenName, string> & Partial<Record<BaseTokenName, string>>`, so
+every colour/shadow is required and any structural token may also be set per
+theme. `generate.ts` renders two committed files under `registry/tokens/out/`:
 
-- `tokens.css` — CSS custom properties and `color-scheme`.
+- `tokens.css` — CSS custom properties and `color-scheme`. Its header is
+  consumer-facing ("this file is yours"), because the consumer owns the
+  installed copy; it does not say "do not edit".
 - `tokens.stylex.ts` — `stylex.defineConsts` groups whose values are
-  `"var(--...)"` strings.
+  `"var(--...)"` strings, marked generated and do-not-edit because the
+  registry updates it.
 
 `bun run tokens:generate` rewrites both; `drift.test.ts` fails when either
 committed file differs from the generator, and `oxfmt --check` passes on the
@@ -55,10 +62,12 @@ CamelCase in TypeScript, kebab-case as CSS custom properties:
   `foreground`, `card`, `cardForeground`, `popover`, `popoverForeground`,
   `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`,
   `mutedForeground`, `accent`, `accentForeground`, `destructive`, `border`,
-  `input`, `ring`, `chart1`..`chart5`.
+  `input`, `ring`, `overlay` (the modal scrim), `chart1`..`chart5`.
 - **Structural tokens**: `radiusSm/Md/Lg/Xl`, `borderWidth`,
   `shadowSm/Md/Lg`, `space1`..`space8` (4 px steps), `fontSans`, `fontMono`,
-  `durationFast/Base/Slow`, `easeStandard`, `easeEmphasized`.
+  `durationFast/Base/Slow`, `easeStandard`, `easeEmphasized`. The three
+  shadows are required in both theme files; the rest default in `base.ts` and
+  may be overridden per theme.
 
 `tokens.stylex.ts` exports six `defineConsts` groups: `colors`, `radius`,
 `shadows`, `layout` (`borderWidth`, `space1`..`space8`), `typography`
@@ -90,19 +99,19 @@ objects, only as a typed `var()` table.
 .light,
 [data-theme="light"] {
   color-scheme: light;
-  /* every color + shadow (light) and every structural token */
+  /* every token, with the light values */
 }
 
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  /* every color + shadow (dark) */
+  /* every token, with the dark values */
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not([data-theme="light"]) {
     color-scheme: dark;
-    /* every color + shadow (dark) */
+    /* every token, with the dark values */
   }
 }
 ```
@@ -113,12 +122,18 @@ objects, only as a typed `var()` table.
   "system" works without JavaScript, while an explicit light choice still wins
   on a dark OS. `.light` / `[data-theme="light"]` repeat light so a light
   subtree can opt out of a dark page.
-- Every theme block emits `color-scheme`, so `light-dark()` in component styles
-  (the modal scrim) resolves against the same signal as the variables.
-- **Structural tokens may vary per theme.** Shadows are theme tokens in both
-  theme files (light casts a soft gray shadow, dark a deeper black one). The
-  theme type (`Record<ThemeTokenName, string>`) would accept any listed token
-  in either theme; the generator does not restrict theme blocks to colors.
+- **Every theme block declares every token.** The generator resolves each theme
+  as `base.ts` plus the theme's own values and emits all of them in the light
+  block, the dark block and the system-dark block. A theme file may therefore
+  override any structural token, not only colours: shadows differ by default
+  (light casts a soft gray shadow, dark a deeper black one), and a product can
+  add `borderWidth: "2px"` or a different radius to its dark theme and see it
+  emitted in every dark block. `generate.test.ts` asserts the full token list
+  in each block and that a structural override lands in that theme's blocks.
+- Every theme block emits `color-scheme`, so native controls and any consumer
+  `light-dark()` follow the same signal as the variables. The registry's own
+  modal scrim no longer relies on `light-dark()`; it uses the themeable
+  `--overlay` token.
 - `.dark` and `[data-theme="light"]` on the same element are both theme
   blocks; the later dark block wins. That conflict is undefined in practice:
   a product uses one switch mechanism.
@@ -131,9 +146,13 @@ both themes (`background`/`foreground`, `card`/`cardForeground`,
 `secondary`/`secondaryForeground`, `muted`/`mutedForeground`,
 `accent`/`accentForeground`). Because `destructive` styles button labels as
 well as tints and has no foreground token, it is also held to 4.5:1 on
-`background`, `card`, `popover`, `muted` and `secondary` in both themes. The
-palette is plain `#rrggbb` hex for all contrast-checked colors so luminance is
-computed without color-space conversion; shadows and scrims use `rgba()`.
+`background`, `card`, `popover`, `muted` and `secondary` in both themes.
+`ring` draws the focus outline and invalid/focus border, so it is held to WCAG
+1.4.11 non-text contrast (3:1) on `background`, `card`, `popover`, `muted` and
+`secondary` in both themes; the light ring is `#71717a` (the earlier `#a1a1aa`
+was 2.56:1 on white). The palette is plain `#rrggbb` hex for all
+contrast-checked colors so luminance is computed without color-space
+conversion; shadows and the scrim use `rgba()`.
 
 ### Two registry items
 
@@ -143,7 +162,9 @@ computed without color-space conversion; shadows and scrims use `rgba()`.
   app consumers and monorepo-package consumers resolve it.
 - **`@niway/theme`** (`registry:file`, target `@lib/tokens.css`): the default
   light and dark values. Installed once, then owned by the product; editing a
-  value here changes the brand without touching component code.
+  value here changes the brand without touching component code. The component
+  update command omits `@niway/theme` so `--overwrite` never resets a brand;
+  the file's own header tells the consumer it is theirs to edit.
 
 `@niway/theme` is deliberately **not** a shadcn `cssVars` payload: the CLI
 applies `cssVars` as Tailwind AST edits on `tailwind.css`, and this registry
@@ -190,9 +211,15 @@ layers beat them.
 - Dark mode needs no JavaScript for the "system" case, and both the `.dark`
   class and the `data-theme` attribute work.
 - The generator must stay `oxfmt`-stable or the drift test fails after a
-  format run; the formatter config ignores only generated registry JSON, not
-  these outputs.
-- `color-scheme` must stay in every theme block for `light-dark()` values.
+  format run. `.oxfmtrc.json` ignores `public/r` (the `shadcn build` output,
+  which must stay byte-identical to a fresh build), the gitignored playground
+  installs (`apps/playground/src/lib`, `apps/playground/src/components/ui`) and
+  build output (`dist`, `dist-dev`, `dist-ssr`, reports); it does **not** ignore
+  `registry/tokens/out/`, so those two files are formatted and must stay in
+  oxfmt's shape. The lefthook pre-commit format job excludes `public/r/*` for
+  the same reason.
+- `color-scheme` must stay in every theme block for native controls and
+  consumer `light-dark()` values.
 - The palette has no `sidebar*` tokens and no foreground token for
   `destructive`; a later catalog item that needs them adds tokens with a new
   ADR.
