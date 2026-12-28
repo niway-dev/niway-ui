@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Multiline text field sharing the Input box: invalid and focused-invalid states from data attributes, disabled state.",
+  "dependencies": [
+    "@base-ui/react",
+    "@stylexjs/stylex"
+  ],
+  "registryDependencies": [
+    "@niway/tokens",
+    "@niway/field-control"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/textarea.tsx",
+      "content": "\"use client\";\n\n/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n *\n * Built on Base UI Field.Control rendered as a textarea, so a wrapping\n * `Field.Root invalid` (or `disabled`) reaches it as `data-invalid` /\n * `aria-invalid` and FieldLabel associates itself with it.\n */\n\nimport { Field as FieldPrimitive } from \"@base-ui/react/field\";\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\nimport type * as React from \"react\";\n\nimport { fieldControlStyles } from \"@/lib/field-control\";\nimport { layout } from \"@/lib/tokens.stylex\";\n\nconst styles = stylex.create({\n  root: {\n    display: \"block\",\n    minHeight: 64,\n    paddingBlock: layout.space2,\n    paddingInline: layout.space3,\n    resize: \"vertical\",\n  },\n});\n\nexport type TextareaProps = Omit<React.ComponentProps<\"textarea\">, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Textarea = ({ style, ...props }: TextareaProps) => (\n  <FieldPrimitive.Control\n    {...(props as FieldPrimitive.Control.Props)}\n    data-slot=\"textarea\"\n    render={<textarea />}\n    {...stylex.props(fieldControlStyles.control, styles.root, style)}\n  />\n);\n\nexport { Textarea };\nexport type { TextareaProps as TextareaComponentProps };\n",
+      "type": "registry:ui",
+      "target": "@ui/textarea.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

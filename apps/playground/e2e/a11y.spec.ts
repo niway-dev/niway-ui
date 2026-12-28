@@ -48,3 +48,31 @@ test("no serious or critical axe violations in dark mode", async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await seriousOrCritical(page)).toEqual([]);
 });
+
+test("no serious or critical axe violations with the menu, invalid fields and a toast", async ({
+  page,
+}) => {
+  // Invalid and disabled fields, checkboxes and the display sections are on the page already.
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.locator('[data-slot="dropdown-menu-content"]:visible');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(() => menu.locator("[data-highlighted]").count()).toBeGreaterThan(0);
+  // Contrast is read on the settled popup: wait for the enter transition to finish.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
+  await expect.poll(() => menu.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  await page.getByRole("button", { name: "Error toast with action" }).click();
+  const toast = page.locator('[data-slot="toast"]').filter({ hasText: "Could not save" });
+  await expect(toast).toBeVisible();
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
+  await toast.hover();
+  expect(await seriousOrCritical(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await page.waitForTimeout(300);
+  expect(await seriousOrCritical(page)).toEqual([]);
+});

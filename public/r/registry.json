@@ -46,6 +46,21 @@
       ]
     },
     {
+      "name": "field-control",
+      "type": "registry:lib",
+      "title": "Field control",
+      "description": "Shared text-field box styles: invalid, disabled and keyboard-focus states read from data attributes.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/lib/field-control.tsx",
+          "type": "registry:lib",
+          "target": "@lib/field-control.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -57,6 +72,201 @@
           "path": "registry/ui/button.tsx",
           "type": "registry:ui",
           "target": "@ui/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Text input on Base UI Input styled with StyleX: invalid and focused-invalid states from data attributes, disabled and read-only states.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens", "@niway/field-control"],
+      "files": [
+        {
+          "path": "registry/ui/input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multiline text field sharing the Input box: invalid and focused-invalid states from data attributes, disabled state.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens", "@niway/field-control"],
+      "files": [
+        {
+          "path": "registry/ui/textarea.tsx",
+          "type": "registry:ui",
+          "target": "@ui/textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Form label styled with StyleX, with a disabled state from data-disabled or aria-disabled.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/label.tsx",
+          "type": "registry:ui",
+          "target": "@ui/label.tsx"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Horizontal or vertical separator on Base UI Separator, coloured with the border token.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/separator.tsx",
+          "type": "registry:ui",
+          "target": "@ui/separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Field layout on Base UI Field.Root with label, description, error list and separator parts. invalid on Field wires data-invalid to the control.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens", "@niway/separator"],
+      "files": [
+        {
+          "path": "registry/ui/field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Checkbox on Base UI with checked, indeterminate, invalid and disabled states styled from data attributes; name it with aria-label or aria-labelledby.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "Menu on Base UI styled with StyleX: highlighted, disabled and destructive rows from data attributes, checkbox and radio items, submenus, and a dialog-aware layer.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup"],
+      "files": [
+        {
+          "path": "registry/ui/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dropdown-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Status badge with default, secondary, destructive, outline, ghost and link variants, rendered through Base UI useRender.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Card surface with header, title, description, action, content and footer slots.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Keyframes spinner built on lucide's loader icon; rotation stops under prefers-reduced-motion.",
+      "dependencies": ["@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/spinner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/spinner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Loading placeholder with a masked sweep that becomes a flat, still block under prefers-reduced-motion.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Table primitives with header, body, footer, row, head, cell and caption slots; rows are hoverable and selectable via data-state.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Empty-state block with media, header, title, description and content slots.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/empty.tsx",
+          "type": "registry:ui",
+          "target": "@ui/empty.tsx"
         }
       ]
     },
@@ -87,6 +297,21 @@
           "path": "registry/ui/select.tsx",
           "type": "registry:ui",
           "target": "@ui/select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Base UI Toast with a module-level manager: toast.success/error/info/warning plus a Toaster with close, action and rich-colour options.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button"],
+      "files": [
+        {
+          "path": "registry/ui/toast.tsx",
+          "type": "registry:ui",
+          "target": "@ui/toast.tsx"
         }
       ]
     }
