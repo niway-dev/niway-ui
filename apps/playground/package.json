@@ -1,0 +1,36 @@
+{
+  "name": "@niway/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "ssr:build": "vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@stylexjs/stylex": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@babel/core": "catalog:",
+    "@babel/plugin-syntax-jsx": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@playwright/test": "catalog:",
+    "@stylexjs/babel-plugin": "catalog:",
+    "@stylexjs/postcss-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "postcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

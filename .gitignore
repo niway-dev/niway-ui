@@ -1,4 +1,15 @@
 node_modules
 dist
+dist-ssr
 .DS_Store
 *.log
+
+# Playwright
+apps/playground/test-results
+apps/playground/playwright-report
+apps/playground/blob-report
+
+# Installed by `shadcn add` from the locally served registry; CI reinstalls them
+# so every test runs against what a consumer actually gets.
+apps/playground/src/lib
+apps/playground/src/components/ui

@@ -1,0 +1,233 @@
+# ADR 0001 — State styling in StyleX components
+
+Status: accepted (2026-12-28)
+Step: niway-ui step-01 (registry spike, gate)
+Decision owners: owner of niway-ui, settled by the step-01 spike
+Supersedes: nothing
+
+## Context
+
+Base UI exposes a component's state in two ways: DOM data attributes
+(`data-highlighted`, `data-disabled`, `data-popup-open`, `data-starting-style`,
+`data-ending-style`, `data-selected`, ...) and a `state` argument to
+`className`, `style` and `render` callbacks.
+
+StyleX has three ways to react to that state:
+
+1. Data-attribute keys inside `stylex.create({ item: { "[data-highlighted]": ... } })`.
+2. A Base UI `className={(state) => stylex.props(...).className}` callback.
+3. A Base UI `render={(props, state) => <element {...props} {...stylex.props(...)} />}` callback.
+
+Three things had to be measured on the pinned toolchain before picking one:
+
+- whether StyleX 0.19.x actually compiles attribute selectors (older notes in the
+  owner's repos say it does not);
+- whether a dynamic StyleX style (one that needs an inline `--x-*` custom
+  property) survives the mechanism;
+- whether a consumer `style` override still wins, and whether SSR output
+  hydrates without warnings.
+
+The owner's existing components disagreed with themselves: one component set
+styles Base UI state with data attributes; two others use the `className` state
+function (as shadcn-cssinjs does); one Checkbox uses `render`. The `className`
+callback in that code returns only `.className` and drops `.style`.
+
+## Spike
+
+A throwaway Vite + React 19 project (outside this repo) rendered Base UI
+Select in three variants, one per approach, over the same `defineConsts` token
+file and the same StyleX options this repo uses (`dev: false`,
+`runtimeInjection: false`, `styleResolution: "property-specificity"`,
+`useCSSLayers: true`, `@stylexjs/*` 0.19.2, `@base-ui/react` 1.10.0). Each
+variant rendered: a trigger, a trigger with a dynamic StyleX background
+(`stylex.create({ tint: (color) => ({ backgroundColor: color }) })`), and an
+item list with one item carrying a consumer `style` override
+(`backgroundColor: "rgb(1, 255, 2)"`). The build was served both as a plain
+client render and as `renderToString` output hydrated with `hydrateRoot`;
+Playwright read the computed styles.
+
+### 1. Compiled CSS
+
+StyleX 0.19.2 compiles data-attribute keys into selectors in a dedicated
+priority layer, after plain and pseudo-class rules. From the throwaway build
+(`createTheme` not involved):
+
+```css
+@layer priority4{.x1xd7kpv{background-color:#01ff02}.x2v4c43{background-color:var(--accent)}…}
+@layer priority6{.xbv0gsk[data-highlighted]{background-color:var(--accent)}
+.x1vmqm8a[data-highlighted]{color:var(--accent-foreground)}
+.x1j1ks5o[data-disabled]{cursor:not-allowed}
+.x1szrgyu[data-disabled]{opacity:.5}}
+```
+
+And from this repo's playground build against the CLI-installed components:
+
+```css
+@layer priority5{.x1dnyxmt[data-popup-open]{border-color:var(--destructive)}.xhfnb7r[data-popup-open]{border-color:var(--ring)}}
+@layer priority6{.xmi5aq2[data-highlighted]{background-color:var(--accent)}
+.x1hpns3a[data-highlighted]{color:var(--accent-foreground)}
+.x1j1ks5o[data-disabled]{cursor:not-allowed}.x1szrgyu[data-disabled]{opacity:.5}
+.x1hw7zpd[data-starting-style],.xiyypsa[data-ending-style]{opacity:0}
+.xffkzhw[data-starting-style],.xm1er3s[data-ending-style]{transform:translate(-50%,-50%) scale(.97)}}
+```
+
+Attribute selectors work on 0.19.2 for both state (`[data-highlighted]`,
+`[data-disabled]`, `[data-popup-open]`) and motion transition states
+(`[data-starting-style]`, `[data-ending-style]`). The older "StyleX has no
+attribute selectors" note in the owner's earlier migration conventions does
+not hold for this version.
+
+### 2. Dynamic StyleX rules
+
+The dynamic trigger rendered:
+
+| Approach                                       | Inline style attribute                | Computed background                                                |
+| ---------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
+| Data attributes (`stylex.props` spread)        | `--x-backgroundColor:rgb(10, 20, 30)` | `rgb(10, 20, 30)`                                                  |
+| `className` callback (`.className` only)       | `null`                                | `rgba(0, 0, 0, 0)` (transparent — the rule reads an unset `--x-*`) |
+| `render` callback (full `stylex.props` spread) | `--x-backgroundColor:rgb(10, 20, 30)` | `rgb(10, 20, 30)`                                                  |
+
+The `className` callback silently breaks every dynamic StyleX rule, because
+`stylex.props` puts the generated inline `--x-*` variables in `.style` and the
+callback returns only `.className`. That failure is a transparent background,
+not a build error.
+
+### 3. Consumer override and state
+
+Every variant let the consumer `style` override win: an item given
+`backgroundColor: "rgb(1, 255, 2)"` computed `rgb(1, 255, 2)` while highlighted
+in all three approaches. `stylex.props` merges by property key, so the later
+style's `backgroundColor` replaces the earlier style's class string (with its
+attribute conditions) entirely; the data-attribute rule does not resurrect an
+overridden property. The consumer's override is therefore authoritative even
+when its value is a static color and the component rule is an attribute rule
+in `priority6`.
+
+### 4. SSR and hydration
+
+`react-dom/server` `renderToString` with every Select closed and with
+`defaultOpen` rendered without throwing in all three approaches; hydrating the
+same markup in Chromium produced no console error, warning, hydration mismatch
+or page error. The same holds in this repo's playground for four scenarios
+(closed, dialog open, select open, dialog + select open). Portaled popup
+content is not part of the server HTML (Base UI portals render after mount);
+the triggers, including their open-state attributes, are, and hydration matches.
+
+### 5. Playwright states
+
+With either mechanism the rendered states were identical: on open the selected
+item carried `data-highlighted` and computed the `--accent` background
+(`rgb(244, 244, 245)` light, `rgb(39, 39, 42)` dark), the disabled item
+computed `opacity: 0.5` and `cursor: not-allowed`, Enter selected the
+highlighted item, and switching the theme while the popup was open repainted
+the portaled popup (`rgb(255, 255, 255)` → `rgb(24, 24, 27)`).
+
+## Decision
+
+**Use data-attribute keys inside `stylex.create` as the only way components
+react to Base UI state, including motion.** No component passes a `className`
+state function, and no component re-styles itself through a `render` callback.
+Components spread the full `stylex.props(...)` result (`className` and
+`style`) onto the Base UI part, so dynamic StyleX rules and consumer `style`
+overrides go through the normal StyleX merge.
+
+Mixing rule, recorded so a future component does not drift: if a future state
+truly has no Base UI data attribute, use `render(props, state)` and spread the
+full `stylex.props(...)`; never a `className` callback that drops `.style`.
+No such state exists in Button, Dialog or Select.
+
+### Motion
+
+Motion is part of the same rule: overlay and backdrop transitions key off
+Base UI's `[data-starting-style]` and `[data-ending-style]` attributes, with
+duration and easing read from the `motion` token constants. The Select popup
+fades only (`opacity`), because Base UI measures an aligned popup (the default
+overlaps the trigger) and owns its transform origin; the Dialog backdrop fades
+and the Dialog popup fades with a small scale.
+
+## Alternatives rejected
+
+- **`className={(state) => stylex.props(...).className}`** (the pattern in
+  shadcn-cssinjs and two existing owner component sets). Rejected because it
+  drops `.style` and breaks dynamic StyleX rules (measured above), and because
+  it also duplicates state logic in JS for rules CSS already expresses.
+- **`render={(props, state) => <element {...props} {...stylex.props(...)} />}`**
+  (an existing owner Checkbox). It works, keeps `.style`, and passed the same checks,
+  but every part must re-create its element and forwarded props, refs and
+  children. It composes worse when the component is itself used as a `render`
+  target (`<DialogClose render={<Button />} />`), where Button's `useRender` +
+  `mergeProps` already has to merge injected props. No correctness gain over
+  data attributes on the pinned version.
+- **React state in JS from Base UI's `onOpenChange` and similar** and boolean
+  props. Possible for some cases, but it re-implements state that Base UI
+  already writes to the DOM and does not cover highlight while typing or
+  arrow-key navigation.
+- **Global CSS with `[data-*]` rules** in a plain stylesheet. Rejected because
+  it splits component styling into two systems and unlayered CSS would beat
+  StyleX layers.
+
+## Consequences
+
+- Components read the documented Base UI data attributes directly; if Base UI
+  renames one, the rule stops applying and the Playwright state tests fail
+  because they assert computed styles and attributes.
+- Attribute rules live in `priority6` (or `priority5` when combined with
+  pseudo-classes). Components must not rely on a data-attribute rule to beat a
+  consumer's `style`: `stylex.props` merge order already gives the consumer the
+  last word on any property it names.
+- `style?: StyleXStyles` is the only override prop on styled parts; there is no
+  `className`. Passing a Tailwind class is not possible by type.
+- Overlay motion is expressed with CSS transitions on data attributes. StyleX
+  emits the reduced-motion media condition per duration/transform; under
+  `prefers-reduced-motion: reduce` the Dialog popup stays at its resting
+  translate and durations drop to `durationFast`.
+- Animations are short transitions, not keyframe animations; a future popup
+  that needs a choreographed sequence reopens this decision.
+
+## Component conventions
+
+Recorded here because the state mechanism fixes most of the API shape:
+
+- **Overrides**: every styled part accepts `style?: StyleXStyles` and omits
+  `className` and native `style` from its DOM prop type. This follows the
+  owner's existing style-override convention in their other repos.
+- **No app coupling**: components import no router, i18n or application module.
+  Every label is a prop with an English default (`closeLabel = "Close"`).
+- **Icons**: icons render through `lucide-react` by default, sized at 16 px,
+  and every icon slot accepts a React node (`closeIcon`, `icon`,
+  `indicatorIcon`).
+- **Part names and slots**: each file keeps the shadcn part names
+  (`DialogHeader`, `SelectTrigger`, ...) and sets `data-slot` on every part.
+  When a part is rendered through Base UI's `render` prop the merged props win,
+  so `<DialogClose render={<Button />} />` keeps `data-slot="dialog-close"` and
+  takes the Button's styling and `data-variant`.
+- **Button**: built on Base UI `useRender` + `mergeProps`, with separate
+  variant, size and hover tables (hover repeats each variant's default value
+  because a later style naming a property replaces it whole, including
+  `default`), `type="button"` by default, and a `disabled` layer so disabled
+  styling also works when rendered as another element.
+- **Popups and theme**: every portaled component accepts a Base UI `container`
+  prop, so a product can mount it inside a scoped theme subtree. The popup
+  surface and option-row tokens are shared through the `@niway/popup` item;
+  `DialogLayer` / `usePopupLayer` raise a Select inside a Dialog onto the
+  dialog's z-index (60), where portal order draws it above the dialog.
+- **Pinned toolchain**: `@stylexjs/stylex`, `@stylexjs/babel-plugin`,
+  `@stylexjs/postcss-plugin` at 0.19.2 (exact), `@base-ui/react` 1.10.0,
+  `shadcn` CLI 4.24.1, Vite 7.3.0, React 19.2.3, TypeScript 5.9.3. The
+  PostCSS pipeline pins `@babel/preset-typescript` 8.1.8 with
+  `@babel/plugin-syntax-jsx` 8.1.5, because v8 no longer implies JSX parsing
+  for `.tsx`.
+
+## Non-goals
+
+- Not deciding CSS variable names or the token contract (see ADR 0002).
+- Not covering the full shadcn catalog; only Button, Dialog and Select are
+  proven here. Step-03 revisits Base UI states for the rest of the catalog.
+
+## Reopen when
+
+- A Base UI state a component needs has no data attribute, or Base UI renames
+  or removes one the components rely on.
+- StyleX removes or stops compiling attribute selectors in a pinned upgrade.
+- A component needs motion that a CSS transition on a state attribute cannot
+  express (choreography, shared-element transitions).

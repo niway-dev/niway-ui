@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "types": ["bun"],
+    "baseUrl": ".",
+    "paths": {
+      "@/lib/tokens.stylex": ["registry/tokens/out/tokens.stylex.ts"],
+      "@/lib/*": ["registry/lib/*"],
+      "@/components/ui/*": ["registry/ui/*"]
+    }
+  },
+  "include": [
+    "registry/tokens/src/**/*.ts",
+    "registry/lib/**/*.ts",
+    "registry/lib/**/*.tsx",
+    "registry/ui/**/*.ts",
+    "registry/ui/**/*.tsx",
+    "scripts/**/*.ts"
+  ]
+}

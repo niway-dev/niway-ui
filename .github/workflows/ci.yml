@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint and format check
+        run: bun run lint && bunx oxfmt --check .
+
+      - name: Type-check registry sources
+        run: bun run check-types
+
+      - name: Unit tests (tokens generator, drift, contrast)
+        run: bun run test
+
+      - name: Registry build is fresh
+        run: |
+          bunx shadcn@4.24.1 build
+          git diff --exit-code public/r
+
+      - name: Serve registry
+        run: |
+          bun run registry:serve &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:4173/r/registry.json > /dev/null; then exit 0; fi
+            sleep 0.5
+          done
+          echo "registry server did not start" >&2
+          exit 1
+
+      - name: Install items into the playground (shadcn add, no Tailwind)
+        run: bun run playground:install
+
+      - name: Build the playground (type-check, client, SSR, pre-render)
+        run: bun run --cwd apps/playground build
+
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps chromium
+        working-directory: apps/playground
+
+      - name: End-to-end tests (Playwright + axe + SSR hydration)
+        run: bun run --cwd apps/playground e2e

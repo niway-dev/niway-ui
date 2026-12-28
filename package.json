@@ -1,0 +1,73 @@
+{
+  "name": "niway-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StyleX + Base UI components distributed through a shadcn registry",
+  "license": "MIT",
+  "workspaces": {
+    "packages": [
+      "apps/*"
+    ],
+    "catalog": {
+      "@axe-core/playwright": "4.14.1",
+      "@babel/core": "8.1.9",
+      "@babel/plugin-syntax-jsx": "8.1.5",
+      "@babel/preset-typescript": "8.1.8",
+      "@base-ui/react": "1.10.0",
+      "@playwright/test": "1.62.1",
+      "@stylexjs/babel-plugin": "0.19.2",
+      "@stylexjs/postcss-plugin": "0.19.2",
+      "@stylexjs/stylex": "0.19.2",
+      "@types/bun": "1.3.4",
+      "@types/node": "22.14.1",
+      "@types/react": "19.2.7",
+      "@types/react-dom": "19.2.3",
+      "@vitejs/plugin-react": "5.1.2",
+      "lefthook": "2.1.12",
+      "lucide-react": "0.525.0",
+      "oxfmt": "0.19.0",
+      "oxlint": "1.43.0",
+      "postcss": "8.5.6",
+      "react": "19.2.3",
+      "react-dom": "19.2.3",
+      "shadcn": "4.24.1",
+      "typescript": "5.9.3",
+      "vite": "7.3.0",
+      "vitest": "4.1.10"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "build": "bun run --cwd apps/playground build",
+    "dev": "bun run --cwd apps/playground dev",
+    "lint": "oxlint",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "tokens:generate": "bun registry/tokens/src/generate.ts",
+    "registry:build": "shadcn build",
+    "registry:serve": "bun scripts/serve-registry.ts",
+    "playground:install": "cd apps/playground && bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/dialog @niway/select --overwrite --yes",
+    "playground:e2e": "bun run --cwd apps/playground e2e",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@base-ui/react": "catalog:",
+    "@stylexjs/stylex": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "lefthook": "catalog:",
+    "lucide-react": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "shadcn": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "packageManager": "bun@1.4.5"
+}
