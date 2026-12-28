@@ -22,14 +22,21 @@ test("no serious or critical axe violations on the page, closed", async ({ page 
 });
 
 test("no serious or critical axe violations with the dialog and select open", async ({ page }) => {
+  const dialog = page.locator('[data-slot="dialog-content"]');
   await page.getByRole("button", { name: "Open dialog" }).click();
-  await expect(page.locator('[data-slot="dialog-content"]')).toBeVisible();
-  // Contrast is measured on the settled overlay, not mid fade-in.
+  await expect(dialog).toBeVisible();
+  // Contrast is measured on the settled overlay: data-starting-style clears
+  // when the transition starts, so wait until the fade has finished (opacity 1).
+  await expect
+    .poll(() => dialog.evaluate((element) => getComputedStyle(element).opacity))
+    .toBe("1");
   await expect(page.locator("[data-starting-style]")).toHaveCount(0);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   await fruitSelect(page).click();
-  await expect(selectPopup(page)).toBeVisible();
+  const popup = selectPopup(page);
+  await expect(popup).toBeVisible();
+  await expect.poll(() => popup.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
   await expect(page.locator("[data-starting-style]")).toHaveCount(0);
   expect(await seriousOrCritical(page)).toEqual([]);
 });
