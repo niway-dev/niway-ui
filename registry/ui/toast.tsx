@@ -16,9 +16,10 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { popupStyles } from "@/lib/popup";
 import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
 
@@ -56,7 +57,11 @@ const styles = stylex.create({
     alignItems: "center",
     borderRadius: radius.lg,
     boxSizing: "border-box",
-    display: "flex",
+    display: {
+      "[data-limited]": "none",
+      "[inert]": "none",
+      default: "flex",
+    },
     fontFamily: typography.fontSans,
     fontSize: 13,
     gap: 10,
@@ -111,6 +116,7 @@ const styles = stylex.create({
   iconError: { color: colors.destructive },
   iconWarning: { color: colors.chart3 },
   iconInfo: { color: colors.chart1 },
+  iconLoading: { color: colors.mutedForeground },
   content: {
     display: "flex",
     flex: 1,
@@ -123,12 +129,14 @@ const styles = stylex.create({
     fontWeight: 500,
     lineHeight: "18px",
     margin: 0,
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: 12,
     lineHeight: "16px",
     margin: 0,
+    overflowWrap: "anywhere",
   },
   action: {
     backgroundColor: colors.primary,
@@ -165,7 +173,8 @@ export type ToastTone = "success" | "error" | "warning" | "info";
 export type ToastAction = {
   /** The button label. */
   label: React.ReactNode;
-  onClick: () => void;
+  /** Runs before the toast closes; call event.preventDefault() to keep it open. */
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Optional accessible label when `label` is an icon. */
   altText?: string;
 };
@@ -174,7 +183,7 @@ export type ToastOptions = {
   id?: string;
   description?: React.ReactNode;
   action?: ToastAction;
-  /** Auto-dismiss delay in ms; 0 keeps the toast until dismissed. */
+  /** Auto-dismiss delay in ms; 0 or Infinity keeps the toast until dismissed. */
   duration?: number;
   /** Base UI's name for `duration`. */
   timeout?: number;
@@ -184,21 +193,57 @@ export type ToastOptions = {
   onRemove?: () => void;
 };
 
-function addToast(type: string, title: React.ReactNode, options: ToastOptions = {}): string {
+type QueuedToast = {
+  id: string;
+  options: ToastOptions;
+  title: React.ReactNode;
+  type: string;
+};
+
+// Toasts fired before <Toaster /> mounts wait here and replay once its Base UI
+// provider has subscribed. The queue is client-only: on the server the module
+// is shared across requests, so nothing may be stored for a later request.
+const queuedToasts: QueuedToast[] = [];
+let mountedToasters = 0;
+let toastSequence = 0;
+
+const nextToastId = () => `niway-toast-${++toastSequence}`;
+
+function addToastNow(type: string, title: React.ReactNode, options: ToastOptions = {}): string {
   const { action, duration, timeout, ...rest } = options;
-  return toastManager.add({
+  const requestedTimeout = timeout ?? duration;
+  // Base UI treats timeout 0 as "never auto-dismiss"; setTimeout(Infinity)
+  // overflows and fires at once, so map sonner's Infinity to 0.
+  const resolvedTimeout = requestedTimeout === Infinity ? 0 : requestedTimeout;
+  let toastId = options.id ?? "";
+  const actionProps = action
+    ? {
+        "aria-label": action.altText,
+        children: action.label,
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+          action.onClick(event);
+          if (!event.defaultPrevented && toastId) toastManager.close(toastId);
+        },
+      }
+    : undefined;
+  const id = toastManager.add({
     ...rest,
-    actionProps: action
-      ? {
-          "aria-label": action.altText,
-          children: action.label,
-          onClick: action.onClick,
-        }
-      : undefined,
-    timeout: timeout ?? duration,
+    actionProps,
+    timeout: resolvedTimeout,
     title,
     type,
   });
+  toastId = id;
+  return id;
+}
+
+function addToast(type: string, title: React.ReactNode, options: ToastOptions = {}): string {
+  if (mountedToasters === 0 && typeof window !== "undefined") {
+    const id = options.id ?? nextToastId();
+    queuedToasts.push({ id, options: { ...options, id }, title, type });
+    return id;
+  }
+  return addToastNow(type, title, options);
 }
 
 type ToastPromiseOptions<T> = {
@@ -206,6 +251,11 @@ type ToastPromiseOptions<T> = {
   success: string | React.ReactNode | ((value: T) => string | React.ReactNode);
   error: string | React.ReactNode | ((error: unknown) => string | React.ReactNode);
 };
+
+const resolvePromiseTitle = <T,>(
+  option: string | React.ReactNode | ((value: T) => string | React.ReactNode),
+  value: T,
+): React.ReactNode => (typeof option === "function" ? option(value) : option);
 
 type ToastFn = {
   (title: React.ReactNode, options?: ToastOptions): string;
@@ -233,38 +283,76 @@ const toast: ToastFn = Object.assign(
     info: (title: React.ReactNode, options?: ToastOptions) => addToast("info", title, options),
     message: (title: React.ReactNode, options?: ToastOptions) =>
       addToast("message", title, options),
-    dismiss: (toastId?: string) => toastManager.close(toastId),
-    promise: <T,>(promise: Promise<T>, options: ToastPromiseOptions<T>) =>
-      toastManager.promise(promise, {
+    dismiss: (toastId?: string) => {
+      if (toastId === undefined) queuedToasts.length = 0;
+      else {
+        const index = queuedToasts.findIndex((item) => item.id === toastId);
+        if (index >= 0) queuedToasts.splice(index, 1);
+      }
+      toastManager.close(toastId);
+    },
+    promise: <T,>(promiseValue: Promise<T>, options: ToastPromiseOptions<T>) => {
+      if (mountedToasters === 0 && typeof window !== "undefined") {
+        const id = nextToastId();
+        queuedToasts.push({ id, options: { id }, title: options.loading, type: "loading" });
+        const settle = (type: "success" | "error", title: React.ReactNode) => {
+          const index = queuedToasts.findIndex((item) => item.id === id);
+          if (index >= 0) {
+            queuedToasts[index] = { id, options: { id }, title, type };
+          } else {
+            toastManager.update(id, { title, type });
+          }
+        };
+        return promiseValue.then(
+          (value) => {
+            settle("success", resolvePromiseTitle(options.success, value));
+            return value;
+          },
+          (reason: unknown) => {
+            settle("error", resolvePromiseTitle(options.error, reason));
+            throw reason;
+          },
+        );
+      }
+      return toastManager.promise(promiseValue, {
         error: (reason: unknown) => ({
           title: typeof options.error === "function" ? options.error(reason) : options.error,
           type: "error",
         }),
-        loading: { title: options.loading, type: "info" },
+        loading: { title: options.loading, type: "loading" },
         success: (value: T) => ({
           title: typeof options.success === "function" ? options.success(value) : options.success,
           type: "success",
         }),
-      }),
+      });
+    },
   },
 );
 
-const TONE_ICON: Record<ToastTone, React.ReactNode> = {
+type IconTone = ToastTone | "loading";
+
+const TONE_ICON: Record<IconTone, React.ReactNode> = {
   success: <CircleCheckIcon aria-hidden="true" size={16} />,
   error: <CircleAlertIcon aria-hidden="true" size={16} />,
   warning: <TriangleAlertIcon aria-hidden="true" size={16} />,
   info: <InfoIcon aria-hidden="true" size={16} />,
+  loading: <Spinner label="" size={16} />,
 };
 
-const toneStyles: Record<ToastTone, StyleXStyles> = {
+const toneStyles: Record<IconTone, StyleXStyles> = {
   success: styles.iconSuccess,
   error: styles.iconError,
   warning: styles.iconWarning,
   info: styles.iconInfo,
+  loading: styles.iconLoading,
 };
 
-const isTone = (type: string | undefined): type is ToastTone =>
-  type === "success" || type === "error" || type === "warning" || type === "info";
+const iconToneOf = (type: string | undefined): IconTone | null =>
+  type === "loading"
+    ? "loading"
+    : type === "success" || type === "error" || type === "warning" || type === "info"
+      ? type
+      : null;
 
 export type ToasterProps = {
   /** Tints each toast background and border with its tone colour (sonner's API). */
@@ -288,28 +376,49 @@ const Toaster = ({
   limit,
   label = "Notifications",
   closeLabel = "Close",
-}: ToasterProps) => (
-  <ToastPrimitive.Provider limit={limit} timeout={timeout} toastManager={toastManager}>
-    <ToastPrimitive.Portal container={container}>
-      <ToastPrimitive.Viewport
-        aria-label={label}
-        data-slot="toaster"
-        {...stylex.props(styles.viewport)}
-      >
-        <ToastList closeLabel={closeLabel} richColors={richColors} />
-      </ToastPrimitive.Viewport>
-    </ToastPrimitive.Portal>
-  </ToastPrimitive.Provider>
-);
+}: ToasterProps) => {
+  // This effect runs after the child Provider's subscribe effect, so replaying
+  // queued toasts here reaches a listening store. It only runs in the browser.
+  React.useEffect(() => {
+    mountedToasters += 1;
+    const queued = queuedToasts.splice(0);
+    for (const item of queued) addToastNow(item.type, item.title, item.options);
+    return () => {
+      mountedToasters = Math.max(0, mountedToasters - 1);
+    };
+  }, []);
+
+  return (
+    <ToastPrimitive.Provider limit={limit} timeout={timeout} toastManager={toastManager}>
+      <ToastPrimitive.Portal container={container}>
+        <ToastPrimitive.Viewport
+          aria-label={label}
+          data-slot="toaster"
+          {...stylex.props(styles.viewport)}
+        >
+          <ToastList closeLabel={closeLabel} richColors={richColors} />
+        </ToastPrimitive.Viewport>
+      </ToastPrimitive.Portal>
+    </ToastPrimitive.Provider>
+  );
+};
 
 function ToastList({ closeLabel, richColors }: { closeLabel: string; richColors: boolean }) {
   const { toasts } = ToastPrimitive.useToastManager();
   return toasts.map((toastItem) => {
-    const tone = isTone(toastItem.type) ? toastItem.type : null;
+    const tone = iconToneOf(toastItem.type);
     return (
       <ToastPrimitive.Root
         data-slot="toast"
         key={toastItem.id}
+        onKeyDown={(event) => {
+          // Escape dismisses this toast without reaching an open Dialog's
+          // document-level Escape handler.
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            event.nativeEvent.stopImmediatePropagation();
+          }
+        }}
         toast={toastItem}
         {...stylex.props(popupStyles.surface, styles.root, richColors && styles.rich)}
       >

@@ -6,9 +6,9 @@
  * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  *
  * A Base UI Checkbox is a `role="checkbox"` span (or button with
- * `nativeButton`) with a visually hidden input beside it, so a wrapping
- * `<label>` does not give it an accessible name. Name it with `aria-label`,
- * `aria-labelledby`, or a `<Field.Label>` inside the same `Field`.
+ * `nativeButton`) with a visually hidden input beside it. It takes its
+ * accessible name from a wrapping `<label>`, a sibling `<label htmlFor>`, a
+ * `<Field.Label>` in the same `Field`, `aria-label` or `aria-labelledby`.
  *
  * State comes from Base UI's `data-checked`, `data-indeterminate`,
  * `data-disabled` and `data-invalid` attributes (and an explicit

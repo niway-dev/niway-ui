@@ -10,9 +10,9 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 // the playground's shared options; no CSS is emitted in tests.
 const stylexOptions = {
   aliases: {
-    "@/components/ui/*": [path.join(root, "registry/ui/*")],
-    "@/lib/*": [path.join(root, "registry/lib/*")],
     "@/lib/tokens.stylex": [path.join(root, "registry/tokens/out/tokens.stylex.ts")],
+    "@/lib/*": [path.join(root, "registry/lib/*")],
+    "@/components/ui/*": [path.join(root, "registry/ui/*")],
   },
   dev: false,
   runtimeInjection: false,

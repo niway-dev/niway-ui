@@ -12,6 +12,12 @@ import type * as React from "react";
 
 import { colors, layout, motion, typography } from "@/lib/tokens.stylex";
 
+/*
+ * StyleX has no bare descendant selectors. A `:nth-child(n) > tr...` key on a
+ * container's style compiles to a child selector (the `:nth-child(n)` matches
+ * any element and raises specificity), so tbody/tfoot above can own their
+ * rows' last-child border rule.
+ */
 const styles = stylex.create({
   container: {
     overflowX: "auto",
@@ -25,20 +31,6 @@ const styles = stylex.create({
     fontSize: 13,
     lineHeight: "20px",
     width: "100%",
-  },
-  header: {
-    borderBottomColor: {
-      ":nth-child(n) > tr": colors.border,
-      default: null,
-    },
-    borderBottomStyle: {
-      ":nth-child(n) > tr": "solid",
-      default: null,
-    },
-    borderBottomWidth: {
-      ":nth-child(n) > tr": layout.borderWidth,
-      default: null,
-    },
   },
   body: {
     borderBottomWidth: {
@@ -125,7 +117,8 @@ const Table = ({ style, ...props }: TableProps) => (
 export type TableHeaderProps = PartProps<"thead">;
 
 const TableHeader = ({ style, ...props }: TableHeaderProps) => (
-  <thead data-slot="table-header" {...stylex.props(styles.header, style)} {...props} />
+  // Header rows already get their bottom border from TableRow; no extra rule.
+  <thead data-slot="table-header" {...stylex.props(style)} {...props} />
 );
 
 export type TableBodyProps = PartProps<"tbody">;

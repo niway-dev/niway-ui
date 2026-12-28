@@ -7,9 +7,6 @@
     "@stylexjs/stylex",
     "lucide-react"
   ],
-  "registryDependencies": [
-    "@niway/tokens"
-  ],
   "files": [
     {
       "path": "registry/ui/spinner.tsx",

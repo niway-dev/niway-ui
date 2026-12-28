@@ -216,7 +216,6 @@
       "title": "Spinner",
       "description": "Keyframes spinner built on lucide's loader icon; rotation stops under prefers-reduced-motion.",
       "dependencies": ["@stylexjs/stylex", "lucide-react"],
-      "registryDependencies": ["@niway/tokens"],
       "files": [
         {
           "path": "registry/ui/spinner.tsx",
@@ -306,7 +305,7 @@
       "title": "Toast",
       "description": "Base UI Toast with a module-level manager: toast.success/error/info/warning plus a Toaster with close, action and rich-colour options.",
       "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
-      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button", "@niway/spinner"],
       "files": [
         {
           "path": "registry/ui/toast.tsx",

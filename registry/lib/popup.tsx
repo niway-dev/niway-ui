@@ -101,6 +101,8 @@ const popupStyles = stylex.create({
     paddingInlineEnd: layout.space8,
     paddingInlineStart: layout.space2,
     position: "relative",
+    // Menu items may render as links (render={<a />}); the UA underline does not belong on rows.
+    textDecorationLine: "none",
     userSelect: "none",
   },
 

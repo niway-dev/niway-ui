@@ -16,7 +16,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 
 import { colors, layout, motion, typography } from "@/lib/tokens.stylex";
 import { popupStyles, usePopupLayer } from "@/lib/popup";
@@ -85,6 +85,18 @@ const styles = stylex.create({
   icon: {
     pointerEvents: "none",
   },
+  subTriggerOpen: {
+    backgroundColor: {
+      "[data-highlighted]": colors.accent,
+      "[data-popup-open]": colors.accent,
+      default: "transparent",
+    },
+    color: {
+      "[data-highlighted]": colors.accentForeground,
+      "[data-popup-open]": colors.accentForeground,
+      default: colors.popoverForeground,
+    },
+  },
   withIndicator: {
     paddingInlineStart: layout.space8,
   },
@@ -111,6 +123,8 @@ export type DropdownMenuGroupProps = MenuPrimitive.Group.Props;
 export type DropdownMenuRadioGroupProps = MenuPrimitive.RadioGroup.Props;
 export type DropdownMenuSubProps = MenuPrimitive.SubmenuRoot.Props;
 
+const InGroupContext = React.createContext(false);
+
 const DropdownMenu = (props: DropdownMenuProps) => (
   <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 );
@@ -123,12 +137,20 @@ const DropdownMenuTrigger = ({ ...props }: DropdownMenuTriggerProps) => (
   <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 );
 
-const DropdownMenuGroup = ({ ...props }: DropdownMenuGroupProps) => (
-  <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
+const DropdownMenuGroup = ({ children, ...props }: DropdownMenuGroupProps) => (
+  <InGroupContext.Provider value>
+    <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props}>
+      {children}
+    </MenuPrimitive.Group>
+  </InGroupContext.Provider>
 );
 
-const DropdownMenuRadioGroup = ({ ...props }: DropdownMenuRadioGroupProps) => (
-  <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
+const DropdownMenuRadioGroup = ({ children, ...props }: DropdownMenuRadioGroupProps) => (
+  <InGroupContext.Provider value>
+    <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props}>
+      {children}
+    </MenuPrimitive.RadioGroup>
+  </InGroupContext.Provider>
 );
 
 const DropdownMenuSub = ({ ...props }: DropdownMenuSubProps) => (
@@ -283,14 +305,16 @@ export type DropdownMenuLabelProps = Omit<React.ComponentProps<"div">, "classNam
   inset?: boolean;
 };
 
-const DropdownMenuLabel = ({ style, inset = false, ...props }: DropdownMenuLabelProps) => (
-  <div
-    data-inset={inset ? "" : undefined}
-    data-slot="dropdown-menu-label"
-    {...stylex.props(popupStyles.optionLabel, inset && styles.inset, style)}
-    {...props}
-  />
-);
+const DropdownMenuLabel = ({ style, inset = false, ...props }: DropdownMenuLabelProps) => {
+  const inGroup = React.useContext(InGroupContext);
+  const labelProps = {
+    "data-inset": inset ? "" : undefined,
+    "data-slot": "dropdown-menu-label",
+    ...stylex.props(popupStyles.optionLabel, inset && styles.inset, style),
+    ...props,
+  };
+  return inGroup ? <MenuPrimitive.GroupLabel {...labelProps} /> : <div {...labelProps} />;
+};
 
 export type DropdownMenuSeparatorProps = Omit<
   MenuPrimitive.Separator.Props,
@@ -338,7 +362,7 @@ const DropdownMenuSubTrigger = ({
   <MenuPrimitive.SubmenuTrigger
     data-inset={inset ? "" : undefined}
     data-slot="dropdown-menu-sub-trigger"
-    {...stylex.props(popupStyles.option, inset && styles.inset, style)}
+    {...stylex.props(popupStyles.option, styles.subTriggerOpen, inset && styles.inset, style)}
     {...props}
   >
     {children}

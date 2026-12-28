@@ -159,9 +159,11 @@ a subtree; pass that element as `container` to `SelectContent` or
 
 Toasts use the module-level `toast` helper (`toast.success("Saved", { description })`,
 `toast.error(message, { action: { label, onClick } })`) from anywhere; render
-`<Toaster />` once at the app root. A Base UI `Checkbox` needs its accessible
-name from `aria-label`, `aria-labelledby` or a `Field.Label` in the same `Field`;
-a wrapping `<label>` does not name it.
+`<Toaster />` once at the app root. An action click closes its toast unless the
+handler calls `event.preventDefault()`; `duration: Infinity` (or `0`) keeps a
+toast open until dismissed. A Base UI `Checkbox` takes its accessible name from
+a wrapping or sibling `<label>`, `aria-label`, `aria-labelledby` or a
+`Field.Label` in the same `Field`.
 
 Every styled part takes `style?: StyleXStyles` instead of `className`. One
 limit to know: **override with the same property the component sets, using

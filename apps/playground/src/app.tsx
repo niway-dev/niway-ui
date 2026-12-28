@@ -258,6 +258,22 @@ function CustomButton(props: ComponentProps<"button">) {
   return <button {...props} />;
 }
 
+let preMountToastQueued = false;
+
+/**
+ * Rendered before <Toaster /> so its effect fires a toast before the provider
+ * subscribes; `?premount=1` exercises the queue replay.
+ */
+function PreMountToastProbe() {
+  useEffect(() => {
+    if (preMountToastQueued) return;
+    if (!new URLSearchParams(window.location.search).has("premount")) return;
+    preMountToastQueued = true;
+    toast.success("Queued before mount", { duration: 0 });
+  }, []);
+  return null;
+}
+
 export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [mode, setMode] = useState<ThemeMode>("light");
   const [disabledLinkClicks, setDisabledLinkClicks] = useState(0);
@@ -399,6 +415,12 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <span {...stylex.props(styles.menuFeedback)}>Menu inside the dialog layer</span>
+                  <Button
+                    onClick={() => toast.info("Dialog toast", { duration: 0 })}
+                    variant="outline"
+                  >
+                    Show toast
+                  </Button>
                 </div>
                 <DialogFooter>
                   <DialogClose render={<Button variant="outline">Cancel</Button>} />
@@ -432,7 +454,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             </Select>
           </div>
           <div {...stylex.props(styles.row)}>
-            <Field invalid {...stylex.props(styles.field)}>
+            <Field invalid style={styles.field}>
               <span id="field-invalid-label" {...stylex.props(styles.label)}>
                 Invalid select (Field.Root)
               </span>
@@ -596,6 +618,10 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                 <Label htmlFor="plain-input">Label + Input</Label>
                 <Input id="plain-input" placeholder="With a standalone Label" />
               </div>
+              <Field orientation="responsive">
+                <Checkbox />
+                <FieldLabel>Responsive terms</FieldLabel>
+              </Field>
               <Field invalid>
                 <FieldLabel>Email (invalid)</FieldLabel>
                 <Input defaultValue="not-an-email" />
@@ -657,6 +683,11 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                   Email updates
                 </span>
               </div>
+              {/* oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- Base UI Checkbox is a custom control */}
+              <label {...stylex.props(styles.checkboxRow)}>
+                <Checkbox />
+                <span {...stylex.props(styles.checkboxLabel)}>Wrapped label</span>
+              </label>
               <div {...stylex.props(styles.checkboxRow)}>
                 <Checkbox aria-label="Checked checkbox" defaultChecked />
                 <span {...stylex.props(styles.checkboxLabel)}>Checked</span>
@@ -697,8 +728,9 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline">Open menu</Button>} />
               <DropdownMenuContent>
-                <DropdownMenuLabel>My account</DropdownMenuLabel>
+                <DropdownMenuLabel>Loose label</DropdownMenuLabel>
                 <DropdownMenuGroup>
+                  <DropdownMenuLabel>My account</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => setMenuAction("Profile")}>
                     Profile
                     <DropdownMenuShortcut>⌘P</DropdownMenuShortcut>
@@ -707,15 +739,17 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                   <DropdownMenuItem onClick={() => setMenuAction("Delete")} variant="destructive">
                     Delete
                   </DropdownMenuItem>
+                  <DropdownMenuItem render={<a href="#menu-docs-link">Documentation</a>} />
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                  <DropdownMenuLabel>Visibility</DropdownMenuLabel>
                   <DropdownMenuCheckboxItem defaultChecked>Show archived</DropdownMenuCheckboxItem>
                   <DropdownMenuCheckboxItem>Show hidden files</DropdownMenuCheckboxItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Density</DropdownMenuLabel>
                 <DropdownMenuRadioGroup defaultValue="comfortable">
+                  <DropdownMenuLabel>Density</DropdownMenuLabel>
                   <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
@@ -861,6 +895,22 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
               Error toast with action
             </Button>
             <Button
+              onClick={() =>
+                toast.error("Sticky error", {
+                  action: {
+                    label: "Keep open",
+                    onClick: (event) => {
+                      event.preventDefault();
+                      setToastActionClicks((count) => count + 1);
+                    },
+                  },
+                })
+              }
+              variant="outline"
+            >
+              Sticky toast with action
+            </Button>
+            <Button
               onClick={() => toast.info("Heads up", { description: "A new version is available." })}
               variant="outline"
             >
@@ -872,12 +922,60 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             <Button onClick={() => toast("Copied to clipboard")} variant="outline">
               Plain toast
             </Button>
+            <Button
+              onClick={() => {
+                for (let index = 1; index <= 4; index++) {
+                  toast.info(`Overflow ${index}`, { duration: 0 });
+                }
+              }}
+              variant="outline"
+            >
+              Toast limit
+            </Button>
+            <Button
+              onClick={() => toast.info("Stays open", { duration: Infinity })}
+              variant="outline"
+            >
+              Infinite toast
+            </Button>
+            <Button
+              onClick={() =>
+                toast.info("Long text", {
+                  description: `https://example.com/${"a".repeat(120)}`,
+                  duration: 0,
+                })
+              }
+              variant="outline"
+            >
+              Long text toast
+            </Button>
+            <Button
+              onClick={() => {
+                void toast.promise(
+                  new Promise<string>((resolve) => {
+                    window.setTimeout(() => resolve("done"), 400);
+                  }),
+                  {
+                    error: "Data failed",
+                    loading: "Loading data",
+                    success: "Data loaded",
+                  },
+                );
+              }}
+              variant="outline"
+            >
+              Promise toast
+            </Button>
+            <Button onClick={() => toast.dismiss()} variant="outline">
+              Dismiss all toasts
+            </Button>
             <span data-testid="toast-action-clicks" {...stylex.props(styles.menuFeedback)}>
               {toastActionClicks}
             </span>
           </div>
         </section>
       </main>
+      <PreMountToastProbe />
       <Toaster richColors />
     </>
   );

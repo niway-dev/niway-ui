@@ -52,6 +52,29 @@ test("trigger keeps Button styling, opens with mouse, closes on outside click an
   await expect(trigger).toBeFocused();
 });
 
+test("labels name their menu groups, loose labels render, link items are not underlined and an open submenu trigger is highlighted", async ({
+  page,
+}) => {
+  const menu = await openMenu(page);
+  for (const name of ["My account", "Visibility", "Density"]) {
+    await expect(page.getByRole("group", { name })).toBeVisible();
+  }
+  await expect(menu.getByText("Loose label")).toBeVisible();
+
+  const link = page.getByRole("menuitem", { name: "Documentation" });
+  expect(await link.evaluate((element) => element.tagName)).toBe("A");
+  expect(await link.evaluate((element) => getComputedStyle(element).textDecorationLine)).toBe(
+    "none",
+  );
+
+  const moreTools = page.getByRole("menuitem", { name: "More tools" });
+  await moreTools.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(subContent(page)).toBeVisible();
+  await expect(moreTools).toHaveAttribute("data-popup-open", "");
+  await expect.poll(() => backgroundColor(moreTools)).toBe("rgb(244, 244, 245)");
+});
+
 test("keyboard opens, moves the highlight and Enter selects the highlighted item", async ({
   page,
 }) => {
@@ -140,7 +163,8 @@ test("radio items change selection and a submenu opens and activates its item", 
   await expect(menuContent(page)).toBeVisible();
 
   const moreTools = page.getByRole("menuitem", { name: "More tools" });
-  await moreTools.hover();
+  await moreTools.focus();
+  await page.keyboard.press("ArrowRight");
   await expect(subContent(page)).toBeVisible();
   const subItem = page.getByRole("menuitem", { name: "Sub tool" });
   await expect(subItem).toBeVisible();

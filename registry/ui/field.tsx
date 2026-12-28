@@ -51,7 +51,9 @@ const styles = stylex.create({
     margin: 0,
     paddingInlineStart: layout.space4,
   },
-  field: {
+  // The base box; orientation styles only override direction, alignment and gap.
+  fieldBase: {
+    alignItems: "stretch",
     display: "flex",
     flexDirection: "column",
     gap: 6,
@@ -155,10 +157,12 @@ const styles = stylex.create({
 
 type FieldOrientation = "vertical" | "horizontal" | "responsive";
 
-const orientationStyles: Record<FieldOrientation, StyleXStyles> = {
+const InFieldContext = React.createContext(false);
+
+const orientationStyles: Record<FieldOrientation, StyleXStyles | null> = {
   horizontal: styles.horizontal,
   responsive: styles.responsive,
-  vertical: styles.field,
+  vertical: null,
 };
 
 export type FieldProps = Omit<FieldPrimitive.Root.Props, "className" | "style"> & {
@@ -168,12 +172,14 @@ export type FieldProps = Omit<FieldPrimitive.Root.Props, "className" | "style"> 
 };
 
 const Field = ({ orientation = "vertical", style, ...props }: FieldProps) => (
-  <FieldPrimitive.Root
-    data-orientation={orientation}
-    data-slot="field"
-    {...stylex.props(orientationStyles[orientation], style)}
-    {...props}
-  />
+  <InFieldContext.Provider value>
+    <FieldPrimitive.Root
+      data-orientation={orientation}
+      data-slot="field"
+      {...stylex.props(styles.fieldBase, orientationStyles[orientation], style)}
+      {...props}
+    />
+  </InFieldContext.Provider>
 );
 
 export type FieldLabelProps = Omit<FieldPrimitive.Label.Props, "className" | "style"> & {
@@ -201,35 +207,58 @@ const FieldDescription = ({ style, ...props }: FieldDescriptionProps) => (
   />
 );
 
+export type FieldErrorInput = string | { message?: string } | undefined;
+
+const fieldErrorMessage = (error: FieldErrorInput): string | undefined =>
+  typeof error === "string" ? error : error?.message;
+
 export type FieldErrorProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
   style?: StyleXStyles;
-  /** Error objects or strings from a form library; unique messages render once. */
-  errors?: ({ message?: string } | undefined)[];
+  /** Error strings or objects from a form library; unique messages render once. */
+  errors?: FieldErrorInput[];
 };
 
 const FieldError = ({ style, children, errors, ...props }: FieldErrorProps) => {
+  const inField = React.useContext(InFieldContext);
   const content = React.useMemo(() => {
     if (children) return children;
     if (!errors?.length) return null;
-    const unique = [...new Map(errors.map((error) => [error?.message, error])).values()].filter(
-      (error) => Boolean(error?.message),
-    );
-    if (unique.length === 0) return null;
-    if (unique.length === 1) return unique[0]?.message;
+    const messages = [
+      ...new Set(
+        errors.map(fieldErrorMessage).filter((message): message is string => Boolean(message)),
+      ),
+    ];
+    if (messages.length === 0) return null;
+    if (messages.length === 1) return messages[0];
     return (
       <ul {...stylex.props(styles.errorList)}>
-        {unique.map((error) => (
-          <li key={error?.message}>{error?.message}</li>
+        {messages.map((message) => (
+          <li key={message}>{message}</li>
         ))}
       </ul>
     );
   }, [children, errors]);
 
   if (!content) return null;
+  if (!inField) {
+    return (
+      <div data-slot="field-error" role="alert" {...stylex.props(styles.error, style)} {...props}>
+        {content}
+      </div>
+    );
+  }
+  // Base UI's Description registers its id as a message for the field's
+  // control, so the control receives this error through aria-describedby.
   return (
-    <div data-slot="field-error" role="alert" {...stylex.props(styles.error, style)} {...props}>
+    <FieldPrimitive.Description
+      data-slot="field-error"
+      render={<div />}
+      role="alert"
+      {...stylex.props(styles.error, style)}
+      {...props}
+    >
       {content}
-    </div>
+    </FieldPrimitive.Description>
   );
 };
 
@@ -276,7 +305,7 @@ export type FieldTitleProps = Omit<React.ComponentProps<"div">, "className" | "s
 };
 
 const FieldTitle = ({ style, ...props }: FieldTitleProps) => (
-  <div data-slot="field-label" {...stylex.props(styles.title, style)} {...props} />
+  <div data-slot="field-title" {...stylex.props(styles.title, style)} {...props} />
 );
 
 export type FieldSeparatorProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
@@ -290,7 +319,7 @@ const FieldSeparator = ({ style, children, ...props }: FieldSeparatorProps) => (
     {...stylex.props(styles.separator, style)}
     {...props}
   >
-    <Separator {...stylex.props(styles.separatorLine)} />
+    <Separator style={styles.separatorLine} />
     {children ? (
       <span data-slot="field-separator-content" {...stylex.props(styles.separatorContent)}>
         {children}

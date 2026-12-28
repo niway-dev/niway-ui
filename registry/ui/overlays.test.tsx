@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,9 @@ import {
 import { Toaster, toast } from "@/components/ui/toast";
 
 afterEach(() => {
+  act(() => {
+    toast.dismiss();
+  });
   cleanup();
 });
 
@@ -30,17 +34,23 @@ function MenuFixture({ onAction }: { onAction: (action: string) => void }) {
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline">Open menu</Button>} />
       <DropdownMenuContent>
-        <DropdownMenuLabel>Account</DropdownMenuLabel>
+        <DropdownMenuLabel>Loose label</DropdownMenuLabel>
         <DropdownMenuGroup>
+          <DropdownMenuLabel>Account</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => onAction("profile")}>Profile</DropdownMenuItem>
           <DropdownMenuItem disabled>Disabled item</DropdownMenuItem>
           <DropdownMenuItem onClick={() => onAction("delete")} variant="destructive">
             Delete
           </DropdownMenuItem>
+          <DropdownMenuItem render={<a href="#docs">Docs</a>} />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem defaultChecked>Show archived</DropdownMenuCheckboxItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Visibility</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem defaultChecked>Show archived</DropdownMenuCheckboxItem>
+        </DropdownMenuGroup>
         <DropdownMenuRadioGroup defaultValue="a">
+          <DropdownMenuLabel>Choice</DropdownMenuLabel>
           <DropdownMenuRadioItem value="a">Option A</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="b">Option B</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
@@ -66,6 +76,14 @@ describe("DropdownMenu", () => {
     await user.click(trigger);
     const menu = await screen.findByRole("menu");
     expect(menu.getAttribute("data-slot")).toBe("dropdown-menu-content");
+    // Labels inside a group name it; a label outside a group renders as a plain div.
+    expect(screen.getByRole("group", { name: "Account" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Visibility" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Choice" })).toBeTruthy();
+    expect(screen.getByText("Loose label").getAttribute("aria-hidden")).toBeNull();
+    const docs = screen.getByRole("menuitem", { name: "Docs" });
+    expect(docs.tagName).toBe("A");
+    expect(docs.getAttribute("href")).toBe("#docs");
 
     await user.keyboard("{ArrowDown}");
     await waitFor(() => {
@@ -179,10 +197,97 @@ describe("Toast", () => {
     expect(retry.getAttribute("data-slot")).toBe("toast-action");
     await user.click(retry);
     expect(onClick).toHaveBeenCalledTimes(1);
+    // The action closes its toast after the handler returns.
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Could not save" })).toBeNull();
+    });
 
     const plain = screen.getByRole("dialog", { name: "Copied to clipboard" });
     expect(plain.querySelector('[data-slot="toast-icon"]')).toBeNull();
-    expect(errorToast.querySelector('[data-slot="toast-icon"]')).not.toBeNull();
+  });
+
+  it("keeps the toast open when its action calls preventDefault", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: MouseEvent<HTMLButtonElement>) => event.preventDefault());
+    render(<Toaster />);
+    act(() => {
+      toast.error("Sticky error", { action: { label: "Keep open", onClick } });
+    });
+    const toastRoot = await screen.findByRole("dialog", { name: "Sticky error" });
+    await user.click(screen.getByRole("button", { name: "Keep open" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("dialog", { name: "Sticky error" })).toBe(toastRoot);
+  });
+
+  it("replays toasts fired before the Toaster mounts", async () => {
+    act(() => {
+      toast.info("Early toast", { duration: 0 });
+    });
+    expect(screen.queryByRole("dialog", { name: "Early toast" })).toBeNull();
+    render(<Toaster />);
+    expect(await screen.findByRole("dialog", { name: "Early toast" })).toBeTruthy();
+  });
+
+  it("does not queue toasts without a window (server render)", async () => {
+    const originalWindow = globalThis.window;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: undefined,
+      writable: true,
+    });
+    try {
+      toast.info("Server toast", { duration: 0 });
+    } finally {
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: originalWindow,
+        writable: true,
+      });
+    }
+    render(<Toaster />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole("dialog", { name: "Server toast" })).toBeNull();
+  });
+
+  it("shows a loading icon while toast.promise is pending and a success icon after", async () => {
+    render(<Toaster />);
+    let resolvePromise!: (value: string) => void;
+    const promise = new Promise<string>((resolve) => {
+      resolvePromise = resolve;
+    });
+    act(() => {
+      void toast.promise(promise, {
+        error: "Load failed",
+        loading: "Loading data",
+        success: "Data loaded",
+      });
+    });
+    const loading = await screen.findByRole("dialog", { name: "Loading data" });
+    expect(loading.getAttribute("data-type")).toBe("loading");
+    expect(loading.querySelector('[data-slot="toast-icon"] [data-slot="spinner"]')).not.toBeNull();
+    await act(async () => {
+      resolvePromise("ok");
+      await promise;
+    });
+    const loaded = await screen.findByRole("dialog", { name: "Data loaded" });
+    expect(loaded.getAttribute("data-type")).toBe("success");
+    expect(loaded.querySelector('[data-slot="toast-icon"] svg')).not.toBeNull();
+  });
+
+  it("dismisses every toast when toast.dismiss() has no id", async () => {
+    render(<Toaster />);
+    act(() => {
+      toast.info("First", { duration: 0 });
+      toast.info("Second", { duration: 0 });
+    });
+    expect(await screen.findByRole("dialog", { name: "First" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Second" })).toBeTruthy();
+    act(() => {
+      toast.dismiss();
+    });
+    await waitFor(() => {
+      expect(screen.queryAllByRole("dialog")).toHaveLength(0);
+    });
   });
 
   it("dismisses a toast programmatically", async () => {

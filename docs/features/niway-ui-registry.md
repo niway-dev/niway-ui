@@ -16,8 +16,8 @@ paths:
 Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which then owns it.
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
 `textarea`, `label`, `field`, `checkbox`, `dialog`, `select`, `dropdown-menu`, `toast`, `badge`,
-`card`, `spinner`, `skeleton`, `table`, `separator` and `empty`, and is not hosted yet: it is
-served locally for the playground and CI.
+`card`, `spinner`, `skeleton`, `table`, `separator` and `empty`; it is served locally for the
+playground and CI, not hosted yet.
 
 ## How it works
 
@@ -98,7 +98,8 @@ served locally for the playground and CI.
   `[aria-invalid="true"]`; the attribute is doubled so invalid beats hover/open/focus in StyleX's
   priority layer, and a separate focused-invalid rule raises the destructive halo (20% → 55%)
   so keyboard focus stays visible. `Textarea` is Base UI `Field.Control` rendered as a
-  `<textarea>`, so `Field` wiring works there too.
+  `<textarea>`; `Field` orientation layers over a flex-column base; `FieldError` renders through
+  Base UI `Field.Description` so its id joins the control's `aria-describedby`.
 - `SelectContent` is a flex column (`position: relative`, `overflow: hidden`,
   `maxHeight: var(--available-height)`); the list is its shrinking child with `scroll-padding-block`
   equal to the 24 px scroll arrows. A consumer `style={{ maxHeight: 200 }}` on `SelectContent` or
@@ -108,13 +109,12 @@ served locally for the playground and CI.
   through CSS variables (`--dialog-enter-scale`, `--menu-enter-scale`, `--toast-enter-shift`),
   because a media query on `transform` loses to the higher-layer `[data-starting-style]` rule.
   `Spinner` stops rotating and `Skeleton` stops sweeping under `prefers-reduced-motion: reduce`.
-- A Base UI `Checkbox` is a `role="checkbox"` element with a hidden input, so a wrapping
-  `<label>` does not name it; use `aria-label`, `aria-labelledby` or a `Field.Label` inside the
-  same `Field`.
-- The `toast` helper is module-level (usable from query caches and event handlers), so render
-  one `<Toaster />` at the app root. The close button is revealed to assistive tech while the
-  viewport is hovered or focused (Base UI's default).
-- Consumer shorthand overrides (`padding: 40`) lose to component longhands (`paddingInline`,
-  `paddingBlock`) because StyleX puts them in different priority layers; override the longhand.
-- Hydration specs hydrate the development React build (`dist-dev`); the production build does
-  not report attribute mismatches.
+- A Base UI `Checkbox` names from a wrapping or sibling `<label>`, `aria-label`/`aria-labelledby`, or a `Field.Label`.
+- The `toast` helper is module-level, so render one `<Toaster />` at the app root. Action clicks
+  close the toast unless the handler calls `preventDefault()`; `duration: Infinity` (or `0`)
+  keeps it open. Calls before `<Toaster />` subscribes are queued client-side and replayed once;
+  over-limit toasts are hidden via `[data-limited]`/`[inert]`; Escape on a focused toast stops
+  before an open Dialog. The close button is revealed while the viewport is hovered or focused.
+- Consumer shorthands (`padding: 40`) lose to component longhands (`paddingInline`,
+  `paddingBlock`) because StyleX layers them separately; override the longhand. Hydration specs
+  hydrate the development React build (`dist-dev`); production React does not report mismatches.
