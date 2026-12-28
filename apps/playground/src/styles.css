@@ -1,0 +1,23 @@
+/* Base rules in a layer declared before StyleX's priority layers, so any
+   component style wins over them. Unlayered CSS would beat every layer. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  button {
+    font: inherit;
+  }
+}
+
+/* Atomic CSS for the StyleX styles of this app and the installed components. */
+@stylex;

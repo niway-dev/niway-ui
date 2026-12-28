@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "niway",
+  "homepage": "https://github.com/niway-dev/niway-ui",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:file",
+      "title": "Theme",
+      "description": "Default light and dark token values (tokens.css). Installed once and then owned by your app; omit it from component update commands so --overwrite never resets your brand.",
+      "files": [
+        {
+          "path": "registry/tokens/out/tokens.css",
+          "type": "registry:file",
+          "target": "@lib/tokens.css"
+        }
+      ]
+    },
+    {
+      "name": "tokens",
+      "type": "registry:lib",
+      "title": "Tokens",
+      "description": "Typed StyleX constants (var(--*)) for the token contract every component reads. Contains no brand values, so it updates freely.",
+      "dependencies": ["@stylexjs/stylex"],
+      "files": [
+        {
+          "path": "registry/tokens/out/tokens.stylex.ts",
+          "type": "registry:lib",
+          "target": "@lib/tokens.stylex.ts"
+        }
+      ]
+    },
+    {
+      "name": "popup",
+      "type": "registry:lib",
+      "title": "Popup",
+      "description": "Shared floating-surface styles, option rows, modal scrim and the dialog-aware layer used by portaled components.",
+      "dependencies": ["@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/lib/popup.tsx",
+          "type": "registry:lib",
+          "target": "@lib/popup.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Button on Base UI useRender + mergeProps with StyleX variants, a separate hover layer and a type=\"button\" default.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog on Base UI with styled parts, state via data-attribute keys, focus return and an optional portaled container.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button"],
+      "files": [
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Select on Base UI styled with StyleX: highlighted and disabled rows via data attributes, dialog-aware stacking and an optional portaled container.",
+      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup"],
+      "files": [
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/select.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "plugins": ["unicorn", "typescript", "oxc", "react", "jsx-a11y"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "typescript/consistent-type-imports": "warn",
+    "unicorn/prefer-string-starts-ends-with": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "bun.lock",
+    "public/r",
+    "apps/playground/dist",
+    "apps/playground/dist-dev",
+    "apps/playground/dist-ssr",
+    "apps/playground/playwright-report",
+    "apps/playground/test-results",
+    "apps/playground/src/components/ui",
+    "apps/playground/src/lib"
+  ]
+}

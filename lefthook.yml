@@ -1,0 +1,30 @@
+# Git hooks, same contract as the owner's monorepos: commit = fix what you commit.
+# Bypass once: LEFTHOOK=0 git <cmd>.
+min_version: 2.0.0
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css,md,mdx}"
+      # public/r is `shadcn build` output; formatting it would break the
+      # freshness check (`shadcn build && git diff --exit-code public/r`).
+      exclude:
+        - "public/r/*"
+      run: bunx oxfmt --write {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"
+      run: bunx oxlint {staged_files}
+
+commit-msg:
+  skip:
+    - merge
+    - rebase
+  jobs:
+    - name: conventional-commit
+      run: |
+        first="$(head -1 {1})"
+        echo "$first" | grep -qE '^(fixup!|squash!|Merge |Revert )' && exit 0
+        echo "$first" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+' && exit 0
+        echo "Commit message must follow Conventional Commits, e.g. 'feat(registry): add button'."
+        exit 1
