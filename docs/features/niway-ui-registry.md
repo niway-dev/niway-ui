@@ -113,7 +113,7 @@ playground and CI, not hosted yet.
 - The `toast` helper is module-level, so render one `<Toaster />` at the app root. Action clicks
   close the toast unless the handler calls `preventDefault()`; `duration`/`timeout` `Infinity`
   (or `0`) keeps it open. Calls before the first `<Toaster />` mounts are queued client-side and
-  replayed once; over-limit toasts are hidden via `[data-limited]`/`[inert]`; Escape on a focused
+  replayed once (later calls with none mounted are dropped); over-limit toasts are hidden via `[data-limited]`/`[inert]`; Escape on a focused
   toast stops before an open Dialog. The close button is revealed while the viewport is hovered or focused.
 - Consumer shorthands (`padding: 40`) lose to component longhands (`paddingInline`,
   `paddingBlock`) because StyleX layers them separately; override the longhand. Hydration specs
