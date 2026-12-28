@@ -1,5 +1,5 @@
-# Git hooks, same contract as the owner's monorepos: commit = fix what you commit,
-# push = verify what you share. Bypass once: LEFTHOOK=0 git <cmd>.
+# Git hooks, same contract as the owner's monorepos: commit = fix what you commit.
+# Bypass once: LEFTHOOK=0 git <cmd>.
 min_version: 2.0.0
 
 pre-commit:

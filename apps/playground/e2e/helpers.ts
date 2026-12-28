@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 /** The dialog popup (portaled to <body>). */
 export const dialogContent = (page: Page) => page.locator('[data-slot="dialog-content"]');
 
-/** The select popup inside the dialog. */
+/** The select trigger inside the dialog. */
 export const fruitSelect = (page: Page) => page.getByRole("combobox", { name: "Favorite fruit" });
 
 export const frameworkSelect = (page: Page) => page.getByRole("combobox", { name: "Framework" });

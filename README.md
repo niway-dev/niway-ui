@@ -142,7 +142,7 @@ priority layer than `padding-inline` / `padding-block`, so
 `style={{ padding: 40 }}` on a `Button` does nothing (use `paddingInline: 40`
 and `paddingBlock: 40`); `style={{ padding: 40 }}` on `DialogContent` works
 because the dialog sets `padding` itself. `margin` against the dialog footer's
-`marginInline` / `marginBlock` behaves the same way. See ADR 0001.
+`marginInline` / `marginBottom` behaves the same way. See ADR 0001.
 
 ## Local development
 

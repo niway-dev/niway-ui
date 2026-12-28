@@ -34,6 +34,7 @@ jobs:
       - name: Registry build is fresh
         run: |
           bunx shadcn build
+          git add --intent-to-add public/r
           git diff --exit-code public/r
 
       - name: Serve registry

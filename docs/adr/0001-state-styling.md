@@ -210,7 +210,7 @@ and the Dialog popup fades with a small scale.
   nothing; override `paddingInline: 40` / `paddingBlock: 40` (the longhands)
   instead. DialogContent sets `padding` itself, so `style={{ padding: 40 }}`
   there does win. The same limit applies to `margin` against component
-  `marginInline` / `marginBlock` (the Dialog footer, for example). This is
+  `marginInline` / `marginBottom` (the Dialog footer, for example). This is
   documented rather than fixed because a component whose two axes differ cannot
   express that with the `padding` shorthand anyway; the longhand override is
   explicit and reliable.

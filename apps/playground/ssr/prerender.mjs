@@ -30,7 +30,7 @@ for (const [name, open] of Object.entries(scenarios)) {
   if (!html.includes("niway-ui playground")) {
     throw new Error(`SSR render for ${name} produced unexpected markup`);
   }
-  const page = template.replace(ROOT_PLACEHOLDER, `<div id="root">${html}</div>`);
+  const page = template.replace(ROOT_PLACEHOLDER, () => `<div id="root">${html}</div>`);
   writeFileSync(`${root}${target}/ssr-${name}.html`, page);
   console.log(`SSR ${target} ${name}: ${html.length} bytes of markup`);
 }
