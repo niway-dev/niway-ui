@@ -10,6 +10,9 @@
  * the page in every theme. It takes its accessible name like Checkbox: a
  * `<label>`, a `<Field.Label>` in the same `Field`, `aria-label` or
  * `aria-labelledby`.
+ *
+ * Forced colors drop the background that tells on from off and the box-shadow
+ * focus ring, so that mode is drawn with system colors and an outline.
  */
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
@@ -34,12 +37,24 @@ const styles = stylex.create({
       "[data-invalid][data-invalid][data-checked]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"][data-checked]': colors.destructive,
       default: colors.input,
+      "@media (forced-colors: active)": {
+        "[data-checked]": "Highlight",
+        "[data-disabled][data-disabled][data-checked]": "GrayText",
+        "[data-invalid][data-invalid][data-checked]": "Highlight",
+        '[aria-invalid="true"][aria-invalid="true"][data-checked]': "Highlight",
+        default: "Canvas",
+      },
     },
     borderColor: {
       "[data-checked]": colors.primary,
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
       default: colors.ring,
+      "@media (forced-colors: active)": {
+        "[data-checked]": "Highlight",
+        "[data-disabled][data-disabled]": "GrayText",
+        default: "CanvasText",
+      },
     },
     borderRadius: 9999,
     borderStyle: "solid",
@@ -65,7 +80,16 @@ const styles = stylex.create({
       "[data-disabled]": 0.5,
       default: 1,
     },
-    outline: "none",
+    outlineColor: "Highlight",
+    outlineOffset: 2,
+    outlineStyle: {
+      default: "none",
+      "@media (forced-colors: active)": {
+        ":focus-visible": "solid",
+        default: "none",
+      },
+    },
+    outlineWidth: 2,
     padding: 2,
     position: "relative",
     transitionDuration: {
@@ -79,6 +103,12 @@ const styles = stylex.create({
     backgroundColor: {
       "[data-checked]": colors.primaryForeground,
       default: colors.mutedForeground,
+      "@media (forced-colors: active)": {
+        "[data-checked]": "HighlightText",
+        "[data-disabled][data-disabled]": "GrayText",
+        "[data-disabled][data-disabled][data-checked]": "Canvas",
+        default: "CanvasText",
+      },
     },
     borderRadius: 9999,
     display: "block",

@@ -58,6 +58,7 @@ const styles = stylex.create({
     gap: layout.space3,
     justifyContent: "space-between",
     lineHeight: "20px",
+    minWidth: 0,
     opacity: {
       "[data-disabled]": 0.5,
       default: 1,
@@ -72,6 +73,14 @@ const styles = stylex.create({
     paddingBlock: layout.space3,
     paddingInline: layout.space1,
     textAlign: "start",
+  },
+  // The title shrinks and breaks long words, so it never pushes the chevron out.
+  title: {
+    alignItems: "center",
+    display: "flex",
+    gap: layout.space3,
+    minWidth: 0,
+    overflowWrap: "anywhere",
   },
   icon: {
     color: colors.mutedForeground,
@@ -156,7 +165,9 @@ const AccordionTrigger = ({
       {...stylex.props(styles.trigger, style)}
       {...props}
     >
-      {children}
+      <span data-slot="accordion-trigger-title" {...stylex.props(styles.title)}>
+        {children}
+      </span>
       <span data-slot="accordion-trigger-icon" aria-hidden="true" {...stylex.props(styles.icon)}>
         {icon ?? <ChevronDownIcon size={16} style={{ display: "block" }} />}
       </span>

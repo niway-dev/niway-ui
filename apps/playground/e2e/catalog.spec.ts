@@ -15,6 +15,15 @@ const box = async (locator: Locator) => {
   return bounds;
 };
 
+/** Where focus is, and whether assistive tech has been told to ignore that spot. */
+const focused = (page: Page) =>
+  page.evaluate(() => ({
+    slot: document.activeElement?.getAttribute("data-slot"),
+    hidden: document.activeElement?.closest('[aria-hidden="true"]') !== null,
+  }));
+
+const thumbOf = (control: Locator) => control.locator('[data-slot="switch-thumb"]');
+
 const style = (locator: Locator, property: string) =>
   locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 
@@ -31,17 +40,49 @@ async function settled(page: Page) {
   );
 }
 
+/**
+ * Base UI hides the page around an open Combobox, focusable controls included,
+ * and axe reports each hidden region. Those reports are expected only for what
+ * is outside the open Combobox: this keeps the ones that touch it.
+ */
+const insideOpenCombobox = (page: Page, selectors: string[]) =>
+  page.evaluate(
+    (targets) =>
+      targets.filter((target) => {
+        const element = document.querySelector(target);
+        const box = element?.closest(
+          '[data-slot="combobox-input-group"], [data-slot="combobox-chips"]',
+        );
+        return (
+          element?.closest('[data-slot="combobox-content"]') != null ||
+          box?.querySelector('[aria-expanded="true"]') != null
+        );
+      }),
+    selectors,
+  );
+
 /** Every rule, not only serious ones; `region` fires on portaled popups by design. */
-async function axeViolations(page: Page, include: string, disabledRules: string[] = []) {
+async function axeViolations(page: Page, include: string) {
   await settled(page);
   const results = await new AxeBuilder({ page })
     .include(include)
-    .disableRules(["region", ...disabledRules])
+    .disableRules(["region"])
     .analyze();
-  return results.violations.map((violation) => ({
-    id: violation.id,
-    nodes: violation.nodes.map((node) => node.target.join(" ")),
-  }));
+  const violations = [];
+  for (const violation of results.violations) {
+    let nodes = violation.nodes.map((node) => node.target.join(" "));
+    if (violation.id === "aria-hidden-focus") {
+      const reported = violation.nodes.flatMap((node) => [
+        node.target.join(" "),
+        ...[...node.any, ...node.all, ...node.none].flatMap(
+          (check) => check.relatedNodes?.map((related) => related.target.join(" ")) ?? [],
+        ),
+      ]);
+      nodes = await insideOpenCombobox(page, reported);
+    }
+    if (nodes.length > 0) violations.push({ id: violation.id, nodes });
+  }
+  return violations;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -59,6 +100,11 @@ test("Switch toggles by keyboard, pointer and label, and moves its thumb", async
   await settled(page);
   expect((await box(thumb)).x - off.x).toBe(14);
   expect(await backgroundColor(control)).toBe("rgb(24, 24, 27)");
+
+  await page.keyboard.press("Enter");
+  await expect(control).not.toBeChecked();
+  await page.keyboard.press("Enter");
+  await expect(control).toBeChecked();
 
   await section(page, "switch").getByText("Push notifications").click();
   await expect(control).not.toBeChecked();
@@ -144,7 +190,7 @@ test("Combobox filters, selects, clears and reports no match", async ({ page }) 
   await expect(input).toHaveValue("Grace Hopper");
   await expect(popup).toHaveCount(0);
 
-  await section(page, "combobox").getByRole("button", { name: "Clear selection" }).click();
+  await section(page, "combobox").getByRole("button", { name: "Clear selection" }).first().click();
   await expect(input).toHaveValue("");
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
@@ -203,19 +249,151 @@ test("Combobox chips stay invalid under hover and focus, and look disabled", asy
   const boxes = combobox.locator('[data-slot="combobox-chips"]');
   const invalid = boxes.nth(1);
   const red = "rgb(185, 28, 28)";
-  await settled(page);
-  expect(await borderColor(invalid)).toBe(red);
+  await expect(invalid).toHaveCSS("border-top-color", red);
   await invalid.hover();
-  await page.waitForTimeout(200);
-  expect(await borderColor(invalid)).toBe(red);
+  await expect(invalid).toHaveCSS("border-top-color", red);
   await page.getByRole("combobox", { name: "Watchers (invalid)" }).focus();
-  await page.waitForTimeout(200);
-  expect(await borderColor(invalid)).toBe(red);
+  await expect(invalid).toHaveCSS("border-top-color", red);
 
   const disabled = boxes.nth(2);
   expect(await style(disabled, "opacity")).toBe("0.5");
   expect(await style(disabled, "cursor")).toBe("not-allowed");
   await expect(page.getByRole("combobox", { name: "Observers (disabled)" })).toBeDisabled();
+});
+
+test("A disabled or read-only Combobox offers nothing that looks pressable", async ({ page }) => {
+  const field = (label: string) =>
+    section(page, "combobox").locator('[data-slot="field"]', { hasText: label });
+
+  for (const part of ["combobox-trigger", "combobox-clear"]) {
+    const button = field("Approver (disabled)").locator(`[data-slot="${part}"]`);
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveCSS("opacity", "0.5");
+    await button.hover({ force: true });
+    await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  // The disabled chips box is faded once, not again on its buttons.
+  await expect(
+    field("Observers (disabled)").locator('[data-slot="combobox-chip-remove"]'),
+  ).toHaveCSS("opacity", "1");
+
+  await expect(field("Archivist").locator('[data-slot="combobox-clear"]')).toBeHidden();
+  const auditors = field("Auditors");
+  await expect(auditors.locator('[data-slot="combobox-chip"]')).toHaveText("Grace Hopper");
+  await expect(auditors.locator('[data-slot="combobox-chip-remove"]')).toBeHidden();
+  const background = (label: string) =>
+    backgroundColor(field(label).locator('[data-slot="combobox-chips"]'));
+  expect(await background("Auditors")).not.toBe(await background("Reviewers"));
+  await expect(page.getByRole("button", { name: "Remove Alan Turing" })).toBeVisible();
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true });
+
+  const onInput = { slot: "combobox-input", hidden: false };
+
+  test("Combobox's open button leaves focus on the input", async ({ page }) => {
+    // By slot: while the list is open the button has no role in the accessibility tree.
+    const open = section(page, "combobox").locator('[data-slot="combobox-trigger"]').first();
+    const popup = slot(page, "combobox-content");
+    await open.tap();
+    await expect(popup).toBeVisible();
+    expect(await focused(page)).toEqual(onInput);
+    await open.tap({ force: true });
+    await expect(popup).toHaveCount(0);
+    expect(await focused(page)).toEqual(onInput);
+
+    // A click with no press before it, as some assistive tech sends.
+    await page.locator("body").click({ position: { x: 2, y: 2 } });
+    await open.evaluate((button: HTMLElement) => button.click());
+    await expect(popup).toBeVisible();
+    await expect.poll(() => focused(page)).toEqual(onInput);
+    await page.getByRole("option", { name: "Alan Turing" }).tap();
+    await expect(popup).toHaveCount(0);
+    expect(await focused(page)).toEqual(onInput);
+  });
+
+  test("Combobox's open button leaves focus on the input inside a sheet", async ({ page }) => {
+    await page.getByRole("button", { name: "Sheet from right" }).tap();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await sheet.locator('[data-slot="combobox-trigger"]').tap();
+    await expect(slot(page, "combobox-content")).toBeVisible();
+    expect(await focused(page)).toEqual(onInput);
+  });
+});
+
+test("Long unbroken text does not widen a 320px page", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  const before = await pageWidth();
+  const long = "https://example.com/" + "a".repeat(120);
+  const fill = (locator: Locator) =>
+    locator.evaluate((element, text) => {
+      const node = [...element.childNodes].find((child) => child.nodeType === Node.TEXT_NODE);
+      if (node === undefined) throw new Error("no text");
+      node.textContent = text;
+    }, long);
+
+  const chips = slot(page, "combobox-chips").first();
+  const chip = chips.locator('[data-slot="combobox-chip"]');
+  const alert = section(page, "alert").locator('[data-slot="alert"]').first();
+  const title = section(page, "accordion").locator('[data-slot="accordion-trigger-title"]').first();
+  await fill(chip);
+  await fill(alert.locator('[data-slot="alert-title"]'));
+  await fill(alert.locator('[data-slot="alert-description"]'));
+  await fill(title);
+
+  expect(await pageWidth()).toBe(before);
+  const end = async (locator: Locator) => {
+    const { x, width } = await box(locator);
+    return x + width;
+  };
+  expect(await end(chip)).toBeLessThanOrEqual(await end(chips));
+  expect((await box(chip)).height).toBeGreaterThan(24);
+  for (const part of ["alert-title", "alert-description"]) {
+    expect(await end(alert.locator(`[data-slot="${part}"]`))).toBeLessThanOrEqual(await end(alert));
+    expect(await alert.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+  }
+  const trigger = section(page, "accordion").locator('[data-slot="accordion-trigger"]').first();
+  expect(await end(chevron(trigger))).toBeLessThanOrEqual(await end(section(page, "accordion")));
+});
+
+test.describe("forced colors", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+  });
+
+  test("Switch shows on, off and keyboard focus", async ({ page }) => {
+    const off = page.getByRole("switch", { name: "Small switch" });
+    const on = page.getByRole("switch", { name: "Small checked switch" });
+    await settled(page);
+    expect(await backgroundColor(on)).not.toBe(await backgroundColor(off));
+    for (const control of [off, on]) {
+      expect(await backgroundColor(thumbOf(control))).not.toBe(await backgroundColor(control));
+    }
+    await expect(off).toHaveCSS("outline-style", "none");
+    await off.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(off).toBeFocused();
+    await expect(off).toHaveCSS("outline-style", "solid");
+  });
+
+  test("Tabs mark the active tab, in every variant", async ({ page }) => {
+    await settled(page);
+    for (const [active, inactive] of [
+      ["Account", "Billing"],
+      ["Open", "Closed"],
+      ["General", "Privacy"],
+    ] as const) {
+      const tab = section(page, "tabs").getByRole("tab", { name: active });
+      const other = section(page, "tabs").getByRole("tab", { name: inactive });
+      expect(await backgroundColor(tab), active).not.toBe(await backgroundColor(other));
+      await expect(tab).not.toHaveCSS("color", await backgroundColor(tab));
+    }
+  });
 });
 
 test("Sheet slides in from each edge and keeps its popups above it", async ({ page }) => {
@@ -411,10 +589,7 @@ for (const theme of ["light", "dark"] as const) {
     test(`open ${name} is axe clean, ${theme}`, async ({ page }) => {
       await setTheme(page, theme);
       await open(page);
-      // An open Base UI Combobox hides the page around its input, focusable
-      // controls included; the Tab test above shows focus cannot end up there.
-      const known = name.startsWith("combobox") ? ["aria-hidden-focus"] : [];
-      expect(await axeViolations(page, "body", known)).toEqual([]);
+      expect(await axeViolations(page, "body")).toEqual([]);
     });
   }
 }

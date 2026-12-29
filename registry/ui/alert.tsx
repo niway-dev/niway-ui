@@ -37,6 +37,8 @@ const styles = stylex.create({
       default: "minmax(0, 1fr)",
     },
     lineHeight: "20px",
+    // A long word, such as a URL, breaks instead of widening the page.
+    overflowWrap: "anywhere",
     paddingBlock: layout.space3,
     paddingInline: layout.space4,
     rowGap: layout.space1,

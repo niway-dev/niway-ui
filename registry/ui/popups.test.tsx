@@ -162,6 +162,25 @@ describe("Combobox", () => {
     expect(screen.getByRole("button", { name: "Unassign" })).toBeTruthy();
   });
 
+  it("moves focus to the input when its button is clicked without a press", async () => {
+    render(<Single />);
+    screen.getByRole("button", { name: "Show options" }).click();
+    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Assignee" }));
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(3));
+  });
+
+  it("names a chip's remove button after its text", () => {
+    render(
+      <Combobox items={people} multiple defaultValue={["Ada Lovelace"]}>
+        <ComboboxChips>
+          <ComboboxChip>Ada Lovelace</ComboboxChip>
+          <ComboboxChipsInput aria-label="Reviewers" />
+        </ComboboxChips>
+      </Combobox>,
+    );
+    expect(screen.getByRole("button", { name: "Remove Ada Lovelace" })).toBeTruthy();
+  });
+
   it("keeps several values as removable chips", async () => {
     const user = userEvent.setup();
     render(

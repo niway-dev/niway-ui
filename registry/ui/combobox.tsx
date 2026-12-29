@@ -8,6 +8,10 @@
  * A text field that filters a list, single or multiple choice (chips). The
  * input takes its accessible name from a `<label htmlFor>`, a `<Field.Label>`
  * in the same `Field` or `aria-label`.
+ *
+ * The open button moves focus to the input. While the list is open Base UI
+ * marks the rest of the page `aria-hidden`, the button included, and on touch
+ * (or a click without a press) it would otherwise leave focus on it.
  */
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
@@ -22,6 +26,11 @@ import { popupStyles, usePopupLayer } from "@/lib/popup";
 
 const styles = stylex.create({
   group: {
+    // A read-only value cannot be cleared, so the clear button goes.
+    "--combobox-clear-display": {
+      "[data-readonly]": "none",
+      default: "inline-flex",
+    },
     display: "flex",
     position: "relative",
     width: "100%",
@@ -46,7 +55,10 @@ const styles = stylex.create({
   iconButton: {
     alignItems: "center",
     backgroundColor: {
-      ":hover": colors.accent,
+      ":hover": {
+        ":disabled": "transparent",
+        default: colors.accent,
+      },
       default: "transparent",
     },
     borderRadius: radius.sm,
@@ -61,6 +73,10 @@ const styles = stylex.create({
     flexShrink: 0,
     height: 24,
     justifyContent: "center",
+    opacity: {
+      ":disabled": 0.5,
+      default: 1,
+    },
     outlineColor: colors.ring,
     outlineStyle: {
       ":focus-visible": "solid",
@@ -69,6 +85,9 @@ const styles = stylex.create({
     outlineWidth: 2,
     padding: 0,
     width: 24,
+  },
+  clear: {
+    display: "var(--combobox-clear-display, inline-flex)",
   },
   positioner: {
     isolation: "isolate",
@@ -137,6 +156,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       ":has(input:disabled)": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
+      ":has(input[readonly])": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
       default: colors.background,
     },
     borderColor: {
@@ -172,6 +192,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     cursor: {
       ":has(input:disabled)": "not-allowed",
+      ":has(input[readonly])": "default",
       default: "text",
     },
     display: "flex",
@@ -187,6 +208,10 @@ const styles = stylex.create({
     width: "100%",
   },
   chip: {
+    "--combobox-chip-remove-display": {
+      "[data-readonly]": "none",
+      default: "inline-flex",
+    },
     alignItems: "center",
     backgroundColor: colors.secondary,
     borderRadius: radius.sm,
@@ -195,19 +220,30 @@ const styles = stylex.create({
     fontFamily: typography.fontSans,
     fontSize: 12,
     gap: 2,
-    height: 24,
     lineHeight: "16px",
+    maxWidth: "100%",
+    minHeight: 24,
+    minWidth: 0,
     outlineColor: colors.ring,
     outlineStyle: {
       ":focus-within": "solid",
       default: "none",
     },
     outlineWidth: 2,
-    paddingInlineEnd: 2,
+    // A long value wraps inside the chip instead of spilling out of the box.
+    overflowWrap: "anywhere",
+    paddingBlock: 2,
+    paddingInlineEnd: {
+      "[data-readonly]": layout.space2,
+      default: 2,
+    },
     paddingInlineStart: layout.space2,
   },
   chipRemove: {
+    display: "var(--combobox-chip-remove-display, inline-flex)",
     height: 20,
+    // A disabled box is already faded; fading the button again would hide it.
+    opacity: 1,
     width: 20,
   },
   chipsInput: {
@@ -219,10 +255,12 @@ const styles = stylex.create({
     borderStyle: "none",
     color: {
       ":disabled": colors.mutedForeground,
+      "[readonly]": colors.mutedForeground,
       default: colors.foreground,
     },
     cursor: {
       ":disabled": "not-allowed",
+      "[readonly]": "default",
       default: "text",
     },
     flex: 1,
@@ -259,12 +297,18 @@ const ComboboxClear = ({ style, children, ...props }: ComboboxClearProps) => (
   <ComboboxPrimitive.Clear
     data-slot="combobox-clear"
     aria-label="Clear selection"
-    {...stylex.props(styles.iconButton, style)}
+    {...stylex.props(styles.iconButton, styles.clear, style)}
     {...props}
   >
     {children ?? <XIcon size={16} aria-hidden="true" />}
   </ComboboxPrimitive.Clear>
 );
+
+const focusInput = (event: React.MouseEvent<HTMLElement>) =>
+  event.currentTarget
+    .closest('[data-slot="combobox-input-group"]')
+    ?.querySelector<HTMLElement>('[data-slot="combobox-input"]')
+    ?.focus();
 
 type ComboboxInputProps = Omit<ComboboxPrimitive.Input.Props, "className" | "style"> & {
   /** Overrides for the input. */
@@ -322,6 +366,9 @@ const ComboboxInput = ({
           // which would give it the input's name and hide `triggerLabel`.
           aria-labelledby={undefined}
           disabled={props.disabled}
+          // Keeps focus where it is until the click moves it to the input.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={focusInput}
           {...stylex.props(styles.iconButton)}
         >
           <ChevronDownIcon size={16} aria-hidden="true" />
@@ -474,13 +521,22 @@ const ComboboxChips = ({ style, ...props }: ComboboxChipsProps) => (
   />
 );
 
-type ComboboxChipProps = Omit<ComboboxPrimitive.Chip.Props, "className" | "style"> & {
+type ComboboxChipProps = Omit<ComboboxPrimitive.Chip.Props, "children" | "className" | "style"> & {
   style?: StyleXStyles;
-  /** The accessible name of the chip's remove button. Name the value: "Remove Ada". */
-  removeLabel?: string;
-};
+} & (
+    | {
+        children: string;
+        /** The accessible name of the remove button; "Remove {children}" by default. */
+        removeLabel?: string;
+      }
+    | {
+        children?: React.ReactNode;
+        /** Required when the content is not plain text. Name the value: "Remove Ada". */
+        removeLabel: string;
+      }
+  );
 
-const ComboboxChip = ({ style, removeLabel = "Remove", children, ...props }: ComboboxChipProps) => (
+const ComboboxChip = ({ style, removeLabel, children, ...props }: ComboboxChipProps) => (
   <ComboboxPrimitive.Chip
     data-slot="combobox-chip"
     {...stylex.props(styles.chip, style)}
@@ -489,7 +545,7 @@ const ComboboxChip = ({ style, removeLabel = "Remove", children, ...props }: Com
     {children}
     <ComboboxPrimitive.ChipRemove
       data-slot="combobox-chip-remove"
-      aria-label={removeLabel}
+      aria-label={removeLabel ?? `Remove ${String(children)}`}
       {...stylex.props(styles.iconButton, styles.chipRemove)}
     >
       <XIcon size={12} aria-hidden="true" />

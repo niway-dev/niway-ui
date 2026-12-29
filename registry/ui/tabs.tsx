@@ -7,7 +7,9 @@
  *
  * Tabs in two looks: a segmented control (`default`) and an underline
  * (`line`), horizontal or vertical. Arrow keys move between tabs, Enter or
- * Space selects (`activateOnFocus` on the list selects as focus moves).
+ * Space selects (`activateOnFocus` on the list selects as focus moves). Forced
+ * colors drop the backgrounds and box-shadows that mark the active tab, so that
+ * mode fills it with `Highlight`.
  */
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
@@ -48,6 +50,11 @@ const styles = stylex.create({
       "[data-active]": colors.foreground,
       "[data-disabled]": colors.mutedForeground,
       default: colors.mutedForeground,
+      "@media (forced-colors: active)": {
+        "[data-active]": "HighlightText",
+        "[data-disabled]": "GrayText",
+        default: "CanvasText",
+      },
     },
     cursor: {
       "[data-disabled]": "not-allowed",
@@ -58,6 +65,11 @@ const styles = stylex.create({
     fontFamily: "inherit",
     fontSize: 13,
     fontWeight: 500,
+    // Without this, a backplate behind the text would hide HighlightText.
+    forcedColorAdjust: {
+      "[data-active]": "none",
+      default: "auto",
+    },
     gap: layout.space2,
     height: 30,
     justifyContent: {
@@ -69,7 +81,13 @@ const styles = stylex.create({
       "[data-disabled]": 0.5,
       default: 1,
     },
-    outlineColor: colors.ring,
+    outlineColor: {
+      default: colors.ring,
+      "@media (forced-colors: active)": {
+        "[data-active]": "HighlightText",
+        default: "Highlight",
+      },
+    },
     outlineOffset: -2,
     outlineStyle: {
       ":focus-visible": "solid",
@@ -122,6 +140,10 @@ const tabVariants = stylex.create({
     backgroundColor: {
       "[data-active]": colors.background,
       default: "transparent",
+      "@media (forced-colors: active)": {
+        "[data-active]": "Highlight",
+        default: "transparent",
+      },
     },
     borderRadius: radius.md,
     boxShadow: {
@@ -130,7 +152,13 @@ const tabVariants = stylex.create({
     },
   },
   line: {
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      "@media (forced-colors: active)": {
+        "[data-active]": "Highlight",
+        default: "transparent",
+      },
+    },
     boxShadow: {
       "[data-active]": `inset 0 -2px 0 ${colors.foreground}`,
       "[data-orientation=vertical][data-active]": `inset -2px 0 0 ${colors.foreground}`,

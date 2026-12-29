@@ -6,9 +6,9 @@
  * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
  *
  * A dialog that asks before something happens. A click outside does not close
- * it, it is announced as `alertdialog`, and focus starts on Cancel. Base UI's
- * AlertDialog shares Dialog's parts, so the box, focus handling and layer are
- * the ones in `dialog.tsx`.
+ * it, it is announced as `alertdialog`, and focus starts on its first button,
+ * so put Cancel before the action. Base UI's AlertDialog shares Dialog's parts,
+ * so the box, focus handling and layer are the ones in `dialog.tsx`.
  */
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
@@ -69,7 +69,10 @@ const AlertDialogTrigger = (props: AlertDialogTriggerProps) => (
   <DialogTrigger data-slot="alert-dialog-trigger" {...props} />
 );
 
-export type AlertDialogContentProps = Omit<DialogContentProps, "showCloseButton"> & {
+export type AlertDialogContentProps = Omit<
+  DialogContentProps,
+  "closeIcon" | "closeLabel" | "showCloseButton"
+> & {
   size?: "default" | "sm";
 };
 

@@ -3,7 +3,9 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { setTheme } from "./helpers";
 
-// Screenshots are opt-in: `EVIDENCE_DIR=<dir> bun run e2e catalog-evidence`.
+// Screenshots are opt-in. From the repository root, after `bun run build`:
+// `EVIDENCE_DIR=/tmp/evidence bun run playground:e2e catalog-evidence`
+// (a relative directory resolves inside apps/playground).
 const evidenceDir = process.env.EVIDENCE_DIR ? path.resolve(process.env.EVIDENCE_DIR) : null;
 
 const file = (name: string) => path.join(evidenceDir ?? ".", `${name}.png`);
@@ -26,7 +28,13 @@ test.beforeEach(async ({ page }) => {
 
 /** States that are on the page without opening anything, plus a focus ring. */
 const resting: Record<string, (page: Page) => Promise<unknown>> = {
-  switch: (page) => page.getByRole("switch", { name: "Push notifications" }).focus(),
+  // Focus arrives from the keyboard, so the ring is drawn.
+  switch: async (page) => {
+    await page.getByRole("switch", { name: "Push notifications" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("switch", { name: "Push notifications" })).toBeFocused();
+  },
   alert: async () => {},
   avatar: async () => {},
   accordion: (page) => page.getByRole("button", { name: "Can I return an order?" }).hover(),

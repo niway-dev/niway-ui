@@ -31,7 +31,7 @@ import {
   type DialogTitleProps,
   type DialogTriggerProps,
 } from "@/components/ui/dialog";
-import { layout } from "@/lib/tokens.stylex";
+import { layout, motion } from "@/lib/tokens.stylex";
 
 /* Every property here replaces the one Dialog sets for its centered box. */
 const styles = stylex.create({
@@ -51,8 +51,8 @@ const styles = stylex.create({
     maxWidth: "none",
     top: "auto",
     transitionDuration: {
-      "@media (prefers-reduced-motion: reduce)": "0.12s",
-      default: "0.24s",
+      "@media (prefers-reduced-motion: reduce)": motion.durationFast,
+      default: motion.durationSlow,
     },
   },
   footer: {

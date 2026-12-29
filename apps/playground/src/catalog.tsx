@@ -316,10 +316,29 @@ function ComboboxSection() {
             </ComboboxChips>
           </Combobox>
         </Field>
+        <Field>
+          <FieldLabel>Archivist (read only)</FieldLabel>
+          <Combobox items={people} readOnly defaultValue="Ada Lovelace">
+            <ComboboxInput showClear />
+          </Combobox>
+        </Field>
+        <Field>
+          <FieldLabel>Auditors (read only)</FieldLabel>
+          <Combobox items={people} multiple readOnly defaultValue={["Grace Hopper"]}>
+            <ComboboxChips>
+              <ComboboxValue>
+                {(selected: string[]) =>
+                  selected.map((person) => <ComboboxChip key={person}>{person}</ComboboxChip>)
+                }
+              </ComboboxValue>
+              <ComboboxChipsInput />
+            </ComboboxChips>
+          </Combobox>
+        </Field>
         <Field disabled>
           <FieldLabel>Approver (disabled)</FieldLabel>
           <Combobox items={people} disabled defaultValue="Ada Lovelace">
-            <ComboboxInput />
+            <ComboboxInput showClear />
           </Combobox>
         </Field>
       </div>
@@ -359,6 +378,18 @@ function SheetSection() {
                   <Input aria-label="From" placeholder="From" />
                 </PopoverContent>
               </Popover>
+              <Combobox items={people}>
+                <ComboboxInput aria-label="Owner filter" placeholder="Any owner" />
+                <ComboboxContent>
+                  <ComboboxList>
+                    {(person: string) => (
+                      <ComboboxItem key={person} value={person}>
+                        {person}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
               <SheetFooter showCloseButton closeLabel="Done" />
             </SheetContent>
           </Sheet>
