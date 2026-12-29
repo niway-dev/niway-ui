@@ -108,15 +108,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("the zero-size default arrow keeps the aligned popup boxes unchanged", async ({ page }) => {
+test("the zero-size default arrow keeps the aligned popup offsets unchanged", async ({ page }) => {
   await pickStyle(page, "Default theme");
   await scrollTooltips(page);
   await page.waitForTimeout(300);
 
   const expected = {
-    start: { x: 671, y: 386, width: 320, height: 40 },
-    center: { x: 859, y: 386, width: 320, height: 40 },
-    end: { x: 759, y: 386, width: 320, height: 40 },
+    start: { x: -288, y: -45.5, width: 320, height: 40 },
+    center: { x: -144, y: -45.5, width: 320, height: 40 },
+    end: { x: -288, y: -45.5, width: 320, height: 40 },
   } as const;
 
   for (const align of ["start", "center", "end"] as const) {
@@ -125,8 +125,17 @@ test("the zero-size default arrow keeps the aligned popup boxes unchanged", asyn
     const popupBox = await box(popup);
     const triggerBox = await box(trigger);
     expect(triggerBox.width).toBeLessThan(popupBox.width);
-    expect(popupBox, align).toEqual(expected[align]);
+    expect(
+      {
+        x: popupBox.x - triggerBox.x,
+        y: popupBox.y - triggerBox.y,
+        width: popupBox.width,
+        height: popupBox.height,
+      },
+      align,
+    ).toEqual(expected[align]);
     expect(await css(popup, "border-top-width")).toBe("0px");
+    expect(await css(popup, "line-height")).toBe("16px");
     await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
   }
@@ -139,8 +148,9 @@ test("neobrutalism places the arrow between popup and trigger on every side", as
 
   for (const side of ["top", "bottom", "left", "right", "inline-start", "inline-end"]) {
     const { trigger, popup } = await openTooltip(page, `Side ${side} tooltip`);
-    const arrowLocator = page.locator('[data-slot="tooltip-arrow"]');
+    const arrowLocator = popup.locator('[data-slot="tooltip-arrow"]');
     await expect(arrowLocator).toHaveAttribute("data-side", side);
+    expect(await css(popup, "line-height")).toBe("19.6px");
     const transform = await arrowLocator
       .locator("svg")
       .evaluate((element) => getComputedStyle(element).transform);
@@ -149,11 +159,9 @@ test("neobrutalism places the arrow between popup and trigger on every side", as
     await closeTooltip(page);
   }
 
-  await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
-  await page.waitForTimeout(100);
   for (const side of ["inline-start", "inline-end"] as const) {
     const { trigger, popup } = await openTooltip(page, `RTL side ${side} tooltip`);
-    const arrowLocator = page.locator('[data-slot="tooltip-arrow"]');
+    const arrowLocator = popup.locator('[data-slot="tooltip-arrow"]');
     await expect(arrowLocator).toHaveAttribute("data-side", side);
     const transform = await arrowLocator
       .locator("svg")
@@ -184,7 +192,7 @@ test("forced colors keeps checkbox focus and the tooltip edge visible", async ({
   const edge = await css(popup, "border-top-color");
   expect(edge).not.toBe("rgba(0, 0, 0, 0)");
   expect(await css(popup, "background-color")).not.toBe(edge);
-  const fill = await page
+  const fill = await popup
     .locator('[data-slot="tooltip-arrow"] svg')
     .evaluate((element) => getComputedStyle(element).fill);
   expect(fill).toBe(edge);

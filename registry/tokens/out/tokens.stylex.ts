@@ -189,6 +189,7 @@ export const typography = stylex.defineConsts({
   labelCaps: "var(--label-caps, normal)",
   labelLetterSpacing: "var(--label-letter-spacing, normal)",
   labelTransform: "var(--label-transform, none)",
+  lineHeightTooltip: "var(--tooltip-line-height, 16px)",
   sizeControl: "var(--font-size-control, 13px)",
   sizeTooltip: "var(--tooltip-font-size, 12px)",
   tableHeadFont: "var(--table-head-font, var(--font-sans))",

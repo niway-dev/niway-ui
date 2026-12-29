@@ -109,26 +109,34 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   _Rejected:_ a second Worker for docs. _Reopen when:_ docs need their own release cadence.
 - **Choice, tooltip and skeleton sizes are optional tokens with fallbacks** (`choiceSize`,
   `choiceIconSize`, `choiceIconStroke`, `tooltipArrowSize`, `tooltipFontSize`,
-  `tooltipPaddingBlock`, `tooltipPaddingInline`, `tooltipRadius`, `skeletonBackground`,
-  `skeletonRadius`). Neobrutalism sets the reference values without forking components; unset,
-  every other theme keeps its earlier look. _Rejected:_ branching on the theme in the component.
-  _Reopen when:_ a look needs different markup instead of values.
-- **The checkbox hit area stays 40 by 32px while the box grows**: its `::after` insets derive from
-  `--choice-size` with `max(0px, ...)`, so the default 16px box keeps `-8px`/`-12px` and the 26px
-  box keeps stacked choices 12px apart from overlapping. Forced colors adds a system focus outline
-  because the box-shadow ring is erased. _Rejected:_ fixed insets, which would let 26px boxes eat
-  the neighbour's hit area. _Reopen when:_ choice rows need a token-driven gap instead.
+  `tooltipLineHeight`, `tooltipPaddingBlock`, `tooltipPaddingInline`, `tooltipRadius`,
+  `skeletonBackground`, `skeletonRadius`). Neobrutalism sets the reference values without forking
+  components; unset, every other theme keeps its earlier look. _Rejected:_ branching on the theme
+  in the component. _Reopen when:_ a look needs different markup instead of values.
+- **The checkbox hit area stays 38 by 30px while the box grows**: `::after` insets are laid out
+  from the padding box, so they derive from `--choice-size - 2 * round(down, --border-width, 1px)`
+  with `max(0px, ...)`. The rounding mirrors how browsers floor a fractional border width (2.5px
+  draws and measures as 2px). The default 16px box keeps its computed `-8px`/`-12px` insets, and
+  the 26px box computes `-4px`/`-8px`, keeping stacked choices 12px apart from overlapping and the
+  real hit area 38 by 30px in every theme. Forced colors adds a system focus outline because the
+  box-shadow ring is erased. _Rejected:_ insets measured from the border box, which shrank the
+  real hit area in a thick-bordered theme. _Reopen when:_ choice rows need a token-driven gap
+  instead.
 - **The tooltip arrow is always mounted at `--tooltip-arrow-size` (0px by default) and the
   positioner gets `arrowPadding={0}`**: Base UI's arrow middleware and shift limiter leave the
-  Default popup boxes unchanged, including aligned placements on a narrow trigger near a viewport
-  edge, so an `arrow?: boolean` unmount prop was unnecessary. The positioner pads the
-  trigger-facing side by the arrow size, keeping the arrow between popup and trigger rather than
-  over it; the arrow is an inline SVG oriented for all six logical `data-side` values (with
-  `:dir(rtl)` for the inline ones), and forced colors adds a popup border and `CanvasText` arrow
-  fill because backgrounds and shadows are erased. _Rejected:_ an opt-in `arrow` prop, which would
-  have hidden the arrow from existing consumers and docs demos; an earlier risk branch kept only if
-  the zero-size arrow shifted the popup. _Reopen when:_ Base UI changes arrow positioning, or a
-  theme needs a bordered arrow instead of a filled triangle.
+  Default popup offsets unchanged, including aligned placements on a narrow trigger near a
+  viewport edge, so an `arrow?: boolean` unmount prop was unnecessary. The arrow lives inside
+  Popup so it shares the popup's opacity and scale transition, including reduced motion; the
+  positioner pads the trigger-facing side by the arrow size, keeping the arrow between popup and
+  trigger rather than over it. It is an inline SVG for all six logical `data-side` values, with
+  edge and rotation chosen from Base UI's `DirectionProvider` (`useDirection`, carried as
+  `data-direction` on the portaled positioner and arrow) using mutually exclusive keys rather than
+  CSS `:dir()`, because the portal can sit outside the element that carries `dir`. Forced colors
+  adds a popup border and `CanvasText` arrow fill because backgrounds and shadows are erased.
+  _Rejected:_ an opt-in `arrow` prop, which would have hidden the arrow from existing consumers
+  and docs demos; CSS `:dir()` on the portal, which disagreed with Base UI placement when
+  `DirectionProvider` and a wrapper's `dir` differed. _Reopen when:_ Base UI changes arrow
+  positioning, or a theme needs a bordered arrow instead of a filled triangle.
 
 ## Contracts
 
@@ -224,6 +232,7 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   `clientWidth` and `clientHeight`.
 - Consumer shorthands (`padding: 40`) lose to component longhands (`paddingInline`,
   `paddingBlock`) because StyleX layers them separately; override the longhand.
-- The tooltip arrow's inline-side rotation reads `:dir(rtl)` on the portaled arrow, so an RTL app
-  needs `dir="rtl"` on an ancestor; Base UI's `DirectionProvider` alone sets placement but not CSS
-  direction.
+- The tooltip arrow's inline-side edge and rotation follow Base UI's `DirectionProvider`
+  (`useDirection`, passed to the portaled positioner and arrow as `data-direction`), not CSS
+  `:dir()`: the portal can sit outside the element that carries `dir`, and Base UI places inline
+  sides from its provider.

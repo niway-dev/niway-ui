@@ -86,6 +86,7 @@ const shape = {
   choiceIconStroke: "3.6",
   tooltipArrowSize: "8px",
   tooltipFontSize: "14px",
+  tooltipLineHeight: "1.4",
   tooltipPaddingBlock: "8px",
   tooltipPaddingInline: "12px",
   tooltipRadius: "3px",

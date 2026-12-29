@@ -64,6 +64,7 @@ describe("neobrutalism theme", () => {
     expect(lightBlock).toContain("--choice-size: 26px;");
     expect(lightBlock).toContain("--choice-icon-stroke: 3.6;");
     expect(lightBlock).toContain("--tooltip-arrow-size: 8px;");
+    expect(lightBlock).toContain("--tooltip-line-height: 1.4;");
     expect(lightBlock).toContain("--skeleton-background: #ecebe6;");
     expect(darkBlock).toContain("--skeleton-background: #202024;");
   });
@@ -95,6 +96,7 @@ describe("optional tokens", () => {
       choiceIconStroke: "2",
       tooltipArrowSize: "0px",
       tooltipFontSize: "12px",
+      tooltipLineHeight: "16px",
       tooltipPaddingBlock: "var(--space-1)",
       tooltipPaddingInline: "var(--space-2)",
       tooltipRadius: "var(--radius-md)",

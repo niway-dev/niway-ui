@@ -145,6 +145,7 @@
   --choice-icon-stroke: 3.6;
   --tooltip-arrow-size: 8px;
   --tooltip-font-size: 14px;
+  --tooltip-line-height: 1.4;
   --tooltip-padding-block: 8px;
   --tooltip-padding-inline: 12px;
   --tooltip-radius: 3px;
@@ -285,6 +286,7 @@
   --choice-icon-stroke: 3.6;
   --tooltip-arrow-size: 8px;
   --tooltip-font-size: 14px;
+  --tooltip-line-height: 1.4;
   --tooltip-padding-block: 8px;
   --tooltip-padding-inline: 12px;
   --tooltip-radius: 3px;
@@ -425,6 +427,7 @@
     --choice-icon-stroke: 3.6;
     --tooltip-arrow-size: 8px;
     --tooltip-font-size: 14px;
+    --tooltip-line-height: 1.4;
     --tooltip-padding-block: 8px;
     --tooltip-padding-inline: 12px;
     --tooltip-radius: 3px;

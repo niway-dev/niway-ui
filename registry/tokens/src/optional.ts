@@ -125,6 +125,7 @@ export const optionalFallbacks: Record<OptionalTokenName, string> = {
   choiceIconStroke: "2",
   tooltipArrowSize: "0px",
   tooltipFontSize: "12px",
+  tooltipLineHeight: "16px",
   tooltipPaddingBlock: "var(--space-1)",
   tooltipPaddingInline: "var(--space-2)",
   tooltipRadius: "var(--radius-md)",

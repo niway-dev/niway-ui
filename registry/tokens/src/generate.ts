@@ -338,6 +338,7 @@ export function generateStylex(): string {
       optional("fontBadge", "fontBadge"),
       optional("sizeControl", "fontSizeControl"),
       optional("sizeTooltip", "tooltipFontSize"),
+      optional("lineHeightTooltip", "tooltipLineHeight"),
       optional("tableHeadFont", "tableHeadFont"),
       optional("tableHeadTransform", "tableHeadTransform"),
       optional("weightBadge", "fontWeightBadge"),

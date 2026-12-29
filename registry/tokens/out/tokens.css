@@ -52,9 +52,9 @@
  *   --progress-height, --progress-radius, --progress-border-width,
  *   --step-border-width, --step-current-shadow, --step-done-foreground,
  *   --choice-size, --choice-icon-size, --choice-icon-stroke,
- *   --tooltip-arrow-size, --tooltip-font-size, --tooltip-padding-block,
- *   --tooltip-padding-inline, --tooltip-radius, --skeleton-background,
- *   --skeleton-radius.
+ *   --tooltip-arrow-size, --tooltip-font-size, --tooltip-line-height,
+ *   --tooltip-padding-block, --tooltip-padding-inline, --tooltip-radius,
+ *   --skeleton-background, --skeleton-radius.
  */
 
 :root,

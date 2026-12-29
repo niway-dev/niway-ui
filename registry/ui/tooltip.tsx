@@ -14,6 +14,7 @@
  * opened, its neighbours open without waiting again.
  */
 
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
@@ -30,14 +31,14 @@ const styles = stylex.create({
     },
     paddingLeft: {
       "[data-side='right']": layout.tooltipArrowSize,
-      "[data-side='inline-start']:dir(rtl)": layout.tooltipArrowSize,
-      "[data-side='inline-end']:dir(ltr)": layout.tooltipArrowSize,
+      "[data-side='inline-start'][data-direction='rtl']": layout.tooltipArrowSize,
+      "[data-side='inline-end'][data-direction='ltr']": layout.tooltipArrowSize,
       default: 0,
     },
     paddingRight: {
       "[data-side='left']": layout.tooltipArrowSize,
-      "[data-side='inline-start']:dir(ltr)": layout.tooltipArrowSize,
-      "[data-side='inline-end']:dir(rtl)": layout.tooltipArrowSize,
+      "[data-side='inline-start'][data-direction='ltr']": layout.tooltipArrowSize,
+      "[data-side='inline-end'][data-direction='rtl']": layout.tooltipArrowSize,
       default: 0,
     },
     paddingTop: {
@@ -67,7 +68,7 @@ const styles = stylex.create({
     color: colors.background,
     fontFamily: typography.fontSans,
     fontSize: typography.sizeTooltip,
-    lineHeight: "16px",
+    lineHeight: typography.lineHeightTooltip,
     maxWidth: "20rem",
     opacity: {
       "[data-ending-style]": 0,
@@ -76,6 +77,7 @@ const styles = stylex.create({
     },
     paddingBlock: layout.tooltipPaddingBlock,
     paddingInline: layout.tooltipPaddingInline,
+    position: "relative",
     textWrap: "balance",
     transform: {
       "[data-ending-style]": "var(--tooltip-enter-scale)",
@@ -98,13 +100,13 @@ const styles = stylex.create({
       "[data-side='bottom']": "180deg",
       "[data-side='left']": "-90deg",
       "[data-side='right']": "90deg",
-      "[data-side='inline-start']": "-90deg",
-      "[data-side='inline-start']:dir(rtl)": "90deg",
-      "[data-side='inline-end']": "90deg",
-      "[data-side='inline-end']:dir(rtl)": "-90deg",
+      "[data-side='inline-start'][data-direction='ltr']": "-90deg",
+      "[data-side='inline-start'][data-direction='rtl']": "90deg",
+      "[data-side='inline-end'][data-direction='ltr']": "90deg",
+      "[data-side='inline-end'][data-direction='rtl']": "-90deg",
     },
     bottom: {
-      "[data-side='top']": 0,
+      "[data-side='bottom']": "100%",
       default: null,
     },
     color: {
@@ -119,21 +121,21 @@ const styles = stylex.create({
       default: layout.tooltipArrowSize,
     },
     left: {
-      "[data-side='right']": 0,
-      "[data-side='inline-start']:dir(rtl)": 0,
-      "[data-side='inline-end']:dir(ltr)": 0,
+      "[data-side='left']": "100%",
+      "[data-side='inline-start'][data-direction='ltr']": "100%",
+      "[data-side='inline-end'][data-direction='rtl']": "100%",
       default: null,
     },
     pointerEvents: "none",
     position: "absolute",
     right: {
-      "[data-side='left']": 0,
-      "[data-side='inline-start']:dir(ltr)": 0,
-      "[data-side='inline-end']:dir(rtl)": 0,
+      "[data-side='right']": "100%",
+      "[data-side='inline-start'][data-direction='rtl']": "100%",
+      "[data-side='inline-end'][data-direction='ltr']": "100%",
       default: null,
     },
     top: {
-      "[data-side='bottom']": 0,
+      "[data-side='top']": "100%",
       default: null,
     },
     width: {
@@ -191,35 +193,43 @@ const TooltipContent = ({
   style,
   children,
   ...props
-}: TooltipContentProps) => (
-  <TooltipPrimitive.Portal container={container}>
-    <TooltipPrimitive.Positioner
-      align={align}
-      alignOffset={alignOffset}
-      arrowPadding={arrowPadding}
-      side={side}
-      sideOffset={sideOffset}
-      {...stylex.props(styles.positioner)}
-    >
-      <TooltipPrimitive.Popup
-        data-slot="tooltip-content"
-        {...stylex.props(styles.content, style)}
-        {...props}
+}: TooltipContentProps) => {
+  const direction = useDirection();
+  return (
+    <TooltipPrimitive.Portal container={container}>
+      <TooltipPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        arrowPadding={arrowPadding}
+        data-direction={direction}
+        side={side}
+        sideOffset={sideOffset}
+        {...stylex.props(styles.positioner)}
       >
-        {children}
-      </TooltipPrimitive.Popup>
-      <TooltipPrimitive.Arrow data-slot="tooltip-arrow" {...stylex.props(styles.arrow)}>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 8"
-          preserveAspectRatio="none"
-          {...stylex.props(styles.arrowIcon)}
+        <TooltipPrimitive.Popup
+          data-slot="tooltip-content"
+          {...stylex.props(styles.content, style)}
+          {...props}
         >
-          <path d="M0 0H16L8 8Z" />
-        </svg>
-      </TooltipPrimitive.Arrow>
-    </TooltipPrimitive.Positioner>
-  </TooltipPrimitive.Portal>
-);
+          <TooltipPrimitive.Arrow
+            data-direction={direction}
+            data-slot="tooltip-arrow"
+            {...stylex.props(styles.arrow)}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 8"
+              preserveAspectRatio="none"
+              {...stylex.props(styles.arrowIcon)}
+            >
+              <path d="M0 0H16L8 8Z" />
+            </svg>
+          </TooltipPrimitive.Arrow>
+          {children}
+        </TooltipPrimitive.Popup>
+      </TooltipPrimitive.Positioner>
+    </TooltipPrimitive.Portal>
+  );
+};
 
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

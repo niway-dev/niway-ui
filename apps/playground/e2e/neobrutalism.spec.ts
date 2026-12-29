@@ -64,10 +64,18 @@ test("checkbox and skeleton take the reference sizes", async ({ page }) => {
   const hitArea = (locator: Locator) =>
     locator.evaluate((element) => {
       const after = getComputedStyle(element, "::after");
-      const box = element.getBoundingClientRect();
+      // `::after` is laid out from the padding box, inside the border.
+      const paddingBoxWidth = element.clientWidth;
+      const paddingBoxHeight = element.clientHeight;
       return {
-        width: box.width - Number.parseFloat(after.left) - Number.parseFloat(after.right),
-        height: box.height - Number.parseFloat(after.top) - Number.parseFloat(after.bottom),
+        width: paddingBoxWidth - Number.parseFloat(after.left) - Number.parseFloat(after.right),
+        height: paddingBoxHeight - Number.parseFloat(after.top) - Number.parseFloat(after.bottom),
+        insets: {
+          top: after.top,
+          right: after.right,
+          bottom: after.bottom,
+          left: after.left,
+        },
       };
     });
   const checkbox = page.getByRole("checkbox", { name: "Checked checkbox", exact: true });
@@ -76,14 +84,22 @@ test("checkbox and skeleton take the reference sizes", async ({ page }) => {
     .nth(1);
   expect(await css(checkbox, "width")).toBe("16px");
   expect(await css(checkbox, "height")).toBe("16px");
-  expect(await hitArea(checkbox)).toEqual({ width: 40, height: 32 });
+  expect(await hitArea(checkbox)).toEqual({
+    width: 38,
+    height: 30,
+    insets: { top: "-8px", right: "-12px", bottom: "-8px", left: "-12px" },
+  });
   expect(await css(skeleton, "background-color")).toBe("rgb(244, 244, 245)");
   expect(await css(skeleton, "border-top-left-radius")).toBe("6px");
 
   await pickStyle(page, "Neobrutalism");
   expect(await css(checkbox, "width")).toBe("26px");
   expect(await css(checkbox, "height")).toBe("26px");
-  expect(await hitArea(checkbox)).toEqual({ width: 40, height: 32 });
+  const neoHitArea = await hitArea(checkbox);
+  expect({ width: neoHitArea.width, height: neoHitArea.height }).toEqual({
+    width: 38,
+    height: 30,
+  });
   const icon = checkbox.locator('[data-slot="checkbox-indicator"] svg');
   expect(await css(icon, "width")).toBe("16px");
   expect(await css(icon, "height")).toBe("16px");

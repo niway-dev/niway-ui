@@ -190,6 +190,7 @@ export const OPTIONAL_TOKEN_NAMES = [
   "choiceIconStroke",
   "tooltipArrowSize",
   "tooltipFontSize",
+  "tooltipLineHeight",
   "tooltipPaddingBlock",
   "tooltipPaddingInline",
   "tooltipRadius",

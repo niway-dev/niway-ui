@@ -14,13 +14,13 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 ### checkbox
 
-- Size, icon size and icon stroke read `--choice-size`, `--choice-icon-size` and `--choice-icon-stroke`: 26px box with a 16px, 3.6-stroke mark in `theme-neobrutalism`. The hit area stays 40 by 32px regardless of the box size.
+- Size, icon size and icon stroke read `--choice-size`, `--choice-icon-size` and `--choice-icon-stroke`: 26px box with a 16px, 3.6-stroke mark in `theme-neobrutalism`. The hit area stays 38 by 30px regardless of the box size.
 - Keyboard focus keeps a system outline in forced colors, where the box-shadow ring is erased.
 
 ### tooltip
 
-- Type, padding, radius and arrow read `--tooltip-*` tokens: 14px text, 8px by 12px padding, 3px radius and an 8px arrow in `theme-neobrutalism`.
-- Draws a triangle arrow on Base UI `Tooltip.Arrow` for all six sides, including inline-start and inline-end in RTL. The positioner pads the trigger-facing side by the arrow size so the arrow never covers the trigger.
+- Type, line height, padding, radius and arrow read `--tooltip-*` tokens: 14px/1.4 text, 8px by 12px padding, 3px radius and an 8px arrow in `theme-neobrutalism`.
+- Draws a triangle arrow on Base UI `Tooltip.Arrow` inside the popup, so it shares its enter and exit transition, for all six sides, including inline-start and inline-end in RTL. Inline sides follow Base UI's `DirectionProvider`. The positioner pads the trigger-facing side by the arrow size so the arrow never covers the trigger.
 - `arrowPadding` defaults to 0 so the zero-size default arrow does not move the popup.
 - Forced colors draws a popup border and a system arrow fill.
 
@@ -34,7 +34,7 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 ### tokens
 
-- New optional tokens `--choice-*`, `--tooltip-*` and `--skeleton-*`; unset, each gives the earlier look.
+- New optional tokens `--choice-*`, `--tooltip-*` (including `--tooltip-line-height`) and `--skeleton-*`; unset, each gives the earlier look.
 
 ## 2026-12-29 — drawer, five more components and a closer neobrutalism
 
