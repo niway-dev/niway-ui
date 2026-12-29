@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 jobs:
+  # Two jobs that share nothing, so the two browser suites run side by side.
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,12 +53,12 @@ jobs:
           echo "registry server did not start" >&2
           exit 1
 
-      - name: Install items into the playground and the docs (shadcn add, no Tailwind)
-        run: bun run playground:install && bun run docs:install
+      - name: Install items into the playground (shadcn add, no Tailwind)
+        run: bun run playground:install
 
       - name: Installed files carry their version header
         run: |
-          missing=$(grep -rLF '/* niway-ui ' apps/{playground,docs}/src/components/ui apps/{playground,docs}/src/lib || true)
+          missing=$(grep -rLF '/* niway-ui ' apps/playground/src/components/ui apps/playground/src/lib || true)
           if [ -n "$missing" ]; then
             echo "installed without a version header:" >&2
             echo "$missing" >&2
@@ -66,6 +67,55 @@ jobs:
 
       - name: Build the playground (type-check, client, SSR, pre-render)
         run: bun run --cwd apps/playground build
+
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps chromium
+        working-directory: apps/playground
+
+      - name: End-to-end tests (Playwright + axe + SSR hydration)
+        # evidence.spec.ts is skipped unless EVIDENCE_DIR is set; CI runs the
+        # behavioural specs only.
+        run: bun run --cwd apps/playground e2e
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      # Astro requires Node 22 or newer; do not depend on the runner's default.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Serve registry
+        run: |
+          bun run registry:serve &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:4173/r/registry.json > /dev/null; then exit 0; fi
+            sleep 0.5
+          done
+          echo "registry server did not start" >&2
+          exit 1
+
+      - name: Install items into the docs (shadcn add, no Tailwind)
+        run: bun run docs:install
+
+      - name: Installed files carry their version header
+        run: |
+          missing=$(grep -rLF '/* niway-ui ' apps/docs/src/components/ui apps/docs/src/lib || true)
+          if [ -n "$missing" ]; then
+            echo "installed without a version header:" >&2
+            echo "$missing" >&2
+            exit 1
+          fi
 
       - name: Build the docs site (type-check, static pages)
         run: bun run docs:build
@@ -83,12 +133,7 @@ jobs:
 
       - name: Install Playwright browser
         run: bunx playwright install --with-deps chromium
-        working-directory: apps/playground
-
-      - name: End-to-end tests (Playwright + axe + SSR hydration)
-        # evidence.spec.ts is skipped unless EVIDENCE_DIR is set; CI runs the
-        # behavioural specs only.
-        run: bun run --cwd apps/playground e2e
+        working-directory: apps/docs
 
       - name: Docs end-to-end tests (every page, demos, axe, over wrangler dev)
         run: bun run docs:e2e
@@ -105,7 +150,7 @@ jobs:
 
   deploy:
     name: Deploy docs and registry to https://ui.niway.dev
-    needs: verify
+    needs: [verify, docs]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -159,7 +204,7 @@ jobs:
           fi
 
       # The docs site with `public/` (registry and headers) copied into it, as
-      # `verify` built and tested it.
+      # `docs` built and tested it.
       - name: Fetch the built site
         if: steps.tip.outputs.current == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

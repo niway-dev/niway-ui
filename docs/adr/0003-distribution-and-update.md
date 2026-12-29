@@ -30,8 +30,8 @@ Cloudflare already serves `.json` as `application/json`, and a header rule
 would also label the 404 of a missing item as JSON, which makes
 `shadcn add` fail with a parse error instead of "not found". The host is one
 constant, `REGISTRY_URL` in
-`scripts/registry-config.ts`. CI deploys on a push to `main` after the whole
-`verify` job passes, and skips with a warning while the Cloudflare secrets are
+`scripts/registry-config.ts`. CI deploys on a push to `main` after the
+`verify` and `docs` jobs pass, and skips with a warning while the Cloudflare secrets are
 absent. It also skips a commit that is no longer the tip of `main`, so a slow or
 re-run workflow cannot publish an older catalog; deploys queue rather than
 cancel each other.
