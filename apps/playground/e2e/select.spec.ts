@@ -403,6 +403,9 @@ test("a Select inside a Dialog opens above it and selects", async ({ page }) => 
   const banana = page.getByRole("option", { name: "Banana" });
   await expect(banana).toHaveAttribute("data-highlighted");
   expect(await backgroundColor(banana)).toBe("rgb(244, 244, 245)");
+  // Base UI highlights the selected row before it moves focus there; a key pressed
+  // in between is lost, which a slow runner can hit.
+  await expect(banana).toBeFocused();
   await page.keyboard.press("ArrowDown");
   const cherry = page.getByRole("option", { name: "Cherry" });
   await expect(cherry).toHaveAttribute("data-highlighted");

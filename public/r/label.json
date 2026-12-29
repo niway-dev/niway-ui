@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label",
+  "title": "Label",
+  "description": "Form label styled with StyleX, with a disabled state from data-disabled or aria-disabled.",
+  "dependencies": [
+    "@stylexjs/stylex"
+  ],
+  "registryDependencies": [
+    "@niway/tokens"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/label.tsx",
+      "content": "\"use client\";\n\n/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n */\n\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\nimport type * as React from \"react\";\n\nimport { colors, layout, typography } from \"@/lib/tokens.stylex\";\n\nconst styles = stylex.create({\n  root: {\n    alignItems: \"center\",\n    color: {\n      \"[data-disabled]\": colors.mutedForeground,\n      default: colors.foreground,\n    },\n    cursor: {\n      \"[data-disabled]\": \"not-allowed\",\n      '[aria-disabled=\"true\"]': \"not-allowed\",\n      default: \"default\",\n    },\n    display: \"inline-flex\",\n    fontFamily: typography.fontSans,\n    fontSize: 13,\n    fontWeight: 500,\n    gap: layout.space2,\n    lineHeight: \"20px\",\n    opacity: {\n      \"[data-disabled]\": 0.5,\n      '[aria-disabled=\"true\"]': 0.5,\n      default: 1,\n    },\n    userSelect: \"none\",\n  },\n});\n\nexport type LabelProps = Omit<React.ComponentProps<\"label\">, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Label = ({ style, ...props }: LabelProps) => (\n  // oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- htmlFor or wrapping is the consumer's\n  <label data-slot=\"label\" {...stylex.props(styles.root, style)} {...props} />\n);\n\nexport { Label };\nexport type { LabelProps as LabelComponentProps };\n",
+      "type": "registry:ui",
+      "target": "@ui/label.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -163,7 +163,12 @@ Base UI's `[data-starting-style]` and `[data-ending-style]` attributes, with
 duration and easing read from the `motion` token constants. The Select popup
 fades only (`opacity`), because Base UI measures an aligned popup (the default
 overlaps the trigger) and owns its transform origin; the Dialog backdrop fades
-and the Dialog popup fades with a small scale.
+and the Dialog popup fades with a small scale. Step-02 applied the same pattern
+to DropdownMenu (fade plus scale through `--menu-enter-scale`) and Toast (fade
+plus shift through `--toast-enter-shift`); under `prefers-reduced-motion:
+reduce` those variables become no-ops and the transition duration drops to
+`durationFast`. Spinner drops its keyframe animation and Skeleton its sweep
+under the same media query.
 
 ## Alternatives rejected
 
@@ -191,9 +196,10 @@ and the Dialog popup fades with a small scale.
 - Components read the documented Base UI data attributes directly. If Base UI
   renames one, the rule stops applying silently. The Playwright suite catches a
   rename only of the attributes it reads: `data-highlighted`, `data-selected`,
-  `data-disabled`, `data-popup-open`, `data-invalid`, `aria-invalid`, and the
-  absence of `data-starting-style` after transitions settle. A rename of
-  `data-ending-style` or of an attribute no test asserts would not be caught.
+  `data-disabled`, `data-popup-open`, `data-invalid`, `aria-invalid`,
+  `data-checked`, `data-indeterminate`, `data-type`, and the
+  starting/ending-style attributes the motion specs force. A rename of an
+  attribute no test asserts would not be caught.
 - Attribute rules land in `priority5`–`priority7` depending on the selector.
   Components must not rely on a data-attribute rule to beat a consumer's
   `style`: `stylex.props` merge order already gives the consumer the last word
@@ -270,9 +276,27 @@ Recorded here because the state mechanism fixes most of the API shape:
 - **Popups and theme**: every portaled component accepts a Base UI `container`
   prop, so a product can mount it inside a scoped theme subtree. The popup
   surface, option row, modal scrim (`--overlay`) and layers are shared through
-  the `@niway/popup` item; `DialogLayer` / `usePopupLayer` raise a Select
-  inside a Dialog onto the dialog's z-index (60), where portal order draws it
-  above the dialog.
+  the `@niway/popup` item; `DialogLayer` / `usePopupLayer` raise a Select or
+  DropdownMenu inside a Dialog onto the dialog's z-index (60), where portal
+  order draws it above the dialog. Toast draws at 70 so notifications sit above
+  a dialog.
+- **DropdownMenu**: a `Trigger` accepts `render={<Button />}` through Base UI's
+  render prop; rows style highlighted, disabled and destructive states from
+  data attributes. `DropdownMenuContent` is the scrolling popup itself
+  (`maxHeight: var(--available-height)`, `overflowY: auto`), so a consumer
+  `style={{ maxHeight }}` caps it and the list still scrolls to the last item.
+- **Toast**: a module-level Base UI toast manager backs the `toast.*` helpers
+  (`success`, `error`, `warning`, `info`, `message`, `dismiss`, `promise`), so
+  they work outside React; `<Toaster />` renders the portal and viewport. Tones
+  style from `[data-type]`; `richColors` tints background and border, and
+  `[data-limited]` / `[inert]` hide toasts over the provider limit. Calls made
+  before the first `<Toaster />` mounts are queued on the client and replayed
+  once on mount; the queue is skipped without `window`, so server
+  requests share no state. An action's click closes its toast unless the
+  handler calls `preventDefault()`; `duration` or `Toaster timeout` `Infinity`
+  maps to Base UI's "never auto-dismiss" timeout `0`. The close button is
+  Base UI's and stays
+  hidden from assistive tech until the viewport is hovered or focused.
 - **Select popup layout**: SelectContent is a flex column with
   `position: relative`, `overflow: hidden` and `maxHeight: var(--available-height)`;
   the list is its single shrinking child (`flex: 1 1 auto; min-height: 0;
@@ -280,14 +304,22 @@ overflow-y: auto`) and sets `scroll-padding-block` to the 24 px scroll
   arrows. A consumer `style={{ maxHeight: 200 }}` on SelectContent therefore
   caps the popup and the list still scrolls to its last item, with the arrows
   pinned inside the border; keyboard highlighting never scrolls under them.
-- **Invalid fields**: SelectTrigger styles invalid from Base UI's
-  `[data-invalid]` (set by `<Field.Root invalid>`) and from an explicit
-  `aria-invalid="true"`. Both selectors repeat the attribute so their
+- **Invalid fields**: SelectTrigger, Input, Textarea and Checkbox style invalid
+  from Base UI's `[data-invalid]` (set by `<Field invalid>`) and from an
+  explicit `aria-invalid="true"`. Both selectors repeat the attribute so their
   specificity beats `[data-popup-open]`, `:hover` and `:focus-visible` for the
   resting invalid border and shadow; a further
   `[data-invalid][data-invalid]:focus-visible` rule raises the destructive
-  halo from 20% to 55% so an invalid trigger still shows a visible keyboard
-  focus state distinct from its unfocused invalid state.
+  halo from 20% to 55% so an invalid control still shows a visible keyboard
+  focus state distinct from its unfocused invalid state. `Field` is Base UI
+  Field.Root with label, description, error and separator slots; `Input` is
+  Base UI Input and `Textarea` is Base UI Field.Control rendered as a
+  `<textarea>`, so both receive `Field`'s invalid and disabled wiring.
+  `FieldError` renders through Base UI `Field.Description` so its id joins the
+  control's `aria-describedby`; `Field` orientation styles layer over a
+  flex-column base so horizontal and responsive layouts actually flex. A Base
+  UI Checkbox takes its accessible name from a wrapping or sibling `<label>`,
+  `aria-label`, `aria-labelledby` or a `Field.Label` in the same `Field`.
 - **Pinned toolchain**: `@stylexjs/stylex`, `@stylexjs/babel-plugin`,
   `@stylexjs/postcss-plugin` at 0.19.2 (exact), `@base-ui/react` 1.10.0,
   `shadcn` CLI 4.24.1, Vite 7.3.0, React 19.2.3, TypeScript 5.9.3. The
@@ -298,8 +330,10 @@ overflow-y: auto`) and sets `scroll-padding-block` to the 24 px scroll
 ## Non-goals
 
 - Not deciding CSS variable names or the token contract (see ADR 0002).
-- Not covering the full shadcn catalog; only Button, Dialog and Select are
-  proven here. Step-03 revisits Base UI states for the rest of the catalog.
+- Not covering the full shadcn catalog. Step-01 proved Button, Dialog and
+  Select; step-02 applies this decision to the template-critical set Input,
+  Textarea, Label, Field, Checkbox, DropdownMenu, Toast, Badge, Card, Spinner,
+  Skeleton, Table, Separator and Empty. Step-03 covers the rest of the catalog.
 
 ## Reopen when
 

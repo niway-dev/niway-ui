@@ -28,7 +28,7 @@ jobs:
       - name: Type-check registry sources
         run: bun run check-types
 
-      - name: Unit tests (tokens generator, drift, contrast)
+      - name: Unit tests (tokens generator, drift, contrast, components)
         run: bun run test
 
       - name: Registry build is fresh

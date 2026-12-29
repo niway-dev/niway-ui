@@ -34,6 +34,22 @@ export const borderColor = (locator: Locator) =>
 export const color = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).color);
 
+/**
+ * Moves focus with real Tab presses from the top of the document until the
+ * locator is the active element. Returns whether it was reached within the
+ * press budget; the caller asserts on the result.
+ */
+export async function tabTo(page: Page, locator: Locator, maxPresses = 140) {
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  for (let press = 0; press < maxPresses; press++) {
+    await page.keyboard.press("Tab");
+    if (await locator.evaluate((element) => document.activeElement === element)) return true;
+  }
+  return false;
+}
+
 /** Reads a custom property off <html> and trims the leading space some browsers keep. */
 export const rootVariable = (page: Page, name: string) =>
   page.evaluate(
