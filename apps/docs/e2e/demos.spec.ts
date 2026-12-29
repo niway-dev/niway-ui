@@ -214,6 +214,19 @@ for (const { name, title } of components) {
   });
 }
 
+/** Focusable parts of the open Combobox that sit in an `aria-hidden` subtree. */
+const hiddenInsideOpenCombobox = (page: Page) =>
+  page.evaluate(() => {
+    const field = document
+      .querySelector('[role="combobox"][aria-expanded="true"]')
+      ?.closest('[data-slot="combobox-input-group"], [data-slot="combobox-chips"]');
+    if (!field) return ["no open combobox"];
+    return [field, ...document.querySelectorAll('[data-slot="combobox-content"]')]
+      .flatMap((root) => [...root.querySelectorAll<HTMLElement>("button, input, [tabindex]")])
+      .filter((element) => element.tabIndex >= 0 && element.closest('[aria-hidden="true"]'))
+      .map((element) => element.outerHTML.slice(0, 80));
+  });
+
 // The states a plain page load does not show.
 const openStates: Record<string, Check> = {
   "alert-dialog": async (page) => {
@@ -269,13 +282,18 @@ for (const [name, open] of Object.entries(openStates)) {
       await visit(page, `/components/${name}/`);
       await open(page);
       // Base UI portals popups to <body>, outside <main>, by design; `region` is an
-      // axe best practice about that, not a WCAG criterion. An open Combobox also
-      // hides the page around its input from assistive tech, so axe reports the
-      // hidden focusable controls and the hidden <h1> (the playground's catalog
-      // spec shows focus cannot end up there). Every other rule applies.
-      const known =
-        name === "combobox" ? ["region", "aria-hidden-focus", "page-has-heading-one"] : ["region"];
-      expect(await axeViolations(page, known)).toEqual([]);
+      // axe best practice about that, not a WCAG criterion. Every other rule
+      // applies, except what an open Combobox causes around itself.
+      if (name !== "combobox") {
+        expect(await axeViolations(page, ["region"])).toEqual([]);
+        return;
+      }
+      // Base UI hides the page around the open field from assistive tech, so axe
+      // reports the hidden <h1> and the hidden focusable controls. Only controls
+      // outside that field and its list may be among them.
+      const violations = await axeViolations(page, ["region", "page-has-heading-one"]);
+      expect(violations.filter(({ id }) => id !== "aria-hidden-focus")).toEqual([]);
+      expect(await hiddenInsideOpenCombobox(page)).toEqual([]);
     });
   }
 }

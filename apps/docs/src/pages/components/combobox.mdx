@@ -47,8 +47,18 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
   ]}
 />
 <Props
+  part="ComboboxClear"
+  extend="Base UI Combobox.Clear: empties the field, and renders only while there is a value. ComboboxInput adds it with showClear."
+  rows={[
+    { name: "aria-label", type: "string", defaultValue: '"Clear selection"', description: "Accessible name." },
+    { name: "children", type: "ReactNode", description: "The icon; a lucide X by default." },
+    { name: "keepMounted", type: "boolean", defaultValue: "false", description: "Stay in the DOM while there is nothing to clear." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
   part="ComboboxChip"
-  rows={[{ name: "removeLabel", type: "string", defaultValue: '"Remove"', description: "Accessible name of its remove button; name the value too." }]}
+  rows={[{ name: "removeLabel", type: "string", defaultValue: '"Remove {children}"', description: "Accessible name of its remove button. Required when the content is not plain text." }]}
 />
 <Props part="Other parts" extend="ComboboxList, ComboboxItem, ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxCollection and ComboboxSeparator build the list. ComboboxChips, ComboboxChipsInput and ComboboxValue build the multiple choice. ComboboxTrigger is unstyled, for a custom trigger." />
 
@@ -57,6 +67,9 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
 - The input has `role="combobox"`; name it with a `FieldLabel`, a `label` or `aria-label`.
 - Arrow keys move through the options, Enter selects, Escape closes. Tab leaves the field.
 - While the list is open, Base UI hides the rest of the page from screen readers, the field's own
-  buttons included. Automated checkers report this as `aria-hidden-focus`; focus cannot stay there,
-  because leaving the input closes the list.
+  buttons included. Automated checkers report the rest of the page as `aria-hidden-focus`.
+- The open button of `ComboboxInput` moves focus to the input, so focus does not stay on a hidden
+  button. On a phone that opens the keyboard. A custom `ComboboxTrigger` next to an input has to
+  move focus itself.
+- Read-only fields show no clear or chip remove buttons.
 - Base UI reference: [Combobox](https://base-ui.com/react/components/combobox).

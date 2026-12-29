@@ -141,8 +141,13 @@ demo, the install command, the demo's source, props and accessibility notes.
 - A Base UI `Checkbox` or `Switch` names from a `<label>`, `aria-label`/`aria-labelledby` or
   `Field.Label`.
 - An open `Combobox` with its input outside the popup makes Base UI `aria-hidden` everything
-  else, the field's own buttons included; axe reports `aria-hidden-focus` and no `h1`. Tab
-  closes the list first (`apps/playground/e2e/catalog.spec.ts`).
+  else, the field's own buttons included; axe reports `aria-hidden-focus` and no `h1`. The
+  specs accept that only for nodes outside the open field and its list.
+- On touch, or on a click without a press, Base UI leaves focus on the combobox's open button,
+  which it has just hidden. `ComboboxInput` moves focus to the input on click, at the cost of
+  opening the phone keyboard.
+- Forced colors override backgrounds and remove box-shadows. A state drawn only with them needs
+  its own `@media (forced-colors: active)` rule with system colors (`switch`, `tabs`).
 - Inside a `Field`, Base UI labels the combobox's open button with the field label;
   `ComboboxInput` clears `aria-labelledby` so `triggerLabel` wins.
 - A `Tooltip` is visual only (no `aria-describedby`): the trigger needs its own name.

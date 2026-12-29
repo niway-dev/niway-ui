@@ -416,8 +416,10 @@ A `Tooltip` is visual only, so give its trigger an accessible name, and wrap the
 app in one `<TooltipProvider>` so neighbouring tooltips open without a delay.
 
 While a `Combobox` list is open, Base UI hides the rest of the page from screen
-readers, and automated checkers report `aria-hidden-focus`. Focus cannot stay
-there: leaving the input closes the list.
+readers, and automated checkers report `aria-hidden-focus` for it. The open
+button of `ComboboxInput` moves focus to the input, so focus does not stay on a
+hidden button (on a phone, that opens the keyboard). A custom `ComboboxTrigger`
+next to an input has to move focus itself.
 
 Every styled part takes `style?: StyleXStyles` instead of `className`. One
 limit to know: **override with the same property the component sets, using
