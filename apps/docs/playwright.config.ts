@@ -11,6 +11,10 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     trace: "retain-on-failure",
+    // Components skip their transitions under reduced motion. Without this, axe
+    // can sample a colour halfway through one (the theme buttons right after the
+    // switch hydrates) and report a contrast failure that no resting state has.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     {
