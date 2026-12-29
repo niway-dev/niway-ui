@@ -51,8 +51,7 @@
   --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --font-weight-button: 600;
   --background-image:
-    radial-gradient(rgba(90, 70, 150, 0.18) 1px, transparent 1px),
-    radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.14), transparent 70%);
+    radial-gradient(rgba(90, 70, 150, 0.18) 1px, transparent 1px), radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.14), transparent 70%);
   --background-size: 18px 18px, 100% 100%;
   --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
 }
@@ -97,8 +96,7 @@
   --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --font-weight-button: 600;
   --background-image:
-    radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px),
-    radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
+    radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px), radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
   --background-size: 18px 18px, 100% 100%;
   --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
 }
@@ -143,8 +141,7 @@
     --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
     --font-weight-button: 600;
     --background-image:
-      radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px),
-      radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
+      radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px), radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
     --background-size: 18px 18px, 100% 100%;
     --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   }

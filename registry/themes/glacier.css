@@ -59,9 +59,7 @@
   --overlay-blur: 18px;
   --surface-filter: blur(24px) saturate(180%);
   --background-image:
-    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.45), transparent 70%),
-    radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.38), transparent 70%),
-    radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.32), transparent 70%);
+    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.45), transparent 70%), radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.38), transparent 70%), radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.32), transparent 70%);
   --radius-button: 999px;
   --press-scale: 0.96;
 }
@@ -113,9 +111,7 @@
   --overlay-blur: 18px;
   --surface-filter: blur(24px) saturate(180%);
   --background-image:
-    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%),
-    radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%),
-    radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
+    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%), radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%), radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
   --radius-button: 999px;
   --press-scale: 0.96;
 }
@@ -167,9 +163,7 @@
     --overlay-blur: 18px;
     --surface-filter: blur(24px) saturate(180%);
     --background-image:
-      radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%),
-      radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%),
-      radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
+      radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%), radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%), radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
     --radius-button: 999px;
     --press-scale: 0.96;
   }

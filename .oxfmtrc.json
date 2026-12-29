@@ -2,6 +2,7 @@
   "ignorePatterns": [
     "bun.lock",
     "public/r",
+    "registry/themes",
     "apps/playground/dist",
     "apps/playground/dist-dev",
     "apps/playground/dist-ssr",
