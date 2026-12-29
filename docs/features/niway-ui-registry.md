@@ -128,7 +128,8 @@ neobrutalism theme. A header switch applies that theme to the whole site.
 - A missing path serves the site's `404.html`, a missing registry item included. The shadcn CLI
   accepts any 404 body as "not found", provided it is not labelled JSON.
 - Renaming a README or ADR 0001 heading that the guides use fails the docs build.
-- `components.json` needs a stub `tailwind` block, or `shadcn add` runs `init` and exits.
+- `components.json` needs a `tailwind` key with `css` and `baseColor`, or the shadcn CLI rejects the
+  file. Both can be empty, because no item ships `css` or `cssVars`.
 - Never set `Content-Type` in `_headers`: it labels the 404 as JSON and `shadcn add` fails
   to parse it instead of saying "not found".
 - `shadcn add` writes the dependency ranges into `package.json`, replacing `catalog:` entries.

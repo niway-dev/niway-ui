@@ -64,39 +64,30 @@ TypeScript 7), and **CI does not cover that combination**. The steps below were
 checked on it by hand on 2026-12-28: a build with every item, and Dialog and
 Select in a browser.
 
-### 1. `components.json` with a stub Tailwind block
+### 1. Create `components.json`
 
-The CLI's schema requires a `tailwind` block and refuses to run `init` without
-Tailwind. This registry never reads Tailwind: the `css` path points at the
-project's plain stylesheet and the CLI leaves it untouched. Commit this file
-once:
+You do not need Tailwind. The shadcn CLI refuses a `components.json` without a
+`tailwind` key, so it stays there, empty; no component reads it. Commit this
+file once:
 
 ```json
 {
-  "$schema": "https://ui.shadcn.com/schema.json",
   "style": "new-york",
-  "rsc": false,
-  "tsx": true,
-  "tailwind": {
-    "config": "",
-    "css": "src/index.css",
-    "baseColor": "neutral",
-    "cssVariables": true,
-    "prefix": ""
-  },
-  "iconLibrary": "lucide",
+  "tailwind": { "css": "", "baseColor": "" },
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
     "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "lib": "@/lib"
   },
   "registries": {
     "@niway": "https://ui.niway.dev/r/{name}.json"
   }
 }
 ```
+
+If you also add items from other registries, set `css` to your stylesheet. The
+CLI writes the CSS an item ships there, and fails when the path is empty.
 
 The host is defined once in
 [`scripts/registry-config.ts`](scripts/registry-config.ts) (`REGISTRY_URL`), and
