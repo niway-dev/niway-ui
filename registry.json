@@ -417,7 +417,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert dialog",
-      "description": "Confirmation dialog on Base UI AlertDialog: announced as alertdialog, not closed by an outside click, focus starts on Cancel.",
+      "description": "Confirmation dialog on Base UI AlertDialog: announced as alertdialog, not closed by an outside click, focus starts on the first button (put Cancel first).",
       "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens", "@niway/dialog", "@niway/button"],
       "files": [
