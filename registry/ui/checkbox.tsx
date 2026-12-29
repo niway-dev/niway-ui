@@ -26,12 +26,12 @@ import { colors, layout, motion, radius } from "@/lib/tokens.stylex";
 const styles = stylex.create({
   root: {
     "::after": {
-      bottom: -8,
+      bottom: `calc(-1 * max(0px, (32px - ${layout.choiceSize}) / 2))`,
       content: '""',
-      left: -12,
+      left: `calc(-1 * max(0px, (40px - ${layout.choiceSize}) / 2))`,
       position: "absolute",
-      right: -12,
-      top: -8,
+      right: `calc(-1 * max(0px, (40px - ${layout.choiceSize}) / 2))`,
+      top: `calc(-1 * max(0px, (32px - ${layout.choiceSize}) / 2))`,
     },
     alignItems: "center",
     backgroundColor: {
@@ -74,15 +74,23 @@ const styles = stylex.create({
     },
     display: "flex",
     flexShrink: 0,
-    // Grows with the border width, so a thick-bordered theme keeps room for the mark.
-    height: `calc(14px + 2 * ${layout.borderWidth})`,
+    height: layout.choiceSize,
     justifyContent: "center",
     opacity: {
       "[data-disabled]": 0.5,
       ":disabled": 0.5,
       default: 1,
     },
-    outline: "none",
+    outlineColor: "Highlight",
+    outlineOffset: 2,
+    outlineStyle: {
+      default: "none",
+      "@media (forced-colors: active)": {
+        ":focus-visible": "solid",
+        default: "none",
+      },
+    },
+    outlineWidth: 2,
     padding: 0,
     position: "relative",
     transitionDuration: {
@@ -91,21 +99,22 @@ const styles = stylex.create({
     },
     transitionProperty: "background-color, border-color, box-shadow, color",
     transitionTimingFunction: motion.easeStandard,
-    width: `calc(14px + 2 * ${layout.borderWidth})`,
+    width: layout.choiceSize,
   },
   indicator: {
     alignItems: "center",
     color: "currentColor",
     display: "flex",
-    height: 12,
+    height: layout.choiceIconSize,
     justifyContent: "center",
     pointerEvents: "none",
-    width: 12,
+    width: layout.choiceIconSize,
   },
   icon: {
-    height: 12,
+    height: layout.choiceIconSize,
     pointerEvents: "none",
-    width: 12,
+    strokeWidth: layout.choiceIconStroke,
+    width: layout.choiceIconSize,
   },
 });
 

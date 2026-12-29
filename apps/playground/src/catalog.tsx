@@ -2,6 +2,7 @@
  * The display and disclosure components: one section each, with the states the
  * e2e specs and screenshots read.
  */
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import * as stylex from "@stylexjs/stylex";
 import { BookmarkIcon, CircleAlertIcon, InfoIcon, Share2Icon, TrashIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -112,6 +113,20 @@ const styles = stylex.create({
   },
   title: { fontSize: 14, fontWeight: 600, lineHeight: "20px", margin: 0 },
   row: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: layout.space3 },
+  tooltipEdges: {
+    alignItems: "center",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: layout.space3,
+    justifyContent: "flex-end",
+  },
+  tooltipRtl: {
+    alignItems: "center",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: layout.space3,
+    justifyContent: "center",
+  },
   column: { display: "flex", flexDirection: "column", gap: layout.space3, maxWidth: 360 },
   text: { fontSize: 13, lineHeight: "20px", margin: 0 },
   shortChart: { aspectRatio: "auto", height: 160 },
@@ -191,6 +206,10 @@ function PopoverSection() {
   );
 }
 
+const tooltipSides = ["top", "bottom", "left", "right", "inline-start", "inline-end"] as const;
+const tooltipAligns = ["start", "center", "end"] as const;
+const edgeTooltipText = "A tooltip wider than its trigger near the viewport edge.";
+
 function TooltipSection() {
   return (
     <Section id="tooltip" title="Tooltip">
@@ -217,7 +236,53 @@ function TooltipSection() {
             <TooltipContent side="right">Share a link</TooltipContent>
           </Tooltip>
         </div>
+        <div {...stylex.props(styles.tooltipEdges)}>
+          {tooltipAligns.map((align) => (
+            <Tooltip key={align}>
+              <TooltipTrigger
+                render={
+                  <Button size="icon" variant="outline" aria-label={`Align ${align} tooltip`}>
+                    <BookmarkIcon size={16} aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <TooltipContent align={align}>{edgeTooltipText}</TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+        <div {...stylex.props(styles.row)}>
+          {tooltipSides.map((side) => (
+            <Tooltip key={side}>
+              <TooltipTrigger
+                render={
+                  <Button size="sm" variant="outline" aria-label={`Side ${side} tooltip`}>
+                    {side}
+                  </Button>
+                }
+              />
+              <TooltipContent side={side}>Tooltip on {side}</TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
       </TooltipProvider>
+      <DirectionProvider direction="rtl">
+        <TooltipProvider delay={100}>
+          <div dir="rtl" {...stylex.props(styles.tooltipRtl)}>
+            {(["inline-start", "inline-end"] as const).map((side) => (
+              <Tooltip key={side}>
+                <TooltipTrigger
+                  render={
+                    <Button size="sm" variant="outline" aria-label={`RTL side ${side} tooltip`}>
+                      {side}
+                    </Button>
+                  }
+                />
+                <TooltipContent side={side}>RTL tooltip on {side}</TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        </TooltipProvider>
+      </DirectionProvider>
     </Section>
   );
 }

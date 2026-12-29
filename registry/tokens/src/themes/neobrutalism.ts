@@ -81,6 +81,15 @@ const shape = {
   progressRadius: "3px",
   progressBorderWidth: "2.5px",
   progressFillImage: `repeating-linear-gradient(-45deg, ${yellow} 0 10px, ${yellowDeep} 10px 20px)`,
+  choiceSize: "26px",
+  choiceIconSize: "16px",
+  choiceIconStroke: "3.6",
+  tooltipArrowSize: "8px",
+  tooltipFontSize: "14px",
+  tooltipPaddingBlock: "8px",
+  tooltipPaddingInline: "12px",
+  tooltipRadius: "3px",
+  skeletonRadius: "3px",
 } satisfies Partial<ThemeTokens>;
 
 export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
@@ -123,6 +132,7 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     switchThumb: ink,
     switchShadow: hard(3, ink),
     progressTrack: "#ffffff",
+    skeletonBackground: "#ecebe6",
     stepCurrentShadow: hard(3, ink),
     stepDoneForeground: yellow,
     fieldBackground: "#ffffff",
@@ -203,6 +213,7 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     switchThumb: inkOnDark,
     switchShadow: "none",
     progressTrack: "#141416",
+    skeletonBackground: "#202024",
     stepCurrentShadow: "none",
     stepDoneForeground: onYellow,
     fieldBackground: "#141416",

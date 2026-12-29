@@ -24,6 +24,26 @@ const styles = stylex.create({
   positioner: {
     isolation: "isolate",
     outline: "none",
+    paddingBottom: {
+      "[data-side='top']": layout.tooltipArrowSize,
+      default: 0,
+    },
+    paddingLeft: {
+      "[data-side='right']": layout.tooltipArrowSize,
+      "[data-side='inline-start']:dir(rtl)": layout.tooltipArrowSize,
+      "[data-side='inline-end']:dir(ltr)": layout.tooltipArrowSize,
+      default: 0,
+    },
+    paddingRight: {
+      "[data-side='left']": layout.tooltipArrowSize,
+      "[data-side='inline-start']:dir(ltr)": layout.tooltipArrowSize,
+      "[data-side='inline-end']:dir(rtl)": layout.tooltipArrowSize,
+      default: 0,
+    },
+    paddingTop: {
+      "[data-side='bottom']": layout.tooltipArrowSize,
+      default: 0,
+    },
     // Above dialogs (60) and toasts (70), which may hold the trigger.
     zIndex: 80,
   },
@@ -33,11 +53,20 @@ const styles = stylex.create({
       default: "scale(0.95)",
     },
     backgroundColor: colors.foreground,
-    borderRadius: radius.md,
+    borderColor: {
+      default: "transparent",
+      "@media (forced-colors: active)": "CanvasText",
+    },
+    borderRadius: radius.tooltip,
+    borderStyle: "solid",
+    borderWidth: {
+      default: 0,
+      "@media (forced-colors: active)": 1,
+    },
     boxSizing: "border-box",
     color: colors.background,
     fontFamily: typography.fontSans,
-    fontSize: 12,
+    fontSize: typography.sizeTooltip,
     lineHeight: "16px",
     maxWidth: "20rem",
     opacity: {
@@ -45,8 +74,8 @@ const styles = stylex.create({
       "[data-starting-style]": 0,
       default: 1,
     },
-    paddingBlock: layout.space1,
-    paddingInline: layout.space2,
+    paddingBlock: layout.tooltipPaddingBlock,
+    paddingInline: layout.tooltipPaddingInline,
     textWrap: "balance",
     transform: {
       "[data-ending-style]": "var(--tooltip-enter-scale)",
@@ -62,6 +91,68 @@ const styles = stylex.create({
     },
     transitionProperty: "opacity, transform",
     transitionTimingFunction: motion.easeStandard,
+  },
+  arrow: {
+    "--tooltip-arrow-rotate": {
+      default: "0deg",
+      "[data-side='bottom']": "180deg",
+      "[data-side='left']": "-90deg",
+      "[data-side='right']": "90deg",
+      "[data-side='inline-start']": "-90deg",
+      "[data-side='inline-start']:dir(rtl)": "90deg",
+      "[data-side='inline-end']": "90deg",
+      "[data-side='inline-end']:dir(rtl)": "-90deg",
+    },
+    bottom: {
+      "[data-side='top']": 0,
+      default: null,
+    },
+    color: {
+      "@media (forced-colors: active)": "CanvasText",
+      default: colors.foreground,
+    },
+    height: {
+      "[data-side='left']": `calc(2 * ${layout.tooltipArrowSize})`,
+      "[data-side='right']": `calc(2 * ${layout.tooltipArrowSize})`,
+      "[data-side='inline-start']": `calc(2 * ${layout.tooltipArrowSize})`,
+      "[data-side='inline-end']": `calc(2 * ${layout.tooltipArrowSize})`,
+      default: layout.tooltipArrowSize,
+    },
+    left: {
+      "[data-side='right']": 0,
+      "[data-side='inline-start']:dir(rtl)": 0,
+      "[data-side='inline-end']:dir(ltr)": 0,
+      default: null,
+    },
+    pointerEvents: "none",
+    position: "absolute",
+    right: {
+      "[data-side='left']": 0,
+      "[data-side='inline-start']:dir(ltr)": 0,
+      "[data-side='inline-end']:dir(rtl)": 0,
+      default: null,
+    },
+    top: {
+      "[data-side='bottom']": 0,
+      default: null,
+    },
+    width: {
+      "[data-side='left']": layout.tooltipArrowSize,
+      "[data-side='right']": layout.tooltipArrowSize,
+      "[data-side='inline-start']": layout.tooltipArrowSize,
+      "[data-side='inline-end']": layout.tooltipArrowSize,
+      default: `calc(2 * ${layout.tooltipArrowSize})`,
+    },
+  },
+  arrowIcon: {
+    display: "block",
+    fill: "currentColor",
+    height: layout.tooltipArrowSize,
+    left: "50%",
+    position: "absolute",
+    top: "50%",
+    transform: "translate(-50%, -50%) rotate(var(--tooltip-arrow-rotate, 0deg))",
+    width: `calc(2 * ${layout.tooltipArrowSize})`,
   },
 });
 
@@ -80,7 +171,10 @@ const TooltipTrigger = (props: TooltipTriggerProps) => (
 );
 
 export type TooltipContentProps = Omit<TooltipPrimitive.Popup.Props, "className" | "style"> &
-  Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> & {
+  Pick<
+    TooltipPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "arrowPadding" | "side" | "sideOffset"
+  > & {
     /** Consumer overrides. StyleX styles, never a className string. */
     style?: StyleXStyles;
     /** Where the portal mounts; pass an element to keep a scoped theme's tokens. */
@@ -92,6 +186,7 @@ const TooltipContent = ({
   sideOffset = 6,
   align = "center",
   alignOffset = 0,
+  arrowPadding = 0,
   container,
   style,
   children,
@@ -101,6 +196,7 @@ const TooltipContent = ({
     <TooltipPrimitive.Positioner
       align={align}
       alignOffset={alignOffset}
+      arrowPadding={arrowPadding}
       side={side}
       sideOffset={sideOffset}
       {...stylex.props(styles.positioner)}
@@ -112,6 +208,16 @@ const TooltipContent = ({
       >
         {children}
       </TooltipPrimitive.Popup>
+      <TooltipPrimitive.Arrow data-slot="tooltip-arrow" {...stylex.props(styles.arrow)}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 8"
+          preserveAspectRatio="none"
+          {...stylex.props(styles.arrowIcon)}
+        >
+          <path d="M0 0H16L8 8Z" />
+        </svg>
+      </TooltipPrimitive.Arrow>
     </TooltipPrimitive.Positioner>
   </TooltipPrimitive.Portal>
 );

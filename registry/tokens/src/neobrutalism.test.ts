@@ -61,6 +61,11 @@ describe("neobrutalism theme", () => {
     expect(lightBlock).toContain("--shadow-card: 5px 5px 0 #0e0e10;");
     expect(darkBlock).toContain("--shadow-card: none;");
     expect(darkBlock).toContain("--primary-button-shadow: 5px 5px 0 #ffe600;");
+    expect(lightBlock).toContain("--choice-size: 26px;");
+    expect(lightBlock).toContain("--choice-icon-stroke: 3.6;");
+    expect(lightBlock).toContain("--tooltip-arrow-size: 8px;");
+    expect(lightBlock).toContain("--skeleton-background: #ecebe6;");
+    expect(darkBlock).toContain("--skeleton-background: #202024;");
   });
 });
 
@@ -85,6 +90,16 @@ describe("optional tokens", () => {
       fontWeightTitle: "600",
       overlayBlur: "4px",
       chartStrokeWidth: "0px",
+      choiceSize: "calc(14px + 2 * var(--border-width))",
+      choiceIconSize: "12px",
+      choiceIconStroke: "2",
+      tooltipArrowSize: "0px",
+      tooltipFontSize: "12px",
+      tooltipPaddingBlock: "var(--space-1)",
+      tooltipPaddingInline: "var(--space-2)",
+      tooltipRadius: "var(--radius-md)",
+      skeletonBackground: "var(--muted)",
+      skeletonRadius: "var(--radius-md)",
     };
     for (const [name, value] of Object.entries(expected)) {
       expect(optionalFallbacks[name as OptionalTokenName], name).toBe(value);

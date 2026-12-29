@@ -60,6 +60,41 @@ test("the default theme draws what it drew before the theme tokens existed", asy
   );
 });
 
+test("checkbox and skeleton take the reference sizes", async ({ page }) => {
+  const hitArea = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const after = getComputedStyle(element, "::after");
+      const box = element.getBoundingClientRect();
+      return {
+        width: box.width - Number.parseFloat(after.left) - Number.parseFloat(after.right),
+        height: box.height - Number.parseFloat(after.top) - Number.parseFloat(after.bottom),
+      };
+    });
+  const checkbox = page.getByRole("checkbox", { name: "Checked checkbox", exact: true });
+  const skeleton = page
+    .locator('section[aria-labelledby="display-heading"] [data-slot="skeleton"]')
+    .nth(1);
+  expect(await css(checkbox, "width")).toBe("16px");
+  expect(await css(checkbox, "height")).toBe("16px");
+  expect(await hitArea(checkbox)).toEqual({ width: 40, height: 32 });
+  expect(await css(skeleton, "background-color")).toBe("rgb(244, 244, 245)");
+  expect(await css(skeleton, "border-top-left-radius")).toBe("6px");
+
+  await pickStyle(page, "Neobrutalism");
+  expect(await css(checkbox, "width")).toBe("26px");
+  expect(await css(checkbox, "height")).toBe("26px");
+  expect(await hitArea(checkbox)).toEqual({ width: 40, height: 32 });
+  const icon = checkbox.locator('[data-slot="checkbox-indicator"] svg');
+  expect(await css(icon, "width")).toBe("16px");
+  expect(await css(icon, "height")).toBe("16px");
+  expect(await css(icon, "stroke-width")).toBe("3.6px");
+  expect(await css(skeleton, "background-color")).toBe("rgb(236, 235, 230)");
+  expect(await css(skeleton, "border-top-left-radius")).toBe("3px");
+
+  await setTheme(page, "dark");
+  expect(await css(skeleton, "background-color")).toBe("rgb(32, 32, 36)");
+});
+
 test("thick ink borders, small radii and hard shadows in light", async ({ page }) => {
   await pickStyle(page, "Neobrutalism");
 
