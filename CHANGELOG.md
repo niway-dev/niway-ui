@@ -98,3 +98,47 @@ Items declare their npm dependencies as ranges from the tested versions:
 ### toast
 
 - Initial item: Base UI Toast with a module-level manager (`toast.success/error/info/warning`), `<Toaster />`, close and action buttons, and rich-colour options.
+
+## 2026-12-28 — display and disclosure components
+
+No existing item changed.
+
+### switch
+
+- Initial item: Base UI Switch with checked, invalid and disabled states, `default` and `sm` sizes, and a thumb that follows the writing direction.
+
+### popover
+
+- Initial item: anchored panel on Base UI Popover with header, title, description and close parts, dialog-aware stacking and an optional portaled container.
+
+### tooltip
+
+- Initial item: Base UI Tooltip in inverted theme colours, above dialogs and toasts, with a provider for shared delays.
+
+### combobox
+
+- Initial item: Base UI Combobox with single and multiple (chips) selection, clear and open buttons, groups and an empty state.
+
+### sheet
+
+- Initial item: a dialog that slides from the top, right, bottom or left edge, built on the `dialog` item.
+
+### alert-dialog
+
+- Initial item: confirmation dialog on Base UI AlertDialog, built on the `dialog` item. `AlertDialogAction` does not close the dialog by itself.
+
+### alert
+
+- Initial item: in-page message with title, description, action and icon column, `default` and `destructive`.
+
+### avatar
+
+- Initial item: Base UI Avatar with fallback, three sizes, status badge, group and group count.
+
+### accordion
+
+- Initial item: Base UI Accordion with an animated panel height and a configurable heading level.
+
+### tabs
+
+- Initial item: Base UI Tabs with segmented and underline variants, horizontal or vertical.

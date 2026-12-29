@@ -1,0 +1,45 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: tooltip
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/tooltip.tsx";
+import source from "@/demos/tooltip.tsx?raw";
+
+<ComponentDoc name="tooltip" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="TooltipProvider"
+  extend="Wrap the app once, so neighbouring tooltips open without waiting again."
+  rows={[
+    { name: "delay", type: "number", defaultValue: "600", description: "Milliseconds of hover before a tooltip opens." },
+  ]}
+/>
+<Props
+  part="TooltipContent"
+  extend="Renders the portal, the positioner and the popup."
+  rows={[
+    { name: "side", type: '"top" | "right" | "bottom" | "left"', defaultValue: '"top"', description: "Which side of the trigger it opens on." },
+    { name: "align", type: '"start" | "center" | "end"', defaultValue: '"center"', description: "Alignment along that side." },
+    { name: "sideOffset", type: "number", defaultValue: "6", description: "Gap to the trigger in px." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Other parts" extend="Tooltip is Base UI Tooltip.Root. TooltipTrigger takes render, so the trigger can be any Button." />
+
+## Accessibility
+
+- A tooltip is visual only: screen readers and touch devices do not get it. Give the trigger its own
+  accessible name (`aria-label` on an icon button) and keep essential information outside it.
+- It opens on hover and on keyboard focus, and closes on Escape.
+- A disabled button emits no events, so it shows no tooltip.
+- Base UI reference: [Tooltip](https://base-ui.com/react/components/tooltip).

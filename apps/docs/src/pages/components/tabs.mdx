@@ -1,0 +1,43 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: tabs
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/tabs.tsx";
+import source from "@/demos/tabs.tsx?raw";
+
+<ComponentDoc name="tabs" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Tabs"
+  extend="Takes the props of Base UI Tabs.Root except className."
+  rows={[
+    { name: "value", type: "string", description: "The selected tab, with onValueChange. Use defaultValue for uncontrolled." },
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "Tabs above or beside the panel." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="TabsList"
+  rows={[
+    { name: "variant", type: '"default" | "line"', defaultValue: '"default"', description: "Segmented control or underline." },
+    { name: "activateOnFocus", type: "boolean", defaultValue: "false", description: "Select as the arrows move." },
+  ]}
+/>
+<Props part="Other parts" extend="TabsTrigger (value, disabled) and TabsContent (value)." />
+
+## Accessibility
+
+- It follows the tabs pattern: arrow keys move between tabs, Home and End jump, Enter or Space
+  selects.
+- Name the list with `aria-label` when there is more than one set of tabs on a screen.
+- Each panel is named by its tab.
+- Base UI reference: [Tabs](https://base-ui.com/react/components/tabs).

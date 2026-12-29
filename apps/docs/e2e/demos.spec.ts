@@ -5,6 +5,83 @@ type Check = (page: Page) => Promise<void>;
 
 // One interaction per component. A registry component without an entry fails.
 const checks: Record<string, Check> = {
+  accordion: async (page) => {
+    const first = demo(page).getByRole("button", { name: "Who owns the code?" });
+    const second = demo(page).getByRole("button", { name: "Do I need Tailwind?" });
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(demo(page)).toContainText("No. Styles are StyleX.");
+  },
+  alert: async (page) => {
+    await demo(page).getByRole("button", { name: "Retry" }).click();
+    await expect(demo(page).getByRole("alert")).toHaveText("Retry 1 queued.");
+  },
+  "alert-dialog": async (page) => {
+    const trigger = demo(page).getByRole("button", { name: "Delete project" });
+    await trigger.click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete this project?" });
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Project deleted");
+  },
+  avatar: async (page) => {
+    await expect(demo(page).getByRole("img", { name: "Grace Hopper" })).toBeVisible();
+    await expect(demo(page).getByRole("img", { name: "Online" })).toBeVisible();
+    await expect(demo(page)).toContainText("+3");
+  },
+  combobox: async (page) => {
+    const country = demo(page).getByRole("combobox", { name: "Country" });
+    await country.fill("per");
+    await page.getByRole("option", { name: "Peru" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Country: Peru");
+    await demo(page).getByRole("button", { name: "Remove bug" }).click();
+    await expect(demo(page).getByRole("button", { name: "Remove bug" })).toHaveCount(0);
+  },
+  popover: async (page) => {
+    await demo(page).getByRole("button", { name: "Rename view" }).click();
+    const popup = page.getByRole("dialog", { name: "Rename view" });
+    await popup.getByRole("textbox", { name: "View name" }).fill("Backlog");
+    await popup.getByRole("button", { name: "Save" }).click();
+    await expect(popup).toBeHidden();
+    await expect(demo(page).getByRole("status")).toHaveText("View: Backlog");
+  },
+  sheet: async (page) => {
+    const trigger = demo(page).getByRole("button", { name: "Filters from left" });
+    await trigger.click();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await expect(sheet).toHaveAttribute("data-side", "left");
+    await sheet.getByRole("switch", { name: "Only my issues" }).click();
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(demo(page).getByRole("status")).toHaveText("Showing your issues");
+  },
+  switch: async (page) => {
+    await demo(page).getByRole("switch", { name: "Wi-Fi" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Wi-Fi is off");
+    await expect(
+      demo(page).getByRole("switch", { name: "Security alerts are always on" }),
+    ).toHaveAttribute("aria-disabled", "true");
+  },
+  tabs: async (page) => {
+    const billing = demo(page).getByRole("tab", { name: "Billing" });
+    await billing.click();
+    await expect(billing).toHaveAttribute("aria-selected", "true");
+    await expect(demo(page).getByRole("tabpanel", { name: "Billing" })).toHaveText(
+      "Cards and invoices.",
+    );
+  },
+  tooltip: async (page) => {
+    const bold = demo(page).getByRole("button", { name: "Bold" });
+    await bold.hover();
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText("Bold (Ctrl+B)");
+    await bold.click();
+    await expect(demo(page).getByRole("status")).toHaveText("Active: Bold");
+  },
   badge: async (page) => {
     await demo(page).getByRole("link", { name: "See props" }).click();
     await expect(page).toHaveURL(/#props$/);
@@ -139,6 +216,27 @@ for (const { name, title } of components) {
 
 // The states a plain page load does not show.
 const openStates: Record<string, Check> = {
+  "alert-dialog": async (page) => {
+    await demo(page).getByRole("button", { name: "Delete project" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+  },
+  combobox: async (page) => {
+    await demo(page).getByRole("combobox", { name: "Country" }).click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+  },
+  popover: async (page) => {
+    await demo(page).getByRole("button", { name: "Rename view" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  sheet: async (page) => {
+    await demo(page).getByRole("button", { name: "Filters from right" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  tooltip: async (page) => {
+    await demo(page).getByRole("button", { name: "Bold" }).hover();
+    await expect(page.locator('[data-slot="tooltip-content"]')).toBeVisible();
+  },
   dialog: async (page) => {
     await demo(page).getByRole("button", { name: "Edit profile" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -171,8 +269,13 @@ for (const [name, open] of Object.entries(openStates)) {
       await visit(page, `/components/${name}/`);
       await open(page);
       // Base UI portals popups to <body>, outside <main>, by design; `region` is an
-      // axe best practice about that, not a WCAG criterion. Every other rule applies.
-      expect(await axeViolations(page, ["region"])).toEqual([]);
+      // axe best practice about that, not a WCAG criterion. An open Combobox also
+      // hides the page around its input from assistive tech, so axe reports the
+      // hidden focusable controls and the hidden <h1> (the playground's catalog
+      // spec shows focus cannot end up there). Every other rule applies.
+      const known =
+        name === "combobox" ? ["region", "aria-hidden-focus", "page-has-heading-one"] : ["region"];
+      expect(await axeViolations(page, known)).toEqual([]);
     });
   }
 }

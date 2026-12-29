@@ -1,0 +1,34 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: alert
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/alert.tsx";
+import source from "@/demos/alert.tsx?raw";
+
+<ComponentDoc name="alert" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Alert"
+  extend="Takes the attributes of a div except className."
+  rows={[
+    { name: "variant", type: '"default" | "destructive"', defaultValue: '"default"', description: "Visual style." },
+    { name: "role", type: "string", defaultValue: '"alert"', description: 'Use "note" or "status" for a message that does not need to interrupt.' },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Other parts" extend="AlertTitle, AlertDescription and AlertAction. A direct child svg becomes the icon column; size it at the call site." />
+
+## Accessibility
+
+- `role="alert"` is announced as soon as it appears. Keep it for messages that answer something the
+  user just did.
+- The icon is decoration: mark it `aria-hidden` and let the text carry the meaning, not the colour.
