@@ -34,8 +34,8 @@
   --ring: #f6055c;
   --overlay: rgba(9, 9, 11, 0.45);
   --chart-1: #f6055c;
-  --chart-2: #c2570f;
-  --chart-3: #15803d;
+  --chart-2: #15803d;
+  --chart-3: #c2570f;
   --chart-4: #9333ea;
   --chart-5: #a16207;
   --shadow-sm: none;
@@ -79,8 +79,8 @@
   --ring: #f6055c;
   --overlay: rgba(0, 0, 0, 0.72);
   --chart-1: #f6055c;
-  --chart-2: #f5884a;
-  --chart-3: #22c55e;
+  --chart-2: #22c55e;
+  --chart-3: #f5884a;
   --chart-4: #a855f7;
   --chart-5: #eab308;
   --shadow-sm: none;
@@ -124,8 +124,8 @@
     --ring: #f6055c;
     --overlay: rgba(0, 0, 0, 0.72);
     --chart-1: #f6055c;
-    --chart-2: #f5884a;
-    --chart-3: #22c55e;
+    --chart-2: #22c55e;
+    --chart-3: #f5884a;
     --chart-4: #a855f7;
     --chart-5: #eab308;
     --shadow-sm: none;

@@ -10,6 +10,18 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
+## 2026-12-29 — success and error toasts look different
+
+The toast paints success with `--chart-2`. In five themes that colour was the
+error colour or close to it, so `toast.success` and `toast.error` looked alike.
+Their chart colours are unchanged but reordered, so `--chart-2` is now the
+theme's green. Chart series that use `--chart-2` and later change colour with it.
+Add the theme again to get the fix.
+
+### theme-neobrutalism, theme-clay, theme-kaipu, theme-laqi, theme-port-watcher
+
+- `--chart-2` is green. In `theme-port-watcher` only the light mode changed.
+
 ## 2026-12-29 — eight more themes
 
 ### theme-glacier

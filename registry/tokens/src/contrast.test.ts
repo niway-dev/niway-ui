@@ -121,3 +121,31 @@ describe.each(THEMES)("%s theme", (_name, theme) => {
     expect(contrast(theme, theme.ring, surface)).toBeGreaterThanOrEqual(3);
   });
 });
+
+/** Hue in degrees and how colourful the colour is (0 is grey), of an #rrggbb. */
+function hueAndChroma(colour: string): [number, number] {
+  const [r, g, b] = parse(colour);
+  const max = Math.max(r, g, b);
+  const chroma = max - Math.min(r, g, b);
+  if (chroma === 0) return [0, 0];
+  const sector =
+    max === r ? (g - b) / chroma : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+  return [(sector * 60 + 360) % 360, chroma];
+}
+
+// The toast paints success with --chart-2 and failure with --destructive, so a
+// theme whose two are close shows both the same but for the icon.
+describe.each(
+  Object.entries({ default: { light, dark }, ...themes }).flatMap(([name, theme]) => [
+    [`${name} light`, theme.light] as const,
+    [`${name} dark`, theme.dark] as const,
+  ]),
+)("%s", (_, theme) => {
+  it("tells a success from an error by colour", () => {
+    const [success, successChroma] = hueAndChroma(theme.chart2);
+    const [failure, failureChroma] = hueAndChroma(theme.destructive);
+    const apart = Math.min(Math.abs(success - failure), 360 - Math.abs(success - failure));
+    // A near-neutral ink reads as different from a red at any hue.
+    if (Math.min(successChroma, failureChroma) >= 40) expect(apart).toBeGreaterThanOrEqual(30);
+  });
+});
