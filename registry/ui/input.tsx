@@ -28,7 +28,7 @@ const styles = stylex.create({
       marginInlineEnd: layout.space2,
       padding: 0,
     },
-    height: 32,
+    height: layout.controlHeight,
     minWidth: 0,
     paddingBlock: layout.space1,
     paddingInline: layout.space3,

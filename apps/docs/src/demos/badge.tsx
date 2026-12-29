@@ -15,7 +15,7 @@ export default function BadgeDemo() {
       <Badge variant="destructive">Failed</Badge>
       <Badge variant="outline">v0.1.0</Badge>
       <Badge variant="ghost">Archived</Badge>
-      <Badge variant="link" render={<a href="#props">See props</a>} />
+      <Badge variant="link" render={<a href="/components/badge/#props">See props</a>} />
     </div>
   );
 }

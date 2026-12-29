@@ -1,0 +1,151 @@
+/*
+ * @niway/theme-laqi — the laqi token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/laqi.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #f7f5fc;
+  --foreground: #14111f;
+  --card: #ffffff;
+  --card-foreground: #14111f;
+  --popover: #ffffff;
+  --popover-foreground: #14111f;
+  --primary: #6a00e0;
+  --primary-foreground: #ffffff;
+  --secondary: #eeeaf8;
+  --secondary-foreground: #14111f;
+  --muted: #eeeaf8;
+  --muted-foreground: #57516f;
+  --accent: #e8e2f8;
+  --accent-foreground: #14111f;
+  --destructive: #c20046;
+  --border: #ded8ee;
+  --input: #cbc2e4;
+  --ring: #7a00ff;
+  --overlay: rgba(9, 9, 11, 0.45);
+  --chart-1: #7a00ff;
+  --chart-2: #d10083;
+  --chart-3: #007a5e;
+  --chart-4: #b06f00;
+  --chart-5: #3178c6;
+  --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(9, 9, 11, 0.1);
+  --shadow-lg: 0 16px 40px -12px rgba(9, 9, 11, 0.22);
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --primary-text: #6a00e0;
+  --radius-badge: 5px;
+  --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-button: 600;
+  --background-image:
+    radial-gradient(rgba(90, 70, 150, 0.18) 1px, transparent 1px),
+    radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.14), transparent 70%);
+  --background-size: 18px 18px, 100% 100%;
+  --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0b0a0f;
+  --foreground: #eae7f2;
+  --card: #151320;
+  --card-foreground: #eae7f2;
+  --popover: #121019;
+  --popover-foreground: #eae7f2;
+  --primary: #7a00ff;
+  --primary-foreground: #ffffff;
+  --secondary: #1c1929;
+  --secondary-foreground: #eae7f2;
+  --muted: #1c1929;
+  --muted-foreground: #a49fba;
+  --accent: #241f35;
+  --accent-foreground: #eae7f2;
+  --destructive: #ff4d8b;
+  --border: #241f35;
+  --input: #332a4a;
+  --ring: #a366ff;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --chart-1: #a366ff;
+  --chart-2: #ff00a0;
+  --chart-3: #00ffc2;
+  --chart-4: #ffb020;
+  --chart-5: #c9a6ff;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --primary-text: #b07bff;
+  --primary-button-shadow: 0 6px 24px -6px rgba(122, 0, 255, 0.7);
+  --radius-badge: 5px;
+  --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-button: 600;
+  --background-image:
+    radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px),
+    radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
+  --background-size: 18px 18px, 100% 100%;
+  --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0b0a0f;
+    --foreground: #eae7f2;
+    --card: #151320;
+    --card-foreground: #eae7f2;
+    --popover: #121019;
+    --popover-foreground: #eae7f2;
+    --primary: #7a00ff;
+    --primary-foreground: #ffffff;
+    --secondary: #1c1929;
+    --secondary-foreground: #eae7f2;
+    --muted: #1c1929;
+    --muted-foreground: #a49fba;
+    --accent: #241f35;
+    --accent-foreground: #eae7f2;
+    --destructive: #ff4d8b;
+    --border: #241f35;
+    --input: #332a4a;
+    --ring: #a366ff;
+    --overlay: rgba(0, 0, 0, 0.65);
+    --chart-1: #a366ff;
+    --chart-2: #ff00a0;
+    --chart-3: #00ffc2;
+    --chart-4: #ffb020;
+    --chart-5: #c9a6ff;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 5px;
+    --radius-md: 7px;
+    --radius-lg: 10px;
+    --font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+    --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+    --primary-text: #b07bff;
+    --primary-button-shadow: 0 6px 24px -6px rgba(122, 0, 255, 0.7);
+    --radius-badge: 5px;
+    --font-badge: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+    --font-weight-button: 600;
+    --background-image:
+      radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px),
+      radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%);
+    --background-size: 18px 18px, 100% 100%;
+    --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  }
+}

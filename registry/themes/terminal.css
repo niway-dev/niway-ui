@@ -1,0 +1,167 @@
+/*
+ * @niway/theme-terminal — the terminal token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/terminal.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #f2f4ec;
+  --foreground: #111a10;
+  --card: #f9faf5;
+  --card-foreground: #111a10;
+  --popover: #f9faf5;
+  --popover-foreground: #111a10;
+  --primary: #14632c;
+  --primary-foreground: #f2fff4;
+  --secondary: #e5eadd;
+  --secondary-foreground: #111a10;
+  --muted: #e5eadd;
+  --muted-foreground: #4a5746;
+  --accent: #dbe4d0;
+  --accent-foreground: #111a10;
+  --destructive: #a4210f;
+  --border: #3c4a38;
+  --input: #3c4a38;
+  --ring: #14632c;
+  --overlay: rgba(9, 9, 11, 0.45);
+  --chart-1: #14632c;
+  --chart-2: #8a5a00;
+  --chart-3: #1b5e8a;
+  --chart-4: #7a3a8a;
+  --chart-5: #a4210f;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --font-sans: "JetBrains Mono Variable", monospace;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --duration-fast: 0ms;
+  --duration-base: 60ms;
+  --ease-standard: steps(2, end);
+  --radius-full: 0px;
+  --radius-badge: 0px;
+  --font-badge: "JetBrains Mono Variable", monospace;
+  --font-weight-button: 600;
+  --font-weight-title: 700;
+  --overlay-blur: 0px;
+  --title-transform: uppercase;
+  --title-letter-spacing: 0.06em;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.06em;
+  --card-border-style: dashed;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #050805;
+  --foreground: #c9f7cf;
+  --card: #080d08;
+  --card-foreground: #c9f7cf;
+  --popover: #080d08;
+  --popover-foreground: #c9f7cf;
+  --primary: #3dfc73;
+  --primary-foreground: #021006;
+  --secondary: #0f1a10;
+  --secondary-foreground: #c9f7cf;
+  --muted: #0f1a10;
+  --muted-foreground: #7fb389;
+  --accent: #152617;
+  --accent-foreground: #c9f7cf;
+  --destructive: #ff6b57;
+  --border: #2f6b3c;
+  --input: #2f6b3c;
+  --ring: #3dfc73;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --chart-1: #3dfc73;
+  --chart-2: #ffbf3f;
+  --chart-3: #5cc8ff;
+  --chart-4: #e08cff;
+  --chart-5: #ff6b57;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --font-sans: "JetBrains Mono Variable", monospace;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --duration-fast: 0ms;
+  --duration-base: 60ms;
+  --ease-standard: steps(2, end);
+  --radius-full: 0px;
+  --radius-badge: 0px;
+  --font-badge: "JetBrains Mono Variable", monospace;
+  --font-weight-button: 600;
+  --font-weight-title: 700;
+  --overlay-blur: 0px;
+  --title-transform: uppercase;
+  --title-letter-spacing: 0.06em;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.06em;
+  --card-border-style: dashed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #050805;
+    --foreground: #c9f7cf;
+    --card: #080d08;
+    --card-foreground: #c9f7cf;
+    --popover: #080d08;
+    --popover-foreground: #c9f7cf;
+    --primary: #3dfc73;
+    --primary-foreground: #021006;
+    --secondary: #0f1a10;
+    --secondary-foreground: #c9f7cf;
+    --muted: #0f1a10;
+    --muted-foreground: #7fb389;
+    --accent: #152617;
+    --accent-foreground: #c9f7cf;
+    --destructive: #ff6b57;
+    --border: #2f6b3c;
+    --input: #2f6b3c;
+    --ring: #3dfc73;
+    --overlay: rgba(0, 0, 0, 0.65);
+    --chart-1: #3dfc73;
+    --chart-2: #ffbf3f;
+    --chart-3: #5cc8ff;
+    --chart-4: #e08cff;
+    --chart-5: #ff6b57;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --font-sans: "JetBrains Mono Variable", monospace;
+    --font-mono: "JetBrains Mono Variable", monospace;
+    --duration-fast: 0ms;
+    --duration-base: 60ms;
+    --ease-standard: steps(2, end);
+    --radius-full: 0px;
+    --radius-badge: 0px;
+    --font-badge: "JetBrains Mono Variable", monospace;
+    --font-weight-button: 600;
+    --font-weight-title: 700;
+    --overlay-blur: 0px;
+    --title-transform: uppercase;
+    --title-letter-spacing: 0.06em;
+    --label-transform: uppercase;
+    --label-letter-spacing: 0.06em;
+    --card-border-style: dashed;
+  }
+}

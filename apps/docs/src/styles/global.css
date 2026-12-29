@@ -17,6 +17,10 @@
     line-height: 22px;
     background-color: var(--background);
     color: var(--foreground);
+    /* Unset in the default theme; some themes paint the page with it. */
+    background-image: var(--background-image, none);
+    background-size: var(--background-size, auto);
+    background-attachment: fixed;
   }
 
   button {
@@ -111,6 +115,35 @@
 
   .astro-code code {
     font-family: inherit;
+  }
+}
+
+/* The home page: its introduction and the quick start under the mosaic. */
+@layer prose {
+  .hero {
+    margin: 0 auto 32px;
+    max-width: 680px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-family: var(--font-title, var(--font-sans));
+    font-size: 40px;
+    line-height: 48px;
+    margin: 0 0 8px;
+  }
+
+  .hero-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .quick-start {
+    margin: 0 auto;
+    max-width: 760px;
   }
 }
 

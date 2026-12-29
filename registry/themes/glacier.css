@@ -1,0 +1,176 @@
+/*
+ * @niway/theme-glacier — the glacier token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/glacier.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #eef1f8;
+  --foreground: #14161c;
+  --card: rgba(255, 255, 255, 0.66);
+  --card-foreground: #14161c;
+  --popover: rgba(255, 255, 255, 0.72);
+  --popover-foreground: #14161c;
+  --primary: #0062d6;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(116, 120, 140, 0.12);
+  --secondary-foreground: #14161c;
+  --muted: rgba(116, 120, 140, 0.12);
+  --muted-foreground: #50566a;
+  --accent: rgba(116, 120, 140, 0.16);
+  --accent-foreground: #14161c;
+  --destructive: #c4122f;
+  --border: rgba(20, 30, 60, 0.1);
+  --input: rgba(20, 30, 60, 0.16);
+  --ring: #0062d6;
+  --overlay: rgba(30, 36, 60, 0.22);
+  --chart-1: #0a7aff;
+  --chart-2: #30a46c;
+  --chart-3: #f08c00;
+  --chart-4: #8e4ec6;
+  --chart-5: #0894b3;
+  --shadow-sm: 0 1px 3px rgba(20, 30, 70, 0.1);
+  --shadow-md: 0 8px 24px -6px rgba(20, 30, 70, 0.14);
+  --shadow-lg: 0 24px 60px -16px rgba(20, 30, 70, 0.28);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 450ms;
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-emphasized: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --primary-button-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px -4px rgba(0, 98, 214, 0.55);
+  --font-badge: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --font-weight-button: 590;
+  --font-weight-title: 640;
+  --overlay-blur: 18px;
+  --surface-filter: blur(24px) saturate(180%);
+  --background-image:
+    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.45), transparent 70%),
+    radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.38), transparent 70%),
+    radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.32), transparent 70%);
+  --radius-button: 999px;
+  --press-scale: 0.96;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0b0d14;
+  --foreground: #f1f3f8;
+  --card: rgba(38, 42, 58, 0.62);
+  --card-foreground: #f1f3f8;
+  --popover: rgba(34, 38, 54, 0.68);
+  --popover-foreground: #f1f3f8;
+  --primary: #4da3ff;
+  --primary-foreground: #04101f;
+  --secondary: rgba(140, 148, 180, 0.18);
+  --secondary-foreground: #f1f3f8;
+  --muted: rgba(140, 148, 180, 0.18);
+  --muted-foreground: #a8afc4;
+  --accent: rgba(140, 148, 180, 0.24);
+  --accent-foreground: #f1f3f8;
+  --destructive: #ff7a85;
+  --border: rgba(255, 255, 255, 0.11);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #4da3ff;
+  --overlay: rgba(0, 0, 0, 0.45);
+  --chart-1: #4da3ff;
+  --chart-2: #4cc38a;
+  --chart-3: #ffb224;
+  --chart-4: #bf8cf0;
+  --chart-5: #3fc4e0;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.7);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 450ms;
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-emphasized: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --primary-button-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px -4px rgba(77, 163, 255, 0.5);
+  --font-badge: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --font-weight-button: 590;
+  --font-weight-title: 640;
+  --overlay-blur: 18px;
+  --surface-filter: blur(24px) saturate(180%);
+  --background-image:
+    radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%),
+    radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%),
+    radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
+  --radius-button: 999px;
+  --press-scale: 0.96;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0b0d14;
+    --foreground: #f1f3f8;
+    --card: rgba(38, 42, 58, 0.62);
+    --card-foreground: #f1f3f8;
+    --popover: rgba(34, 38, 54, 0.68);
+    --popover-foreground: #f1f3f8;
+    --primary: #4da3ff;
+    --primary-foreground: #04101f;
+    --secondary: rgba(140, 148, 180, 0.18);
+    --secondary-foreground: #f1f3f8;
+    --muted: rgba(140, 148, 180, 0.18);
+    --muted-foreground: #a8afc4;
+    --accent: rgba(140, 148, 180, 0.24);
+    --accent-foreground: #f1f3f8;
+    --destructive: #ff7a85;
+    --border: rgba(255, 255, 255, 0.11);
+    --input: rgba(255, 255, 255, 0.18);
+    --ring: #4da3ff;
+    --overlay: rgba(0, 0, 0, 0.45);
+    --chart-1: #4da3ff;
+    --chart-2: #4cc38a;
+    --chart-3: #ffb224;
+    --chart-4: #bf8cf0;
+    --chart-5: #3fc4e0;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.7);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+    --duration-fast: 180ms;
+    --duration-base: 320ms;
+    --duration-slow: 450ms;
+    --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-emphasized: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --primary-button-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px -4px rgba(77, 163, 255, 0.5);
+    --font-badge: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+    --font-weight-button: 590;
+    --font-weight-title: 640;
+    --overlay-blur: 18px;
+    --surface-filter: blur(24px) saturate(180%);
+    --background-image:
+      radial-gradient(60% 50% at 10% 0%, rgba(90, 160, 255, 0.3), transparent 70%),
+      radial-gradient(50% 45% at 95% 25%, rgba(190, 120, 255, 0.26), transparent 70%),
+      radial-gradient(60% 50% at 40% 100%, rgba(60, 210, 190, 0.2), transparent 70%);
+    --radius-button: 999px;
+    --press-scale: 0.96;
+  }
+}

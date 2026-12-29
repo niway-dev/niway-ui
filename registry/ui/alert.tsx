@@ -25,7 +25,7 @@ const styles = stylex.create({
       default: "1",
     },
     borderRadius: radius.lg,
-    borderStyle: "solid",
+    borderStyle: layout.cardBorderStyle,
     borderWidth: layout.borderWidth,
     boxSizing: "border-box",
     columnGap: layout.space3,
@@ -45,6 +45,9 @@ const styles = stylex.create({
     width: "100%",
   },
   title: {
+    fontFamily: typography.fontTitle,
+    letterSpacing: typography.titleLetterSpacing,
+    textTransform: typography.titleTransform,
     fontWeight: typography.weightTitle,
     gridColumnStart: "var(--alert-text-column)",
   },

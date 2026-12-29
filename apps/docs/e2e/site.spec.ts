@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { axeViolations, demo, pages, quickStartCommands, visit } from "./helpers";
+import { axeViolations, components, demo, pages, quickStartCommands, visit } from "./helpers";
 
 test("every internal link and anchor resolves", async ({ page, request }) => {
   const broken: string[] = [];
@@ -125,7 +125,7 @@ test("the keyboard reaches the skip link, then the theme switch", async ({ page 
 
   await visit(page, "/components/button/");
   const dark = page.getByRole("button", { name: "Dark" });
-  for (let press = 0; press < 10; press++) {
+  for (let press = 0; press < 12; press++) {
     if (await dark.evaluate((element) => element === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
@@ -154,48 +154,60 @@ test.describe("without JavaScript", () => {
   });
 });
 
-const themed = (page: Page, name: string) =>
-  page.getByRole("group", { name: "Style", exact: true }).getByRole("button", { name });
+const select = (page: Page, name = "Style") => page.getByRole("combobox", { name, exact: true });
 
-test.describe("the neobrutalism theme", () => {
-  test("is picked in the header, survives a navigation and is undone", async ({ page }) => {
+async function pick(page: Page, theme: string, name?: string) {
+  await select(page, name).click();
+  await page.getByRole("option", { name: theme, exact: true }).click();
+}
+
+const token = (page: Page, name: string) =>
+  page.evaluate(
+    (property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(),
+    name,
+  );
+
+test("the home mosaic has a card for every component", async ({ page }) => {
+  await visit(page, "/");
+  await expect(page.locator("[data-gallery] [data-component]")).toHaveCount(components.length);
+});
+
+test.describe("themes", () => {
+  test("one is picked in the header, survives a navigation and is undone", async ({ page }) => {
     await visit(page, "/");
-    const borderWidth = () =>
-      page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue("--border-width").trim(),
-      );
-    await expect.poll(borderWidth).toBe("1px");
+    await expect.poll(() => token(page, "--border-width")).toBe("1px");
 
-    await themed(page, "Neobrutalism").click();
-    await expect.poll(borderWidth).toBe("3px");
+    await pick(page, "Neobrutalism");
+    await expect.poll(() => token(page, "--border-width")).toBe("3px");
     await visit(page, "/components/button/");
-    await expect.poll(borderWidth).toBe("3px");
-    await expect(themed(page, "Neobrutalism")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => token(page, "--border-width")).toBe("3px");
+    await expect(select(page)).toHaveText("Neobrutalism");
     await expect(demo(page).getByRole("button", { name: "Default" })).toHaveCSS(
       "border-top-width",
       "3px",
     );
 
-    await themed(page, "Default").click();
-    await expect.poll(borderWidth).toBe("1px");
+    await pick(page, "Default");
+    await expect.poll(() => token(page, "--border-width")).toBe("1px");
   });
 
-  test("has a switch on its page that stays in step with the header's", async ({ page }) => {
-    await visit(page, "/themes/neobrutalism/");
-    await page
-      .getByRole("group", { name: "Try it on this site" })
-      .getByRole("button", { name: "Neobrutalism" })
-      .click();
-    await expect(themed(page, "Neobrutalism")).toHaveAttribute("aria-pressed", "true");
-    await expect(demo(page).locator('[data-slot="card"]')).toHaveCSS("border-top-width", "3px");
+  test("the select on a theme page stays in step with the header's", async ({ page }) => {
+    await visit(page, "/themes/clay/");
+    await pick(page, "Clay", "Try it on this site");
+    await expect(select(page)).toHaveText("Clay");
+    await expect(demo(page).getByRole("button", { name: "Save" })).toHaveCSS("height", "40px");
   });
 
-  for (const colorScheme of ["light", "dark"] as const) {
-    for (const path of ["/themes/neobrutalism/", "/components/chart/", "/"]) {
-      test(`${path} is axe clean in neobrutalism, ${colorScheme}`, async ({ page }) => {
+  const themeIds = pages
+    .filter((entry) => entry.path.startsWith("/themes/"))
+    .map((entry) => entry.path.split("/")[2] as string);
+
+  for (const id of themeIds) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`the home page is axe clean in ${id}, ${colorScheme}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
-        await page.addInitScript(() => localStorage.setItem("niway-style", "neobrutalism"));
-        await visit(page, path);
+        await page.addInitScript((style) => localStorage.setItem("niway-style", style), id);
+        await visit(page, "/");
         expect(await axeViolations(page)).toEqual([]);
       });
     }

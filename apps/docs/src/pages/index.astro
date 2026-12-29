@@ -3,10 +3,11 @@ import { Code } from "astro:components";
 import Base from "@/layouts/Base.astro";
 import { codeThemes } from "@/site/code-themes";
 import buttonDemo from "@/demos/button.tsx?raw";
-import { ComponentIndex } from "@/site/home";
+import Gallery from "@/site/gallery";
 import { installCommands, quickStartPlan } from "@/site/install";
 import { componentHref, guideHref } from "@/site/nav";
-import { catalog, cli, items, registryUrl, repositoryUrl } from "@/site/registry";
+import { catalog, cli, items, registryUrl } from "@/site/registry";
+import ThemeSelect from "@/site/theme-select";
 
 const description =
   "StyleX and Base UI components for projects without Tailwind, distributed the shadcn way.";
@@ -16,31 +17,23 @@ const config = `"registries": {
 const add = installCommands(cli, quickStartPlan({ items, catalog, source: buttonDemo }));
 ---
 
-<Base title="niway-ui · StyleX + Base UI components" description={description}>
-  <div class="prose">
+<Base title="niway-ui · StyleX + Base UI components" description={description} wide>
+  <div class="hero">
     <h1>niway-ui</h1>
-    <p>{description}</p>
     <p>
-      shadcn is the distribution foundation: the registry uses the shadcn registry format, and the
-      shadcn CLI copies each component's source into your project. You own the code, and there is no
-      niway-ui package at runtime: the copied components depend on Base UI, StyleX and Lucide.
+      {description} The CLI copies the source into your project: you own it, and there is no niway-ui
+      package at runtime.
     </p>
-    <ul>
-      <li>Accessible behaviour from <a href="https://base-ui.com">Base UI</a>.</li>
-      <li>
-        Styles compiled at build time by <a href="https://stylexjs.com">StyleX</a>; no Tailwind.
-      </li>
-      <li>
-        Light, dark and system mode from plain CSS custom properties: see{" "}
-        <a href={guideHref("theming")}>theming</a>.
-      </li>
-      <li>
-        A version header on every installed file, so you can see what changed: see{" "}
-        <a href={guideHref("updating")}>updating</a>.
-      </li>
-      <li>MIT licensed, with the source on <a href={repositoryUrl}>GitHub</a>.</li>
-    </ul>
+    <div class="hero-actions">
+      <a href="#quick-start">Get started</a>
+      <a href="/components/">Browse components</a>
+      <ThemeSelect label="Theme of this page" client:load />
+    </div>
+  </div>
 
+  <Gallery client:load />
+
+  <div class="prose quick-start">
     <h2 id="quick-start">Quick start</h2>
     <p>
       In a project set up as in the <a href={guideHref("installation")}>installation guide</a>, register
@@ -52,8 +45,5 @@ const add = installCommands(cli, quickStartPlan({ items, catalog, source: button
       <a href={componentHref("button")}>Button page</a> imports:
     </p>
     <Code code={add} lang="sh" themes={codeThemes} defaultColor={false} />
-
-    <h2 id="components">Components</h2>
-    <ComponentIndex />
   </div>
 </Base>

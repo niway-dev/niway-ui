@@ -92,10 +92,8 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`neobrutalism theme pages, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await visit(page, "/themes/neobrutalism/");
-    await page
-      .getByRole("group", { name: "Try it on this site" })
-      .getByRole("button", { name: "Neobrutalism" })
-      .click();
+    await page.getByRole("combobox", { name: "Try it on this site" }).click();
+    await page.getByRole("option", { name: "Neobrutalism" }).click();
     await snap(page, `theme-page-neobrutalism-${colorScheme}`, true);
     await visit(page, "/");
     await snap(page, `home-neobrutalism-${colorScheme}`);

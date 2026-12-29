@@ -10,6 +10,104 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
+## 2026-12-29 — eight more themes
+
+### theme-glacier
+
+- Initial item: soft translucent surfaces, large radii, pill buttons and springy motion, in system fonts.
+
+### theme-kaipu
+
+- Initial item: deep black, one pink, hairlines and a pink glow under the primary button.
+
+### theme-laqi
+
+- Initial item: violet, magenta and mint: a monospaced interface with serif titles.
+
+### theme-port-watcher
+
+- Initial item: a night monitor panel: plum surfaces, pink actions, cyan focus.
+
+### theme-rumik
+
+- Initial item: stone and paper: warm near-monochrome with a blue focus colour.
+
+### theme-terminal
+
+- Initial item: monospace, square, phosphor green, upper case.
+
+### theme-editorial
+
+- Initial item: print: serif, paper, ink rules and one red.
+
+### theme-clay
+
+- Initial item: soft pastel volume, round shapes, tall controls and bouncy motion.
+
+### theme-neobrutalism
+
+- No value changed.
+
+### theme
+
+- The comment lists the new optional tokens. No value changed: keep your `tokens.css`.
+
+### tokens
+
+- New optional tokens: `--surface-filter`, `--background-image`, `--background-size`, `--font-title`, `--title-transform`, `--title-letter-spacing`, `--label-transform`, `--label-letter-spacing`, `--label-caps`, `--radius-button`, `--radius-field`, `--control-height`, `--press-scale`, `--card-border-style`, `--card-border-width`, `--field-border-width`, `--field-background` and `--field-shadow`. Unset, each gives the earlier look.
+
+### popup
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### field-control
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### button
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### input
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### select
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### combobox
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### card
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### popover
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### empty
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### alert
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### dialog
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### badge
+
+- Reads the new optional tokens; update it together with `tokens`.
+
+### tabs
+
+- Reads the new optional tokens; update it together with `tokens`.
+
 ## 2026-12-28 — first published catalog
 
 Items declare their npm dependencies as ranges from the tested versions:

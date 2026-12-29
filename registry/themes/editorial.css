@@ -1,0 +1,158 @@
+/*
+ * @niway/theme-editorial — the editorial token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/editorial.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #fbf8f1;
+  --foreground: #1b1915;
+  --card: #fbf8f1;
+  --card-foreground: #1b1915;
+  --popover: #fbf8f1;
+  --popover-foreground: #1b1915;
+  --primary: #9a1b13;
+  --primary-foreground: #fffaf0;
+  --secondary: #f1ece0;
+  --secondary-foreground: #1b1915;
+  --muted: #f1ece0;
+  --muted-foreground: #5f594d;
+  --accent: #ece5d5;
+  --accent-foreground: #1b1915;
+  --destructive: #9a1b13;
+  --border: #1b1915;
+  --input: #857d6c;
+  --ring: #1b1915;
+  --overlay: rgba(9, 9, 11, 0.45);
+  --chart-1: #9a1b13;
+  --chart-2: #1b1915;
+  --chart-3: #1f4e79;
+  --chart-4: #7a5c1e;
+  --chart-5: #8d8576;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --font-sans: "Source Serif 4 Variable", Georgia, serif;
+  --duration-fast: 200ms;
+  --duration-base: 260ms;
+  --radius-badge: 0px;
+  --font-badge: "Source Serif 4 Variable", serif;
+  --font-weight-button: 600;
+  --font-weight-title: 700;
+  --overlay-blur: 0px;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.08em;
+  --radius-field: 0px;
+  --card-border-width: 4px 0 1px;
+  --field-border-width: 0 0 1px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #14120e;
+  --foreground: #ece6d8;
+  --card: #14120e;
+  --card-foreground: #ece6d8;
+  --popover: #14120e;
+  --popover-foreground: #ece6d8;
+  --primary: #e8735f;
+  --primary-foreground: #1c0a06;
+  --secondary: #221f19;
+  --secondary-foreground: #ece6d8;
+  --muted: #221f19;
+  --muted-foreground: #a9a08d;
+  --accent: #2a261e;
+  --accent-foreground: #ece6d8;
+  --destructive: #e8735f;
+  --border: #ece6d8;
+  --input: #7d7564;
+  --ring: #ece6d8;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --chart-1: #e8735f;
+  --chart-2: #ece6d8;
+  --chart-3: #7fb0dc;
+  --chart-4: #d3ab5c;
+  --chart-5: #8d8576;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --font-sans: "Source Serif 4 Variable", Georgia, serif;
+  --duration-fast: 200ms;
+  --duration-base: 260ms;
+  --radius-badge: 0px;
+  --font-badge: "Source Serif 4 Variable", serif;
+  --font-weight-button: 600;
+  --font-weight-title: 700;
+  --overlay-blur: 0px;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.08em;
+  --radius-field: 0px;
+  --card-border-width: 4px 0 1px;
+  --field-border-width: 0 0 1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #14120e;
+    --foreground: #ece6d8;
+    --card: #14120e;
+    --card-foreground: #ece6d8;
+    --popover: #14120e;
+    --popover-foreground: #ece6d8;
+    --primary: #e8735f;
+    --primary-foreground: #1c0a06;
+    --secondary: #221f19;
+    --secondary-foreground: #ece6d8;
+    --muted: #221f19;
+    --muted-foreground: #a9a08d;
+    --accent: #2a261e;
+    --accent-foreground: #ece6d8;
+    --destructive: #e8735f;
+    --border: #ece6d8;
+    --input: #7d7564;
+    --ring: #ece6d8;
+    --overlay: rgba(0, 0, 0, 0.65);
+    --chart-1: #e8735f;
+    --chart-2: #ece6d8;
+    --chart-3: #7fb0dc;
+    --chart-4: #d3ab5c;
+    --chart-5: #8d8576;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 0px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-xl: 2px;
+    --font-sans: "Source Serif 4 Variable", Georgia, serif;
+    --duration-fast: 200ms;
+    --duration-base: 260ms;
+    --radius-badge: 0px;
+    --font-badge: "Source Serif 4 Variable", serif;
+    --font-weight-button: 600;
+    --font-weight-title: 700;
+    --overlay-blur: 0px;
+    --label-transform: uppercase;
+    --label-letter-spacing: 0.08em;
+    --radius-field: 0px;
+    --card-border-width: 4px 0 1px;
+    --field-border-width: 0 0 1px;
+  }
+}

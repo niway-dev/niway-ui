@@ -65,6 +65,9 @@ const styles = stylex.create({
     fontFamily: "inherit",
     fontSize: 13,
     fontWeight: 500,
+    fontVariantCaps: typography.labelCaps,
+    letterSpacing: typography.labelLetterSpacing,
+    textTransform: typography.labelTransform,
     // Without this, a backplate behind the text would hide HighlightText.
     forcedColorAdjust: {
       "[data-active]": "none",

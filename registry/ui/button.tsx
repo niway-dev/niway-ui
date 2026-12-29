@@ -19,7 +19,7 @@ const styles = stylex.create({
   base: {
     alignItems: "center",
     borderColor: "transparent",
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     borderStyle: "solid",
     borderWidth: layout.borderWidth,
     boxSizing: "border-box",
@@ -31,6 +31,9 @@ const styles = stylex.create({
     flexShrink: 0,
     fontFamily: typography.fontSans,
     fontWeight: typography.weightButton,
+    fontVariantCaps: typography.labelCaps,
+    letterSpacing: typography.labelLetterSpacing,
+    textTransform: typography.labelTransform,
     justifyContent: "center",
     lineHeight: "20px",
     opacity: {
@@ -44,6 +47,10 @@ const styles = stylex.create({
       default: "none",
     },
     outlineWidth: 2,
+    scale: {
+      ":active:not(:disabled)": layout.pressScale,
+      default: null,
+    },
     pointerEvents: {
       ":disabled": "none",
       default: null,
@@ -239,12 +246,12 @@ const sizes = stylex.create({
   default: {
     fontSize: 13,
     gap: layout.space2,
-    height: 32,
+    height: layout.controlHeight,
     paddingBlock: 0,
     paddingInline: layout.space3,
   },
   xs: {
-    borderRadius: radius.sm,
+    borderRadius: radius.buttonSm,
     fontSize: 12,
     gap: layout.space1,
     height: 24,
@@ -252,7 +259,7 @@ const sizes = stylex.create({
     paddingInline: layout.space2,
   },
   sm: {
-    borderRadius: radius.sm,
+    borderRadius: radius.buttonSm,
     fontSize: 12,
     gap: layout.space1,
     height: 28,
@@ -267,20 +274,20 @@ const sizes = stylex.create({
     paddingInline: layout.space4,
   },
   icon: {
-    height: 32,
+    height: layout.controlHeight,
     paddingBlock: 0,
     paddingInline: 0,
-    width: 32,
+    width: layout.controlHeight,
   },
   "icon-xs": {
-    borderRadius: radius.sm,
+    borderRadius: radius.buttonSm,
     height: 24,
     paddingBlock: 0,
     paddingInline: 0,
     width: 24,
   },
   "icon-sm": {
-    borderRadius: radius.sm,
+    borderRadius: radius.buttonSm,
     height: 28,
     paddingBlock: 0,
     paddingInline: 0,

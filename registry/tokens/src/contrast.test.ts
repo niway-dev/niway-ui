@@ -1,24 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
-import { neobrutalism } from "./themes/neobrutalism";
+import { themes } from "./themes";
 import type { ThemeTokenName, ThemeTokens } from "./types";
 
-/** WCAG relative luminance from a #rrggbb hex. */
-function luminance(hex: string): number {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) {
-    throw new Error(`contrast() needs an opaque #rrggbb colour, got ${hex}`);
+type Rgba = [number, number, number, number];
+
+/** An opaque #rrggbb or an rgba() colour. */
+function parse(colour: string): Rgba {
+  if (/^#[0-9a-f]{6}$/i.test(colour)) {
+    const channel = (i: number) => Number.parseInt(colour.slice(i, i + 2), 16);
+    return [channel(1), channel(3), channel(5), 1];
   }
-  const channel = (i: number) => {
-    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  const match = /^rgba\(([\d.]+), ?([\d.]+), ?([\d.]+), ?([\d.]+)\)$/.exec(colour);
+  if (!match) throw new Error(`contrast() needs #rrggbb or rgba(), got ${colour}`);
+  return match.slice(1).map(Number) as Rgba;
 }
 
-/** WCAG contrast ratio between two #rrggbb hex colours. */
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x) as [number, number];
+/** `top` painted over an opaque `under`. */
+function over([r, g, b, a]: Rgba, under: Rgba): Rgba {
+  const mix = (c: number, i: number) => c * a + (under[i] as number) * (1 - a);
+  return [mix(r, 0), mix(g, 1), mix(b, 2), 1];
+}
+
+/** WCAG relative luminance. */
+function luminance(rgb: Rgba): number {
+  const [r, g, b] = rgb.slice(0, 3).map((value) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * WCAG contrast of `text` on `surface`. A translucent surface is painted over
+ * the page background, and translucent text over that.
+ */
+function contrast(theme: ThemeTokens, text: string, surface: ThemeTokenName): number {
+  const under = over(parse(theme[surface]), parse(theme.background));
+  const [hi, lo] = [luminance(over(parse(text), under)), luminance(under)].toSorted(
+    (x, y) => y - x,
+  ) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -69,31 +91,33 @@ const RING_SURFACES = [
 const THEMES: readonly (readonly [string, ThemeTokens])[] = [
   ["light", light],
   ["dark", dark],
-  ["neobrutalism light", neobrutalism.light],
-  ["neobrutalism dark", neobrutalism.dark],
+  ...Object.entries(themes).flatMap(([name, theme]) => [
+    [`${name} light`, theme.light] as const,
+    [`${name} dark`, theme.dark] as const,
+  ]),
 ];
 
 describe.each(THEMES)("%s theme", (_name, theme) => {
   it.each(FOREGROUND_PAIRS)("%s on %s meets WCAG AA (4.5:1)", (text, surface) => {
-    expect(contrast(theme[text], theme[surface])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(theme, theme[text], surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(DESTRUCTIVE_SURFACES)("destructive on %s meets WCAG AA (4.5:1)", (surface) => {
-    expect(contrast(theme.destructive, theme[surface])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(theme, theme.destructive, surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(MUTED_TEXT_SURFACES)("mutedForeground on %s meets WCAG AA (4.5:1)", (surface) => {
-    expect(contrast(theme.mutedForeground, theme[surface])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(theme, theme.mutedForeground, surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   // Link text and check marks. Unset, it is `primary`.
   it.each(MUTED_TEXT_SURFACES)("primaryText on %s meets WCAG AA (4.5:1)", (surface) => {
-    expect(contrast(theme.primaryText ?? theme.primary, theme[surface])).toBeGreaterThanOrEqual(
+    expect(contrast(theme, theme.primaryText ?? theme.primary, surface)).toBeGreaterThanOrEqual(
       4.5,
     );
   });
 
   it.each(RING_SURFACES)("ring on %s meets WCAG non-text contrast (3:1)", (surface) => {
-    expect(contrast(theme.ring, theme[surface])).toBeGreaterThanOrEqual(3);
+    expect(contrast(theme, theme.ring, surface)).toBeGreaterThanOrEqual(3);
   });
 });

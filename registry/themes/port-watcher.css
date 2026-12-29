@@ -1,0 +1,128 @@
+/*
+ * @niway/theme-port-watcher — the port-watcher token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/port-watcher.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #f6f4f8;
+  --foreground: #1d1823;
+  --card: #ffffff;
+  --card-foreground: #1d1823;
+  --popover: #ffffff;
+  --popover-foreground: #1d1823;
+  --primary: #c80066;
+  --primary-foreground: #ffffff;
+  --secondary: #ece8f0;
+  --secondary-foreground: #1d1823;
+  --muted: #ece8f0;
+  --muted-foreground: #5f586a;
+  --accent: #e4dfea;
+  --accent-foreground: #1d1823;
+  --destructive: #b91c2b;
+  --border: #ddd7e4;
+  --input: #c9c1d3;
+  --ring: #007b8a;
+  --overlay: rgba(9, 9, 11, 0.45);
+  --chart-1: #007b8a;
+  --chart-2: #c80066;
+  --chart-3: #8a6d00;
+  --chart-4: #007a55;
+  --chart-5: #b85a00;
+  --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(9, 9, 11, 0.1);
+  --shadow-lg: 0 16px 40px -12px rgba(9, 9, 11, 0.22);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "Geist Variable", -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
+  --radius-badge: 6px;
+  --font-badge: "Geist Mono Variable", monospace;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #141018;
+  --foreground: #ededef;
+  --card: #1d1823;
+  --card-foreground: #ededef;
+  --popover: #1d1823;
+  --popover-foreground: #ededef;
+  --primary: #ff1e8c;
+  --primary-foreground: #1a0410;
+  --secondary: #2a2333;
+  --secondary-foreground: #ededef;
+  --muted: #2a2333;
+  --muted-foreground: #a4a4ae;
+  --accent: #27202f;
+  --accent-foreground: #ededef;
+  --destructive: #ff5c62;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.22);
+  --ring: #0fc2d7;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --chart-1: #0fc2d7;
+  --chart-2: #00ffc2;
+  --chart-3: #ffe600;
+  --chart-4: #ff9a3d;
+  --chart-5: #ff1e8c;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "Geist Variable", -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
+  --radius-badge: 6px;
+  --font-badge: "Geist Mono Variable", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #141018;
+    --foreground: #ededef;
+    --card: #1d1823;
+    --card-foreground: #ededef;
+    --popover: #1d1823;
+    --popover-foreground: #ededef;
+    --primary: #ff1e8c;
+    --primary-foreground: #1a0410;
+    --secondary: #2a2333;
+    --secondary-foreground: #ededef;
+    --muted: #2a2333;
+    --muted-foreground: #a4a4ae;
+    --accent: #27202f;
+    --accent-foreground: #ededef;
+    --destructive: #ff5c62;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.22);
+    --ring: #0fc2d7;
+    --overlay: rgba(0, 0, 0, 0.65);
+    --chart-1: #0fc2d7;
+    --chart-2: #00ffc2;
+    --chart-3: #ffe600;
+    --chart-4: #ff9a3d;
+    --chart-5: #ff1e8c;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-sans: "Geist Variable", -apple-system, sans-serif;
+    --font-mono: "Geist Mono Variable", monospace;
+    --radius-badge: 6px;
+    --font-badge: "Geist Mono Variable", monospace;
+  }
+}

@@ -30,6 +30,110 @@
       ]
     },
     {
+      "name": "theme-glacier",
+      "type": "registry:file",
+      "title": "Glacier theme",
+      "description": "Soft translucent surfaces, large radii, pill buttons and springy motion, in system fonts, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/glacier.css",
+          "type": "registry:file",
+          "target": "@lib/glacier.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-kaipu",
+      "type": "registry:file",
+      "title": "Kaipu theme",
+      "description": "Deep black, one pink, hairlines and a pink glow under the primary button, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/kaipu.css",
+          "type": "registry:file",
+          "target": "@lib/kaipu.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-laqi",
+      "type": "registry:file",
+      "title": "Laqi theme",
+      "description": "Violet, magenta and mint: a monospaced interface with serif titles, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/laqi.css",
+          "type": "registry:file",
+          "target": "@lib/laqi.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-port-watcher",
+      "type": "registry:file",
+      "title": "Port Watcher theme",
+      "description": "A night monitor panel: plum surfaces, pink actions, cyan focus, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/port-watcher.css",
+          "type": "registry:file",
+          "target": "@lib/port-watcher.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-rumik",
+      "type": "registry:file",
+      "title": "Rumik theme",
+      "description": "Stone and paper: warm near-monochrome with a blue focus colour, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/rumik.css",
+          "type": "registry:file",
+          "target": "@lib/rumik.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-terminal",
+      "type": "registry:file",
+      "title": "Terminal theme",
+      "description": "Monospace, square, phosphor green, upper case, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/terminal.css",
+          "type": "registry:file",
+          "target": "@lib/terminal.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-editorial",
+      "type": "registry:file",
+      "title": "Editorial theme",
+      "description": "Print: serif, paper, ink rules and one red, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/editorial.css",
+          "type": "registry:file",
+          "target": "@lib/editorial.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-clay",
+      "type": "registry:file",
+      "title": "Clay theme",
+      "description": "Soft pastel volume, round shapes, tall controls and bouncy motion, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/clay.css",
+          "type": "registry:file",
+          "target": "@lib/clay.css"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:lib",
       "title": "Tokens",

@@ -64,6 +64,15 @@ so installing it never offers to overwrite a brand.
   toast action button have no border to colour.
 - A new theme adds a source file, a line in the generator and a registry item.
 
+## Amendment (2026-12-29): more themes
+
+Eight more themes followed neobrutalism. They needed tokens for surface
+filters, the page backdrop, title and label type, button and field shape,
+control height and press scale. All are optional, under the same rule. The page
+backdrop is the one token no component reads: the app's own stylesheet does.
+Theme sources are listed in `registry/tokens/src/themes/index.ts`, which the
+generator and the drift and contrast tests iterate.
+
 ## Reopen when
 
 - A look needs different markup or per-component spacing.

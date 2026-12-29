@@ -36,7 +36,7 @@ const styles = stylex.create({
     width: "100%",
   },
   input: {
-    height: 32,
+    height: layout.controlHeight,
     paddingBlock: 0,
     paddingInlineStart: layout.space3,
     textOverflow: "ellipsis",
@@ -157,7 +157,7 @@ const styles = stylex.create({
     backgroundColor: {
       ":has(input:disabled)": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
       ":has(input[readonly])": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
-      default: colors.background,
+      default: colors.fieldBackground,
     },
     borderColor: {
       ":focus-within": colors.ring,
@@ -174,9 +174,9 @@ const styles = stylex.create({
       ":hover:where(:not(:has(input:disabled)))": colors.ring,
       default: colors.input,
     },
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.borderWidth,
+    borderWidth: layout.fieldBorderWidth,
     boxShadow: {
       ":focus-within": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
       ":has([data-invalid])": {
@@ -198,7 +198,7 @@ const styles = stylex.create({
     display: "flex",
     flexWrap: "wrap",
     gap: layout.space1,
-    minHeight: 32,
+    minHeight: layout.controlHeight,
     opacity: {
       ":has(input:disabled)": 0.5,
       default: 1,

@@ -14,7 +14,8 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
 `select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
 `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty` and `chart`, plus
-a second theme, `theme-neobrutalism`, all proven in a Vite + React project with
+nine more themes (`theme-neobrutalism`, `theme-glacier` and the others under
+Theming), all proven in a Vite + React project with
 **no Tailwind**. The decisions behind it are recorded
 in [ADR 0001 — state styling](docs/adr/0001-state-styling.md),
 [ADR 0002 — tokens](docs/adr/0002-tokens.md) and
@@ -222,6 +223,10 @@ import: unlayered CSS beats every StyleX style):
     font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
+    /* Unset in the default theme; some themes paint the page with it. */
+    background-image: var(--background-image, none);
+    background-size: var(--background-size, auto);
+    background-attachment: fixed;
   }
 }
 
@@ -299,7 +304,15 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/accordion`          | `src/components/ui/accordion.tsx`                                                       |
 | `@niway/tabs`               | `src/components/ui/tabs.tsx`                                                            |
 | `@niway/chart`              | `src/components/ui/chart.tsx`                                                           |
-| `@niway/theme-neobrutalism` | `src/lib/neobrutalism.css` (a second theme, see Theming; not part of the command above) |
+| `@niway/theme-neobrutalism` | `src/lib/neobrutalism.css` (a theme, see Theming; not part of the command above)        |
+| `@niway/theme-glacier`      | `src/lib/glacier.css` (a theme, see Theming; not part of the command above)             |
+| `@niway/theme-kaipu`        | `src/lib/kaipu.css` (a theme, see Theming; not part of the command above)               |
+| `@niway/theme-laqi`         | `src/lib/laqi.css` (a theme, see Theming; not part of the command above)                |
+| `@niway/theme-port-watcher` | `src/lib/port-watcher.css` (a theme, see Theming; not part of the command above)        |
+| `@niway/theme-rumik`        | `src/lib/rumik.css` (a theme, see Theming; not part of the command above)               |
+| `@niway/theme-terminal`     | `src/lib/terminal.css` (a theme, see Theming; not part of the command above)            |
+| `@niway/theme-editorial`    | `src/lib/editorial.css` (a theme, see Theming; not part of the command above)           |
+| `@niway/theme-clay`         | `src/lib/clay.css` (a theme, see Theming; not part of the command above)                |
 
 ### Theming
 
@@ -361,31 +374,46 @@ filled controls (`--primary-border`, `--filled-border`), the colour of link text
 and check marks (`--primary-text`), button shadows and how far a button moves
 into them (`--button-shadow*`, `--button-shift*` and their `--primary-button-*`
 forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
-`--font-badge`, `--font-weight-button`, `--font-weight-title`, `--overlay-blur`
-and `--chart-stroke-width`. Each one unset gives the default look, so a
+`--font-badge`, `--font-weight-button`, `--font-weight-title`, `--overlay-blur`,
+`--chart-stroke-width`, the title face and case (`--font-title`, `--title-*`),
+the case of buttons, badges and tabs (`--label-*`), `--radius-button`,
+`--radius-field`, `--control-height`, `--press-scale`, the card outline
+(`--card-border-*`), the text field (`--field-*`), `--surface-filter` and the
+page backdrop (`--background-image`, `--background-size`). Each one unset gives the default look, so a
 `tokens.css` installed earlier keeps working. The
 [theme page](https://ui.niway.dev/themes/neobrutalism/) lists every fallback.
 
-#### Neobrutalism theme
+#### Themes
 
-A second set of values: thick ink borders, hard offset shadows, small radii,
-heavy type and one loud yellow, in light and dark. It only sets tokens, over the
-ones in `tokens.css`:
+A theme is a second set of values in light and dark. It only sets tokens, over
+the ones in `tokens.css`. Add one and import it after that file:
 
 ```sh
-bunx shadcn@4.24.1 add @niway/theme-neobrutalism
+bunx shadcn@4.24.1 add @niway/theme-glacier
 ```
 
 ```ts
 import "./lib/tokens.css";
-import "./lib/neobrutalism.css";
+import "./lib/glacier.css";
 import "./index.css";
 ```
 
-It names Archivo and JetBrains Mono and ships neither; without them it falls back
-to system fonts. Dark keeps a hard shadow only under the primary button.
-Components installed before the theme existed need updating (with
-`@niway/tokens`) to pick up its shadows and outlines.
+| Item                 | Look                                                    | Fonts it names                 |
+| -------------------- | ------------------------------------------------------- | ------------------------------ |
+| `theme-neobrutalism` | Thick ink borders, hard offset shadows, one loud yellow | Archivo, JetBrains Mono        |
+| `theme-glacier`      | Translucent surfaces, large radii, pill buttons         | system fonts                   |
+| `theme-kaipu`        | Deep black, one pink, hairlines                         | Geist, Geist Mono              |
+| `theme-laqi`         | Violet and magenta, mono interface, serif titles        | JetBrains Mono, Source Serif 4 |
+| `theme-port-watcher` | Night monitor: plum, pink, cyan                         | Geist, Geist Mono              |
+| `theme-rumik`        | Warm near-monochrome stone and paper                    | Geist                          |
+| `theme-terminal`     | Square, monospaced, phosphor green                      | JetBrains Mono                 |
+| `theme-editorial`    | Serif, paper and ink rules                              | Source Serif 4                 |
+| `theme-clay`         | Soft pastel volume, tall round controls                 | Nunito                         |
+
+No theme ships a font file; without the named fonts it falls back to system
+ones. A theme with a page backdrop needs the `background-image` lines of the
+stylesheet above. Components installed before a theme existed need updating
+(with `@niway/tokens`) to pick up what it sets.
 
 ### Updating
 
@@ -431,8 +459,8 @@ Compare both folders: an update can also change the shared files an item
 depends on. `Only in` lines for your project are files this update did not
 install; `Only in` lines for the temp folder are new files you need.
 
-- Leave `@niway/theme` and `@niway/theme-neobrutalism` out of every update:
-  `tokens.css` and `neobrutalism.css` hold your brand values. `@niway/tokens` is
+- Leave `@niway/theme` and the `@niway/theme-*` items out of every update:
+  `tokens.css` and your theme file hold your brand values. `@niway/tokens` is
   the brand-free `var(--*)` contract and updates freely, as do the components.
 - `@niway/popup` and `@niway/field-control` arrive automatically through
   `registryDependencies` when an updated component needs them.
