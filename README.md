@@ -1,40 +1,63 @@
 # niway-ui
 
-StyleX + Base UI components distributed the shadcn way: the `shadcn` CLI copies
-the source into your project, you own it, and nothing is imported from an npm
-library at runtime. Public registry (`@niway`), MIT licensed.
+StyleX + Base UI components for projects without Tailwind, distributed the
+shadcn way: the shadcn registry format and CLI are the distribution foundation.
+`shadcn add @niway/<name>` copies the source into your project, you own it, and
+nothing is imported from an npm library at runtime. Hosted at
+**https://ui.niway.dev** (namespace `@niway`), MIT licensed.
 
 It currently ships the step-02 template-critical set: `theme`, `tokens`,
 `popup` and `field-control` (lib), plus `button`, `input`, `textarea`, `label`,
 `field`, `checkbox`, `dialog`, `select`, `dropdown-menu`, `toast`, `badge`,
 `card`, `spinner`, `skeleton`, `table`, `separator` and `empty`, proven in a
 Vite + React project with **no Tailwind**. The decisions behind it are recorded
-in [ADR 0001 — state styling](docs/adr/0001-state-styling.md) and
-[ADR 0002 — tokens](docs/adr/0002-tokens.md). The living overview is
-[docs/features/niway-ui-registry.md](docs/features/niway-ui-registry.md).
+in [ADR 0001 — state styling](docs/adr/0001-state-styling.md),
+[ADR 0002 — tokens](docs/adr/0002-tokens.md) and
+[ADR 0003 — distribution and update model](docs/adr/0003-distribution-and-update.md).
+Item changes are listed per item in [CHANGELOG.md](CHANGELOG.md); the living
+overview is [docs/features/niway-ui-registry.md](docs/features/niway-ui-registry.md).
 
 ## Layout
 
 ```
+wrangler.jsonc                Cloudflare Worker `niway-ui`, static assets, custom domain
+public/_headers               CORS `*` for /r/*
 registry.json                 shadcn registry manifest (namespace @niway)
 registry/tokens/src/          typed token source, generator and tests
 registry/tokens/out/          generated tokens.css + tokens.stylex.ts (committed)
 registry/lib/                 shared library items (popup surface, option row, layers, field control)
 registry/ui/                  form, overlay and display components
-public/r/                     `shadcn build` output (committed, CI checks it is fresh)
+public/r/                     `shadcn build` output with version headers (committed, CI checks it is fresh)
 apps/playground/              Vite + React 19 consumer with no Tailwind, Playwright e2e
+scripts/registry-config.ts    REGISTRY_URL, the single deployed-host constant
+scripts/registry-header.ts    version header format and content hash
+scripts/stamp-registry.ts     stamps version headers into public/r after shadcn build
 scripts/serve-registry.ts     local static server for public/r
+scripts/check-registry-host.ts  checks that a running host serves public/r as built
+scripts/registry.test.ts      URL, manifest, dependency, header and changelog tests
+CHANGELOG.md                  per-item changelog
 docs/adr/                     architecture decision records
 ```
 
 ## Using the registry from a consumer
+
+These steps start from a fresh `bun create vite@latest my-app --template react-ts`
+project. Do not install Tailwind.
+
+**What is and is not tested.** CI builds and runs every component in
+`apps/playground` with Vite 7.3.0, `@vitejs/plugin-react` 5.1.2, TypeScript
+5.9.3, React 19.2.3, StyleX 0.19.2, `@base-ui/react` 1.10.0, `lucide-react`
+1.96.0 and the shadcn CLI 4.24.1. The current Vite template is newer (Vite 8,
+TypeScript 7), and **CI does not cover that combination**. The steps below were
+checked on it by hand on 2026-12-28: a build with every item, and Dialog and
+Select in a browser.
 
 ### 1. `components.json` with a stub Tailwind block
 
 The CLI's schema requires a `tailwind` block and refuses to run `init` without
 Tailwind. This registry never reads Tailwind: the `css` path points at the
 project's plain stylesheet and the CLI leaves it untouched. Commit this file
-once (the registry URL becomes `<host>/r/{name}.json` once deployed):
+once:
 
 ```json
 {
@@ -44,7 +67,7 @@ once (the registry URL becomes `<host>/r/{name}.json` once deployed):
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles.css",
+    "css": "src/index.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
@@ -58,69 +81,172 @@ once (the registry URL becomes `<host>/r/{name}.json` once deployed):
     "hooks": "@/hooks"
   },
   "registries": {
-    "@niway": "http://localhost:4173/r/{name}.json"
+    "@niway": "https://ui.niway.dev/r/{name}.json"
   }
 }
 ```
 
-Each item declares its own npm dependencies (`@base-ui/react`,
-`@stylexjs/stylex`, `lucide-react`); the CLI adds any that are missing. Do
-**not** install Tailwind.
+The host is defined once in
+[`scripts/registry-config.ts`](scripts/registry-config.ts) (`REGISTRY_URL`), and
+the tests keep this README, `registry.json`, the built manifest and
+`wrangler.jsonc` in sync with it.
 
-### 2. StyleX wiring
+### 2. Path alias
 
-The consumer mirrors the `@/*` alias in one shared options file, because the
-StyleX resolver does not read tsconfig `paths`:
+The alias goes in two files. The shadcn CLI reads only the root `tsconfig.json`
+(it does not follow `references`), and `tsc` reads `tsconfig.app.json`.
+
+The template's root `tsconfig.json` has no `compilerOptions`, so create it:
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}
+```
+
+In `tsconfig.app.json`, add this line to the existing `compilerOptions`:
+
+```json
+"paths": { "@/*": ["./src/*"] }
+```
+
+Do not add `baseUrl`: TypeScript 7 removed it.
+
+### 3. Build dependencies
+
+```sh
+bun add @stylexjs/stylex@0.19.2
+bun add -d @stylexjs/babel-plugin@0.19.2 @stylexjs/postcss-plugin@0.19.2 \
+  @babel/core@8.1.9 @babel/preset-typescript@8.1.8 @babel/plugin-syntax-jsx@8.1.5 \
+  @vitejs/plugin-react@5.2.0
+```
+
+`@vitejs/plugin-react` 6 dropped the `babel` option used below; 5.2.0 keeps it
+and supports Vite 8.
+
+### 4. StyleX wiring
+
+The Babel plugin and the PostCSS plugin must share one set of options, or the
+CSS and the class names disagree. The StyleX resolver does not read tsconfig
+`paths`, so the alias is repeated here.
+
+`stylex.options.cjs`:
 
 ```js
-// stylex.options.cjs
 const path = require("node:path");
+
+const stylexOptions = {
+  dev: false,
+  runtimeInjection: false,
+  styleResolution: "property-specificity",
+  treeshakeCompensation: true,
+  unstable_moduleResolution: { type: "commonJS", rootDir: __dirname },
+  aliases: { "@/*": [path.join(__dirname, "src/*")] },
+};
+
+module.exports = { stylexOptions };
+```
+
+`vite.config.ts`:
+
+```ts
+import { createRequire } from "node:module";
+import path from "node:path";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+const require = createRequire(import.meta.url);
+const { stylexOptions } = require("./stylex.options.cjs");
+
+export default defineConfig({
+  plugins: [react({ babel: { plugins: [["@stylexjs/babel-plugin", stylexOptions]] } })],
+  resolve: { alias: { "@": path.join(import.meta.dirname, "src") } },
+});
+```
+
+`postcss.config.cjs`:
+
+```js
+const { stylexOptions } = require("./stylex.options.cjs");
+
 module.exports = {
-  stylexOptions: {
-    dev: false,
-    runtimeInjection: false,
-    styleResolution: "property-specificity",
-    treeshakeCompensation: true,
-    unstable_moduleResolution: { type: "commonJS", rootDir: __dirname },
-    aliases: { "@/*": [path.join(__dirname, "src/*")] },
+  plugins: {
+    "@stylexjs/postcss-plugin": {
+      ...stylexOptions,
+      include: ["src/**/*.{ts,tsx}"],
+      useCSSLayers: true,
+      babelConfig: {
+        babelrc: false,
+        presets: [["@babel/preset-typescript"]],
+        plugins: ["@babel/plugin-syntax-jsx", ["@stylexjs/babel-plugin", stylexOptions]],
+      },
+    },
   },
 };
 ```
 
-- `vite.config.ts`: pass `["@stylexjs/babel-plugin", stylexOptions]` in
-  `@vitejs/plugin-react`'s `babel.plugins`.
-- `postcss.config.cjs`: `@stylexjs/postcss-plugin` with the same options,
-  `useCSSLayers: true`, an `include` that covers **both** `.ts` and `.tsx`
-  (`src/**/*.{ts,tsx}`), and its own Babel config:
-  `presets: [["@babel/preset-typescript"]]`,
-  `plugins: ["@babel/plugin-syntax-jsx", ["@stylexjs/babel-plugin", stylexOptions]]`.
-  `@babel/preset-typescript` v8 needs `@babel/plugin-syntax-jsx` explicitly.
-- Have one stylesheet with `@stylex;` for the compiled atomic CSS. Put global
-  resets in `@layer reset { ... }` **before** `@stylex;`, so StyleX's priority
-  layers win over them.
+`include` **must** reach every folder the CLI writes to, in both `.ts` and
+`.tsx`: `components/ui`, and `lib` with `tokens.stylex.ts`. If your aliases live
+elsewhere, list each root. A glob that matches only `*.tsx` leaves the token
+constants out of the CSS build: components render unstyled while type-check and
+tests stay green.
 
-### 3. Add items
+`src/index.css` (replace the template's content, and delete its `App.css`
+import: unlayered CSS beats every StyleX style):
+
+```css
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/* Atomic CSS for your StyleX styles and the installed components. */
+@stylex;
+```
+
+### 5. Add items
 
 Install the theme **once**, together with the components you want:
 
 ```sh
-bunx shadcn add @niway/theme @niway/tokens @niway/button @niway/input @niway/textarea \
+bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @niway/textarea \
   @niway/label @niway/field @niway/checkbox @niway/dialog @niway/select \
   @niway/dropdown-menu @niway/toast @niway/badge @niway/card @niway/spinner \
   @niway/skeleton @niway/table @niway/separator @niway/empty --yes
+```
+
+The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
+tested against. Each item declares its own npm dependencies (`@base-ui/react`,
+`@stylexjs/stylex`, `lucide-react`) as ranges starting at the tested version,
+and the CLI adds them. It writes those ranges into `package.json`, **replacing
+exact versions and `catalog:` entries**: if you manage versions in a workspace
+catalog, restore `catalog:` after each `add`.
+
+Then import the theme once in `src/main.tsx`, before the stylesheet:
+
+```ts
+import "./lib/tokens.css";
+import "./index.css";
 ```
 
 `@niway/theme` writes `src/lib/tokens.css`, and that file is yours from then
 on (edit its values to brand your app). Do **not** pass `@niway/theme` to an
 `add --overwrite` command again: the CLI would overwrite your brand values with
 the defaults.
-
-To update component code later, add the other items only:
-
-```sh
-bunx shadcn add @niway/tokens @niway/button @niway/input @niway/dialog @niway/dropdown-menu \
-  @niway/toast --overwrite --yes
-```
 
 `@niway/tokens` is the brand-free `var(--*)` contract table and is safe to
 update; `@niway/popup` and `@niway/field-control` come in automatically through
@@ -150,12 +276,105 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/separator`     | `src/components/ui/separator.tsx`                                                       |
 | `@niway/empty`         | `src/components/ui/empty.tsx`                                                           |
 
-Import the theme once (`import "./lib/tokens.css"`) and the stylesheet with
-`@stylex;`. Theme switches are the owner's: `.dark` or `[data-theme="dark"]`
-for dark, `.light` or `[data-theme="light"]` to force light, neither for
-`prefers-color-scheme`. A scoped theme is an inline custom-property override on
-a subtree; pass that element as `container` to `SelectContent` or
-`DialogContent` so its portal stays inside the subtree.
+### Theming
+
+`@niway/theme` installs `src/lib/tokens.css` with the default light and dark
+values. That file is yours: edit token values there, or override the CSS custom
+properties in your own stylesheet. Every token is a plain custom property on
+`:root`, so overlays and portals inherit it.
+
+- Light is the default on `:root`, `.light` and `[data-theme="light"]`.
+- Dark applies through `.dark` or `[data-theme="dark"]`.
+- With neither an explicit light nor an explicit dark switch,
+  `prefers-color-scheme: dark` applies under
+  `:root:not(.light):not([data-theme="light"])`, so system mode works without
+  JavaScript.
+- Dark values live in **two** blocks in `tokens.css` (`.dark` /
+  `[data-theme="dark"]` and the `prefers-color-scheme` media block). When you
+  change a dark value, edit both. Structural tokens such as `--radius-md` are
+  declared in the light block only unless the dark theme overrides them, so a
+  `:root` structural override survives dark mode.
+
+A brand color needs three blocks, with the same selectors as `tokens.css`, in a
+stylesheet loaded after it (`src/index.css` qualifies). A lone `:root` block is
+not enough: system dark mode ignores it, because its selector is more specific,
+while the `.dark` class takes it and loses its dark value.
+
+```css
+:root,
+.light,
+[data-theme="light"] {
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+}
+
+.dark,
+[data-theme="dark"] {
+  --primary: #93c5fd;
+  --primary-foreground: #0f172a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --primary: #93c5fd;
+    --primary-foreground: #0f172a;
+  }
+}
+```
+
+A scoped theme is an inline custom-property override on a subtree; pass that
+element as `container` to `SelectContent` or `DialogContent` so its portal
+stays inside the subtree.
+
+### Updating
+
+Installed code is yours: the CLI copies files once and the registry never
+touches your copies. Every installed file carries a header line
+`/* niway-ui <item> @ <hash> */`: at line 1 of `tokens.css`, and just after the
+imports in TypeScript/TSX files (the shadcn CLI strips leading comments from
+files it transforms, so a line-1 comment would not survive installation). The
+hash is the first 12 hex characters of the SHA-256 of the unstamped published
+file (see [ADR 0003](docs/adr/0003-distribution-and-update.md)). If it differs
+from the header in `https://ui.niway.dev/r/<name>.json`, the published file has
+changed; [CHANGELOG.md](CHANGELOG.md) says what changed per item.
+
+To preview what changed upstream without touching your files, run the CLI's
+diff mode in your project (`shadcn diff` is deprecated in favour of it):
+
+```sh
+bunx shadcn@4.24.1 add @niway/dialog --diff
+```
+
+To pull a change, never run `--overwrite` over local edits: it replaces the
+file and drops your fixes. Run the add into a fresh temp folder and merge the
+difference by hand instead. From your project root:
+
+```sh
+project=$(pwd)
+tmp=$(mktemp -d)
+mkdir -p "$tmp/src/components/ui" "$tmp/src/lib"
+printf '{"name":"niway-update","private":true}\n' > "$tmp/package.json"
+cp components.json tsconfig.json "$tmp/"
+(cd "$tmp" && bunx shadcn@4.24.1 add @niway/<name> --yes)
+diff -ru "$project/src/components/ui" "$tmp/src/components/ui"
+diff -ru "$project/src/lib" "$tmp/src/lib"
+```
+
+Compare both folders: an update can also change the shared files an item
+depends on. `Only in` lines for your project are files this update did not
+install; `Only in` lines for the temp folder are new files you need.
+
+- Leave `@niway/theme` out of every update: your `tokens.css` holds your brand
+  values. `@niway/tokens` is the brand-free `var(--*)` contract and updates
+  freely, as do the components.
+- `@niway/popup` and `@niway/field-control` arrive automatically through
+  `registryDependencies` when an updated component needs them.
+- To tell your edits apart from upstream changes, find the version you copied
+  in a clone of this repository:
+  `git log -S'niway-ui <item> @ <hash>' -- public/r/<item>.json`. The oldest
+  commit listed is the one that published it.
+
+### Component notes
 
 Toasts use the module-level `toast` helper (`toast.success("Saved", { description })`,
 `toast.error(message, { action: { label, onClick } })`) from anywhere; render
@@ -176,13 +395,44 @@ and `paddingBlock: 40`); `style={{ padding: 40 }}` on `DialogContent` works
 because the dialog sets `padding` itself. `margin` against the dialog footer's
 `marginInline` / `marginBottom` behaves the same way. See ADR 0001.
 
+## Hosting and deploying
+
+The registry is served by the Cloudflare Worker `niway-ui` on the custom domain
+**https://ui.niway.dev**. It is assets-only (`wrangler.jsonc` publishes
+`public/`; no script runs): [`public/_headers`](public/_headers) sets
+`Access-Control-Allow-Origin: *` on `/r/*`, and Cloudflare serves `.json` files
+as `application/json` by itself. `workers.dev` is disabled. The docs site that
+will live at `/` can share the same Worker.
+
+CI deploys only on a push to `main`, in a `deploy` job that needs the full
+`verify` job to pass (`.github/workflows/ci.yml`). It skips a commit that is no
+longer the tip of `main`, and after deploying runs
+`scripts/check-registry-host.ts` against the live host. For it to run, add these
+repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: in the Cloudflare dashboard, create an account API
+  token from the **Edit Cloudflare Workers** permission template, scoped to this
+  account and to the `niway.dev` zone. The template includes Workers Scripts
+  Write (account) and Workers Routes Write (zone); attaching the custom domain
+  needs the latter. See Cloudflare's
+  [GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
+- `CLOUDFLARE_ACCOUNT_ID`
+
+Until both exist, the deploy job skips with a GitHub Actions warning and a
+job-summary note instead of failing `main`.
+
+**Before the first deploy, check the DNS for `ui.niway.dev`.** Running without a
+terminal, as in CI, wrangler replaces an existing DNS record on that hostname,
+or takes it from another Worker, without asking.
+
 ## Local development
 
 ```sh
 bun install
 bun run tokens:generate       # regenerate registry/tokens/out after token edits
-bun run registry:build        # shadcn build -> public/r
+bun run registry:build        # shadcn build + version headers -> public/r
 bun run registry:serve        # serves public/r at http://localhost:4173/r/{name}.json
+bun run registry:dev          # serves the same paths via wrangler dev on :8787
 bun run playground:install    # shadcn add the items into apps/playground (gitignored)
 bun run --cwd apps/playground dev
 ```
@@ -195,8 +445,9 @@ them with the StyleX Babel plugin in Vitest.
 `bun run playground:install` is a clean bootstrap: it wipes those two folders
 and installs `@niway/theme` together with the components. To refresh component
 code without touching the playground's theme values, use
-`bun run playground:update`, which leaves `@niway/theme` out. Never point a
-consumer update at `@niway/theme` with `--overwrite`.
+`bun run playground:update`, which leaves `@niway/theme` out. Both playground
+scripts use `--overwrite` only on those disposable gitignored copies; consumer
+updates follow the update steps above.
 
 ## Verification
 
@@ -204,7 +455,7 @@ consumer update at `@niway/theme` with `--overwrite`.
 bun run lint && bunx oxfmt --check .
 bun run check-types
 bun run test
-bunx shadcn build && git diff --exit-code public/r
+bun run registry:build && git diff --exit-code public/r
 bun run registry:serve & bun run playground:install
 bun run --cwd apps/playground build
 bun run --cwd apps/playground e2e
@@ -213,8 +464,14 @@ bun run --cwd apps/playground e2e
 `apps/playground build` type-checks the consumer, builds the client, builds
 the SSR bundle, pre-renders four SSR pages (closed, dialog open, select open,
 both open) and writes them into `dist/` for the hydration spec. `bun run test`
-runs the token tests and the component unit tests; the component tests render
-the registry sources themselves through the StyleX Babel plugin in jsdom.
+runs the token, registry and component unit tests; the component tests render
+the registry sources themselves through the StyleX Babel plugin in jsdom. The
+served headers and bytes can be checked against the Worker configuration:
+
+```sh
+bun run registry:dev &
+bun scripts/check-registry-host.ts http://127.0.0.1:8787
+```
 
 ## License
 

@@ -13,9 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
 
@@ -33,9 +33,16 @@ jobs:
 
       - name: Registry build is fresh
         run: |
-          bunx shadcn build
+          bun run registry:build
           git add --intent-to-add public/r
           git diff --exit-code public/r
+
+      - name: Registry is served by the Worker config (wrangler dev)
+        run: |
+          bunx wrangler dev --port 8787 > /tmp/wrangler-dev.log 2>&1 &
+          server=$!
+          bun scripts/check-registry-host.ts http://127.0.0.1:8787 || { cat /tmp/wrangler-dev.log; exit 1; }
+          kill "$server"
 
       - name: Serve registry
         run: |
@@ -50,6 +57,15 @@ jobs:
       - name: Install items into the playground (shadcn add, no Tailwind)
         run: bun run playground:install
 
+      - name: Installed files carry their version header
+        run: |
+          missing=$(grep -rLF '/* niway-ui ' apps/playground/src/components/ui apps/playground/src/lib || true)
+          if [ -n "$missing" ]; then
+            echo "installed without a version header:" >&2
+            echo "$missing" >&2
+            exit 1
+          fi
+
       - name: Build the playground (type-check, client, SSR, pre-render)
         run: bun run --cwd apps/playground build
 
@@ -61,3 +77,65 @@ jobs:
         # evidence.spec.ts is skipped unless EVIDENCE_DIR is set; CI runs the
         # behavioural specs only.
         run: bun run --cwd apps/playground e2e
+
+  deploy:
+    name: Deploy registry to https://ui.niway.dev
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-registry
+      # Keep every pending deploy: with the default single slot, a late older
+      # run would cancel a newer one and then skip itself as stale.
+      queue: max
+    env:
+      # Secrets cannot be read in an `if:`, so expose only whether both exist.
+      HAS_CLOUDFLARE_CREDENTIALS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - name: Skip without Cloudflare credentials
+        if: env.HAS_CLOUDFLARE_CREDENTIALS != 'true'
+        run: |
+          message="Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy the registry to https://ui.niway.dev."
+          echo "::warning title=Deploy skipped::$message"
+          printf '### Deploy skipped\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
+        run: bun install --frozen-lockfile
+
+      # A slow or re-run workflow must not put an older commit over a newer one.
+      - name: Check that this commit is still the tip of main
+        id: tip
+        if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ -z "$tip" ]; then
+            echo "could not read the tip of main" >&2
+            exit 1
+          fi
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Deploy skipped::main is at $tip; not deploying the older $GITHUB_SHA."
+          fi
+
+      # `public/` is committed and `verify` proved it matches a fresh build.
+      - name: Deploy with Wrangler
+        if: steps.tip.outputs.current == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run registry:deploy
+
+      - name: Verify the deployed registry
+        if: steps.tip.outputs.current == 'true'
+        run: bun scripts/check-registry-host.ts https://ui.niway.dev

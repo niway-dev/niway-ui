@@ -35,7 +35,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["registry/**/*.test.{ts,tsx}"],
+    include: ["registry/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     setupFiles: ["registry/ui/test-setup.ts"],
   },
 });

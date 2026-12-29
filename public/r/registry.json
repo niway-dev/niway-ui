@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "niway",
-  "homepage": "https://github.com/niway-dev/niway-ui",
+  "homepage": "https://ui.niway.dev",
   "items": [
     {
       "name": "theme",
@@ -21,7 +21,7 @@
       "type": "registry:lib",
       "title": "Tokens",
       "description": "Typed StyleX constants (var(--*)) for the token contract every component reads. Contains no brand values, so it updates freely.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "files": [
         {
           "path": "registry/tokens/out/tokens.stylex.ts",
@@ -35,7 +35,7 @@
       "type": "registry:lib",
       "title": "Popup",
       "description": "Shared floating-surface styles, option rows, modal scrim and the dialog-aware layer used by portaled components.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -50,7 +50,7 @@
       "type": "registry:lib",
       "title": "Field control",
       "description": "Shared text-field box styles: invalid, disabled and keyboard-focus states read from data attributes.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -65,7 +65,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Button on Base UI useRender + mergeProps with StyleX variants, a separate hover layer and a type=\"button\" default.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -80,7 +80,7 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Text input on Base UI Input styled with StyleX: invalid and focused-invalid states from data attributes, disabled and read-only states.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens", "@niway/field-control"],
       "files": [
         {
@@ -95,7 +95,7 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "Multiline text field sharing the Input box: invalid and focused-invalid states from data attributes, disabled state.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens", "@niway/field-control"],
       "files": [
         {
@@ -110,7 +110,7 @@
       "type": "registry:ui",
       "title": "Label",
       "description": "Form label styled with StyleX, with a disabled state from data-disabled or aria-disabled.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -125,7 +125,7 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "Horizontal or vertical separator on Base UI Separator, coloured with the border token.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -140,7 +140,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Field layout on Base UI Field.Root with label, description, error list and separator parts. invalid on Field wires data-invalid to the control.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens", "@niway/separator"],
       "files": [
         {
@@ -155,7 +155,11 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "Checkbox on Base UI with checked, indeterminate, invalid and disabled states styled from data attributes; name it with aria-label or aria-labelledby.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -170,7 +174,11 @@
       "type": "registry:ui",
       "title": "Dropdown menu",
       "description": "Menu on Base UI styled with StyleX: highlighted, disabled and destructive rows from data attributes, checkbox and radio items, submenus, and a dialog-aware layer.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
       "registryDependencies": ["@niway/tokens", "@niway/popup"],
       "files": [
         {
@@ -185,7 +193,7 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "Status badge with default, secondary, destructive, outline, ghost and link variants, rendered through Base UI useRender.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -200,7 +208,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "Card surface with header, title, description, action, content and footer slots.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -215,7 +223,7 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "Keyframes spinner built on lucide's loader icon; rotation stops under prefers-reduced-motion.",
-      "dependencies": ["@stylexjs/stylex", "lucide-react"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2", "lucide-react@^1.96.0"],
       "files": [
         {
           "path": "registry/ui/spinner.tsx",
@@ -229,7 +237,7 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "Loading placeholder with a masked sweep that becomes a flat, still block under prefers-reduced-motion.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -244,7 +252,7 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "Table primitives with header, body, footer, row, head, cell and caption slots; rows are hoverable and selectable via data-state.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -259,7 +267,7 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "Empty-state block with media, header, title, description and content slots.",
-      "dependencies": ["@stylexjs/stylex"],
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
         {
@@ -274,7 +282,11 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "Modal dialog on Base UI with styled parts, state via data-attribute keys, focus return and an optional portaled container.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
       "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button"],
       "files": [
         {
@@ -289,7 +301,11 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "Select on Base UI styled with StyleX: highlighted and disabled rows via data attributes, dialog-aware stacking and an optional portaled container.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
       "registryDependencies": ["@niway/tokens", "@niway/popup"],
       "files": [
         {
@@ -304,7 +320,11 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "Base UI Toast with a module-level manager: toast.success/error/info/warning plus a Toaster with close, action and rich-colour options.",
-      "dependencies": ["@base-ui/react", "@stylexjs/stylex", "lucide-react"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
       "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button", "@niway/spinner"],
       "files": [
         {

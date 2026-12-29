@@ -4,8 +4,8 @@
   "title": "Separator",
   "description": "Horizontal or vertical separator on Base UI Separator, coloured with the border token.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"
@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "registry/ui/separator.tsx",
-      "content": "\"use client\";\n\n/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n */\n\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\";\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\n\nimport { colors, layout } from \"@/lib/tokens.stylex\";\n\nconst styles = stylex.create({\n  root: {\n    backgroundColor: colors.border,\n    borderStyle: \"none\",\n    flexShrink: 0,\n    margin: 0,\n  },\n  horizontal: {\n    height: layout.borderWidth,\n    width: \"100%\",\n  },\n  vertical: {\n    alignSelf: \"stretch\",\n    height: \"auto\",\n    width: layout.borderWidth,\n  },\n});\n\nexport type SeparatorProps = Omit<SeparatorPrimitive.Props, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Separator = ({ orientation = \"horizontal\", style, ...props }: SeparatorProps) => (\n  <SeparatorPrimitive\n    data-slot=\"separator\"\n    orientation={orientation}\n    {...stylex.props(\n      styles.root,\n      orientation === \"vertical\" ? styles.vertical : styles.horizontal,\n      style,\n    )}\n    {...props}\n  />\n);\n\nexport { Separator };\nexport type { SeparatorProps as SeparatorComponentProps };\n",
+      "content": "\"use client\";\n\n/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n */\n\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\";\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\n\nimport { colors, layout } from \"@/lib/tokens.stylex\";\n/* niway-ui separator @ 48a0ff5b07e2 */\n\nconst styles = stylex.create({\n  root: {\n    backgroundColor: colors.border,\n    borderStyle: \"none\",\n    flexShrink: 0,\n    margin: 0,\n  },\n  horizontal: {\n    height: layout.borderWidth,\n    width: \"100%\",\n  },\n  vertical: {\n    alignSelf: \"stretch\",\n    height: \"auto\",\n    width: layout.borderWidth,\n  },\n});\n\nexport type SeparatorProps = Omit<SeparatorPrimitive.Props, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Separator = ({ orientation = \"horizontal\", style, ...props }: SeparatorProps) => (\n  <SeparatorPrimitive\n    data-slot=\"separator\"\n    orientation={orientation}\n    {...stylex.props(\n      styles.root,\n      orientation === \"vertical\" ? styles.vertical : styles.horizontal,\n      style,\n    )}\n    {...props}\n  />\n);\n\nexport { Separator };\nexport type { SeparatorProps as SeparatorComponentProps };\n",
       "type": "registry:ui",
       "target": "@ui/separator.tsx"
     }
