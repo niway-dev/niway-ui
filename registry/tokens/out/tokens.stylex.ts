@@ -19,6 +19,7 @@ export const colors = stylex.defineConsts({
   chart4: "var(--chart-4)",
   chart5: "var(--chart-5)",
   destructive: "var(--destructive)",
+  fieldBackground: "var(--field-background, var(--background))",
   filledBorder: "var(--filled-border, transparent)",
   foreground: "var(--foreground)",
   input: "var(--input)",
@@ -40,6 +41,9 @@ export const colors = stylex.defineConsts({
 
 export const radius = stylex.defineConsts({
   badge: "var(--radius-badge, var(--radius-full, 9999px))",
+  button: "var(--radius-button, var(--radius-md))",
+  buttonSm: "var(--radius-button, var(--radius-sm))",
+  field: "var(--radius-field, var(--radius-md))",
   full: "var(--radius-full, 9999px)",
   lg: "var(--radius-lg)",
   md: "var(--radius-md)",
@@ -52,6 +56,7 @@ export const shadows = stylex.defineConsts({
   buttonActive: "var(--button-shadow-active, var(--button-shadow, none))",
   buttonHover: "var(--button-shadow-hover, var(--button-shadow, none))",
   card: "var(--shadow-card, var(--shadow-sm))",
+  field: "var(--field-shadow, none)",
   lg: "var(--shadow-lg)",
   md: "var(--shadow-md)",
   primaryButton: "var(--primary-button-shadow, var(--button-shadow, none))",
@@ -72,8 +77,13 @@ export const shift = stylex.defineConsts({
 
 export const layout = stylex.defineConsts({
   borderWidth: "var(--border-width)",
+  cardBorderStyle: "var(--card-border-style, solid)",
+  cardBorderWidth: "var(--card-border-width, var(--border-width))",
   chartStrokeWidth: "var(--chart-stroke-width, 0px)",
+  controlHeight: "var(--control-height, 32px)",
+  fieldBorderWidth: "var(--field-border-width, var(--border-width))",
   overlayBlur: "var(--overlay-blur, 4px)",
+  pressScale: "var(--press-scale, none)",
   space1: "var(--space-1)",
   space2: "var(--space-2)",
   space3: "var(--space-3)",
@@ -82,14 +92,27 @@ export const layout = stylex.defineConsts({
   space6: "var(--space-6)",
   space7: "var(--space-7)",
   space8: "var(--space-8)",
+  surfaceFilter: "var(--surface-filter, none)",
 });
 
 export const typography = stylex.defineConsts({
   fontBadge: "var(--font-badge, var(--font-sans))",
   fontMono: "var(--font-mono)",
   fontSans: "var(--font-sans)",
+  fontTitle: "var(--font-title, var(--font-sans))",
+  labelCaps: "var(--label-caps, normal)",
+  labelLetterSpacing: "var(--label-letter-spacing, normal)",
+  labelTransform: "var(--label-transform, none)",
+  titleLetterSpacing: "var(--title-letter-spacing, normal)",
+  titleTransform: "var(--title-transform, none)",
   weightButton: "var(--font-weight-button, 500)",
   weightTitle: "var(--font-weight-title, 600)",
+});
+
+/* The page behind the components, for the app's own stylesheet or styles. */
+export const page = stylex.defineConsts({
+  backgroundImage: "var(--background-image, none)",
+  backgroundSize: "var(--background-size, auto)",
 });
 
 export const motion = stylex.defineConsts({

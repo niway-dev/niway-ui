@@ -26,6 +26,9 @@ const styles = stylex.create({
     fontFamily: typography.fontBadge,
     fontSize: 12,
     fontWeight: 500,
+    fontVariantCaps: typography.labelCaps,
+    letterSpacing: typography.labelLetterSpacing,
+    textTransform: typography.labelTransform,
     gap: layout.space1,
     // Grows with the border width, so a thick-bordered theme keeps the text inside.
     height: `calc(18px + 2 * ${layout.borderWidth})`,

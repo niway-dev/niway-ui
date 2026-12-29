@@ -34,7 +34,7 @@ export default function ButtonDemo() {
       </div>
       <div {...stylex.props(styles.row)}>
         <Button disabled>Disabled</Button>
-        <Button variant="outline" render={<a href="#props">Jump to props</a>} />
+        <Button variant="outline" render={<a href="/components/button/#props">Jump to props</a>} />
       </div>
       <p role="status" {...stylex.props(styles.status)}>
         Default button clicked {clicks} times

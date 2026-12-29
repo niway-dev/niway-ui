@@ -21,7 +21,12 @@
  *   --primary-button-shadow-active, --primary-button-shift-hover,
  *   --primary-button-shift-active, --radius-full, --radius-badge,
  *   --font-badge, --font-weight-button, --font-weight-title, --overlay-blur,
- *   --chart-stroke-width.
+ *   --chart-stroke-width, --surface-filter, --background-image,
+ *   --background-size, --font-title, --title-transform,
+ *   --title-letter-spacing, --label-transform, --label-letter-spacing,
+ *   --label-caps, --radius-button, --radius-field, --control-height,
+ *   --press-scale, --card-border-style, --card-border-width,
+ *   --field-border-width, --field-background, --field-shadow.
  */
 
 :root,

@@ -16,7 +16,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 
-import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
 const fieldControlStyles = stylex.create({
   control: {
@@ -27,7 +27,7 @@ const fieldControlStyles = stylex.create({
     backgroundColor: {
       ":disabled": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
       "[readonly]": `color-mix(in oklab, ${colors.muted} 50%, ${colors.background})`,
-      default: colors.background,
+      default: colors.fieldBackground,
     },
     borderColor: {
       ":focus-visible": colors.ring,
@@ -36,12 +36,12 @@ const fieldControlStyles = stylex.create({
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
     },
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.borderWidth,
+    borderWidth: layout.fieldBorderWidth,
     boxShadow: {
       ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
-      default: null,
+      default: shadows.field,
       "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,

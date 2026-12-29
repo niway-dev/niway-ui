@@ -92,6 +92,8 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   main: { minWidth: 0, outline: "none" },
+  bodyWide: { gridTemplateColumns: "minmax(0, 1fr)", maxWidth: 1440 },
+  hiddenOnWide: { display: { [wide]: "none" } },
   footer: {
     color: colors.mutedForeground,
     fontFamily: typography.fontSans,
@@ -143,7 +145,7 @@ function NavLinks({ path }: { path: string }) {
       <NavGroup
         title="Themes"
         path={path}
-        links={themes.map((theme) => ({ href: themeHref(theme.id), label: theme.title }))}
+        links={themes.map((theme) => ({ href: themeHref(theme.id), label: theme.name }))}
       />
       <NavGroup
         title="Components"
@@ -158,9 +160,11 @@ export function Shell({
   path,
   themeSwitch,
   styleSwitch,
+  wide: fullWidth = false,
   children,
 }: {
   path: string;
+  wide?: boolean;
   themeSwitch?: ReactNode;
   styleSwitch?: ReactNode;
   children?: ReactNode;
@@ -175,6 +179,12 @@ export function Shell({
           niway-ui
         </a>
         <div {...stylex.props(styles.headerEnd)}>
+          <a href={guideHref("installation")} {...stylex.props(styles.headerLink)}>
+            Docs
+          </a>
+          <a href="/components/" {...stylex.props(styles.headerLink)}>
+            Components
+          </a>
           <a href={repositoryUrl} {...stylex.props(styles.headerLink)}>
             GitHub
           </a>
@@ -182,7 +192,7 @@ export function Shell({
           {styleSwitch}
         </div>
       </header>
-      <div {...stylex.props(styles.body)}>
+      <div {...stylex.props(styles.body, fullWidth && styles.bodyWide)}>
         {/* One of the two navigations is display:none at any width, so only one is exposed. */}
         <details {...stylex.props(styles.menu)}>
           <summary {...stylex.props(styles.summary)}>Menu</summary>
@@ -190,9 +200,11 @@ export function Shell({
             <NavLinks path={path} />
           </nav>
         </details>
-        <nav aria-label="Documentation" {...stylex.props(styles.sidebar)}>
-          <NavLinks path={path} />
-        </nav>
+        {!fullWidth && (
+          <nav aria-label="Documentation" {...stylex.props(styles.sidebar)}>
+            <NavLinks path={path} />
+          </nav>
+        )}
         <main id="content" tabIndex={-1} {...stylex.props(styles.main)}>
           {children}
         </main>

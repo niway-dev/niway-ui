@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { generateCss, generateStylex, generateThemeCss } from "./generate";
-import { neobrutalism } from "./themes/neobrutalism";
+import { themes } from "./themes";
 
 const readOut = (file: string) =>
   readFileSync(fileURLToPath(new URL(`../out/${file}`, import.meta.url)), "utf8");
@@ -22,13 +22,10 @@ describe("committed token outputs are in sync with the TS sources", () => {
     ).toBe(generateStylex());
   });
 
-  it("registry/themes/neobrutalism.css matches generateThemeCss()", () => {
+  it.each(Object.entries(themes))("registry/themes/%s.css matches its source", (name, sources) => {
     expect(
-      readFileSync(
-        fileURLToPath(new URL("../../themes/neobrutalism.css", import.meta.url)),
-        "utf8",
-      ),
+      readFileSync(fileURLToPath(new URL(`../../themes/${name}.css`, import.meta.url)), "utf8"),
       "Out of sync — run `bun run tokens:generate` and commit registry/themes/",
-    ).toBe(generateThemeCss("neobrutalism", neobrutalism));
+    ).toBe(generateThemeCss(name, sources));
   });
 });

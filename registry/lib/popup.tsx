@@ -38,6 +38,7 @@ const popupStyles = stylex.create({
   dialogShape: { borderRadius: radius.xl },
 
   surface: {
+    backdropFilter: layout.surfaceFilter,
     backgroundColor: colors.popover,
     borderColor: colors.border,
     borderStyle: "solid",

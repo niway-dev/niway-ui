@@ -10,6 +10,7 @@ pre-commit:
       # freshness check (`shadcn build && git diff --exit-code public/r`).
       exclude:
         - "public/r/*"
+        - "registry/themes/*"
       run: bunx oxfmt --write {staged_files}
       stage_fixed: true
     - name: lint

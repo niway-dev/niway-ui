@@ -58,6 +58,9 @@ const styles = stylex.create({
     width: 32,
   },
   title: {
+    fontFamily: typography.fontTitle,
+    letterSpacing: typography.titleLetterSpacing,
+    textTransform: typography.titleTransform,
     fontSize: 14,
     fontWeight: typography.weightTitle,
     lineHeight: "20px",

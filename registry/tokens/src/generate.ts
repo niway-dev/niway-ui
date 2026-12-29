@@ -4,7 +4,7 @@ import { base } from "./base";
 import { optionalFallbacks } from "./optional";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
-import { neobrutalism } from "./themes/neobrutalism";
+import { themes } from "./themes";
 import {
   BASE_TOKEN_NAMES,
   COLOR_TOKEN_NAMES,
@@ -198,6 +198,7 @@ export function generateStylex(): string {
       optional("primaryOutline", "primaryBorder", "var(--primary)"),
       optional("primaryText", "primaryText"),
       optional("switchTrack", "switchTrack"),
+      optional("fieldBackground", "fieldBackground"),
     ]),
     "",
     ...constsBlock("radius", [
@@ -207,6 +208,10 @@ export function generateStylex(): string {
       required("xl", "radiusXl"),
       optional("badge", "radiusBadge"),
       optional("full", "radiusFull"),
+      optional("button", "radiusButton"),
+      // Small buttons keep the small radius until a theme sets one for all of them.
+      optional("buttonSm", "radiusButton", "var(--radius-sm)"),
+      optional("field", "radiusField"),
     ]),
     "",
     ...constsBlock("shadows", [
@@ -214,6 +219,7 @@ export function generateStylex(): string {
       required("md", "shadowMd"),
       required("lg", "shadowLg"),
       optional("card", "shadowCard"),
+      optional("field", "fieldShadow"),
       optional("button", "buttonShadow"),
       optional("buttonActive", "buttonShadowActive"),
       optional("buttonHover", "buttonShadowHover"),
@@ -234,6 +240,12 @@ export function generateStylex(): string {
       ...named(["borderWidth", ...SPACE_NAMES]),
       optional("chartStrokeWidth", "chartStrokeWidth"),
       optional("overlayBlur", "overlayBlur"),
+      optional("cardBorderStyle", "cardBorderStyle"),
+      optional("cardBorderWidth", "cardBorderWidth"),
+      optional("controlHeight", "controlHeight"),
+      optional("fieldBorderWidth", "fieldBorderWidth"),
+      optional("pressScale", "pressScale"),
+      optional("surfaceFilter", "surfaceFilter"),
     ]),
     "",
     ...constsBlock("typography", [
@@ -241,6 +253,18 @@ export function generateStylex(): string {
       optional("fontBadge", "fontBadge"),
       optional("weightButton", "fontWeightButton"),
       optional("weightTitle", "fontWeightTitle"),
+      optional("fontTitle", "fontTitle"),
+      optional("labelCaps", "labelCaps"),
+      optional("labelLetterSpacing", "labelLetterSpacing"),
+      optional("labelTransform", "labelTransform"),
+      optional("titleLetterSpacing", "titleLetterSpacing"),
+      optional("titleTransform", "titleTransform"),
+    ]),
+    "",
+    "/* The page behind the components, for the app's own stylesheet or styles. */",
+    ...constsBlock("page", [
+      optional("backgroundImage", "backgroundImage"),
+      optional("backgroundSize", "backgroundSize"),
     ]),
     "",
     ...constsBlock(
@@ -309,8 +333,10 @@ if (import.meta.main) {
   writeFileSync(`${outDir}tokens.stylex.ts`, generateStylex());
   const themeDir = fileURLToPath(new URL("../../themes/", import.meta.url));
   mkdirSync(themeDir, { recursive: true });
-  writeFileSync(`${themeDir}neobrutalism.css`, generateThemeCss("neobrutalism", neobrutalism));
+  for (const [name, sources] of Object.entries(themes)) {
+    writeFileSync(`${themeDir}${name}.css`, generateThemeCss(name, sources));
+  }
   console.log(
-    "Wrote registry/tokens/out/{tokens.css,tokens.stylex.ts} and registry/themes/neobrutalism.css",
+    `Wrote registry/tokens/out/{tokens.css,tokens.stylex.ts} and ${Object.keys(themes).length} themes`,
   );
 }

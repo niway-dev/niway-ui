@@ -1,17 +1,31 @@
 ---
-import neobrutalismCss from "@/lib/neobrutalism.css?raw";
+import { themes } from "@/site/nav";
 import { Shell } from "@/site/shell";
-import StyleSwitch from "@/site/style-switch";
+import ThemeSelect from "@/site/theme-select";
 import ThemeSwitch from "@/site/theme-switch";
+import "@fontsource-variable/archivo";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/source-serif-4";
 import "@/lib/tokens.css";
 import "@/styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  /** The home page: the full width and no sidebar on wide screens. */
+  wide?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, wide = false } = Astro.props;
+// The theme files as `shadcn add` wrote them.
+const sheets = import.meta.glob<string>("../lib/*.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 // The deploy job looks for its own commit here, so an older site does not pass.
 const build = process.env["GITHUB_SHA"] ?? "local";
 ---
@@ -46,19 +60,29 @@ const build = process.env["GITHUB_SHA"] ?? "local";
     </noscript>
   </head>
   <body>
-    {/* In <body> so it follows every stylesheet, tokens.css included. */}
-    <style is:inline id="niway-neobrutalism" media="not all" set:html={neobrutalismCss}></style>
+    {/* In <body> so they follow every stylesheet, tokens.css included. */}
+    {
+      themes.map(({ id }) => (
+        <style
+          is:inline
+          data-niway-style={id}
+          media="not all"
+          set:html={sheets[`../lib/${id}.css`]}
+        />
+      ))
+    }
     <script is:inline>
       // Apply a stored style before the first paint.
       try {
-        if (localStorage.getItem("niway-style") === "neobrutalism") {
-          document.getElementById("niway-neobrutalism").media = "all";
+        const style = localStorage.getItem("niway-style");
+        for (const sheet of document.querySelectorAll("style[data-niway-style]")) {
+          if (sheet.dataset.niwayStyle === style) sheet.media = "all";
         }
       } catch {}
     </script>
-    <Shell path={Astro.url.pathname}>
+    <Shell path={Astro.url.pathname} wide={wide}>
       <ThemeSwitch slot="themeSwitch" client:load />
-      <StyleSwitch slot="styleSwitch" client:load />
+      <ThemeSelect slot="styleSwitch" client:load />
       <slot />
     </Shell>
   </body>

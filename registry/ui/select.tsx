@@ -12,13 +12,13 @@ import type { StyleXStyles } from "@stylexjs/stylex";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type * as React from "react";
 
-import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 import { popupStyles, usePopupLayer } from "@/lib/popup";
 
 const styles = stylex.create({
   trigger: {
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.fieldBackground,
     // Invalid comes from Base UI's `[data-invalid]` (set by <Field.Root invalid>)
     // and from an explicit `aria-invalid` prop. The attribute is doubled on
     // purpose: StyleX groups equal declarations into one priority layer, and
@@ -33,15 +33,15 @@ const styles = stylex.create({
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
     },
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.borderWidth,
+    borderWidth: layout.fieldBorderWidth,
     // An invalid trigger keeps its destructive border but must still show a
     // visible keyboard focus ring: focused invalid states use a stronger
     // destructive halo than the resting invalid shadow.
     boxShadow: {
       ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
-      default: null,
+      default: shadows.field,
       "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
@@ -78,7 +78,7 @@ const styles = stylex.create({
     width: "100%",
   },
   triggerDefault: {
-    height: 32,
+    height: layout.controlHeight,
   },
   triggerSm: {
     borderRadius: radius.sm,

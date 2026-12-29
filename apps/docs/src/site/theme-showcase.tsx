@@ -27,7 +27,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { layout } from "@/lib/tokens.stylex";
-import StyleSwitch from "./style-switch";
 
 const styles = stylex.create({
   stack: { display: "flex", flexDirection: "column", gap: layout.space4 },
@@ -36,12 +35,11 @@ const styles = stylex.create({
   heading: { font: "inherit", margin: 0 },
 });
 
-export default function NeobrutalismShowcase() {
+export default function ThemeShowcase() {
   const [saved, setSaved] = useState(0);
 
   return (
     <div {...stylex.props(styles.stack)}>
-      <StyleSwitch label="Try it on this site" />
       <Card style={styles.card}>
         <CardHeader>
           <CardTitle>
