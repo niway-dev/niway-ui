@@ -1,0 +1,34 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: input
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/input.tsx";
+import source from "@/demos/input.tsx?raw";
+
+<ComponentDoc name="input" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Input"
+  extend="Takes every native input attribute except className, and forwards them to Base UI Input."
+  rows={[
+    { name: "style", type: "StyleXStyles", description: "Overrides for the field box." },
+    { name: "aria-invalid", type: "boolean", description: "Draws the invalid border and halo. A wrapping Field with invalid sets it for you." },
+  ]}
+/>
+
+## Accessibility
+
+- Every input needs a name: a `Label` with `htmlFor`, a `FieldLabel` inside a `Field`, or
+  `aria-label`. A placeholder is not a label.
+- Link an error message with `aria-describedby`, or use `Field` with `FieldError`, which does it.
+- An invalid field keeps a visible focus state: the halo gets stronger when focused.
+- Base UI reference: [Input](https://base-ui.com/react/components/input).

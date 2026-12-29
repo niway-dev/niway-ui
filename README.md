@@ -4,7 +4,9 @@ StyleX + Base UI components for projects without Tailwind, distributed the
 shadcn way: the shadcn registry format and CLI are the distribution foundation.
 `shadcn add @niway/<name>` copies the source into your project, you own it, and
 nothing is imported from an npm library at runtime. Hosted at
-**https://ui.niway.dev** (namespace `@niway`), MIT licensed.
+**https://ui.niway.dev** (namespace `@niway`), MIT licensed. The same host is
+the documentation site: a live demo, usage code, props and accessibility notes
+for every component.
 
 It currently ships the step-02 template-critical set: `theme`, `tokens`,
 `popup` and `field-control` (lib), plus `button`, `input`, `textarea`, `label`,
@@ -22,6 +24,7 @@ overview is [docs/features/niway-ui-registry.md](docs/features/niway-ui-registry
 ```
 wrangler.jsonc                Cloudflare Worker `niway-ui`, static assets, custom domain
 public/_headers               CORS `*` for /r/*
+apps/docs/                    Astro documentation site; its build output is what the Worker serves
 registry.json                 shadcn registry manifest (namespace @niway)
 registry/tokens/src/          typed token source, generator and tests
 registry/tokens/out/          generated tokens.css + tokens.stylex.ts (committed)
@@ -34,6 +37,8 @@ scripts/registry-header.ts    version header format and content hash
 scripts/stamp-registry.ts     stamps version headers into public/r after shadcn build
 scripts/serve-registry.ts     local static server for public/r
 scripts/check-registry-host.ts  checks that a running host serves public/r as built
+scripts/install-registry-app.ts  shadcn add of every item into an app of this repo
+scripts/docs-pages.test.ts    fails when a component has no documentation page
 scripts/registry.test.ts      URL, manifest, dependency, header and changelog tests
 CHANGELOG.md                  per-item changelog
 docs/adr/                     architecture decision records
@@ -395,17 +400,48 @@ and `paddingBlock: 40`); `style={{ padding: 40 }}` on `DialogContent` works
 because the dialog sets `padding` itself. `margin` against the dialog footer's
 `marginInline` / `marginBottom` behaves the same way. See ADR 0001.
 
+## Documentation site
+
+`apps/docs` is a static Astro site served at `/`. It is a consumer like the
+playground: `shadcn add` installs the components into it (gitignored), and
+StyleX compiles them with the same Babel and PostCSS pair a consumer uses.
+`@vitejs/plugin-react` 6, which Astro 7 ships with Vite 8, no longer runs Babel,
+so `@rolldown/plugin-babel` does (`apps/docs/astro.config.mjs`). Keep
+`stylex.create` in `.ts` and `.tsx` files: the PostCSS plugin does not read
+`.astro` files.
+
+- A component page is `src/pages/components/<name>.mdx` plus its demo
+  `src/demos/<name>.tsx`. The page shows the demo's own source, so the code on
+  screen is the code that runs. A new `registry:ui` item needs both, and an
+  interaction in `e2e/demos.spec.ts`.
+- The guides are not written there. They are cut at build time from this README
+  ("Using the registry from a consumer", "Theming", "Updating", "Component
+  notes") and from ADR 0001 ("Decision", "Consequences"), by heading
+  (`src/site/guides-loader.ts`). Renaming one of those headings fails the build.
+
+```sh
+bun run registry:serve &      # the docs install from the local registry
+bun run docs:install
+bun run docs:dev              # http://localhost:4321
+bun run docs:build            # type-check, then apps/docs/dist
+bun run docs:e2e              # over wrangler dev; needs the build and Playwright's Chromium
+```
+
 ## Hosting and deploying
 
-The registry is served by the Cloudflare Worker `niway-ui` on the custom domain
-**https://ui.niway.dev**. It is assets-only (`wrangler.jsonc` publishes
-`public/`; no script runs): [`public/_headers`](public/_headers) sets
-`Access-Control-Allow-Origin: *` on `/r/*`, and Cloudflare serves `.json` files
-as `application/json` by itself. `workers.dev` is disabled. The docs site that
-will live at `/` can share the same Worker.
+The docs site and the registry are served by the Cloudflare Worker `niway-ui` on
+the custom domain **https://ui.niway.dev**. It is assets-only (`wrangler.jsonc`
+publishes `apps/docs/dist`; no script runs). Astro copies `public/` into that
+folder byte for byte, so the registry is at `/r/*`:
+[`public/_headers`](public/_headers) sets `Access-Control-Allow-Origin: *`
+there, and Cloudflare serves `.json` files as `application/json` by itself. A
+missing path answers an empty 404: a custom 404 page would also replace the
+answer for a missing registry item, which the shadcn CLI needs to be empty.
+`workers.dev` is disabled.
 
 CI deploys only on a push to `main`, in a `deploy` job that needs the full
-`verify` job to pass (`.github/workflows/ci.yml`). It skips a commit that is no
+`verify` job to pass (`.github/workflows/ci.yml`), and publishes the site that
+job built and tested. It skips a commit that is no
 longer the tip of `main`, and after deploying runs
 `scripts/check-registry-host.ts` against the live host. For it to run, add these
 repository secrets:
@@ -432,7 +468,7 @@ bun install
 bun run tokens:generate       # regenerate registry/tokens/out after token edits
 bun run registry:build        # shadcn build + version headers -> public/r
 bun run registry:serve        # serves public/r at http://localhost:4173/r/{name}.json
-bun run registry:dev          # serves the same paths via wrangler dev on :8787
+bun run registry:dev          # the built docs and registry via wrangler dev on :8787 (needs docs:build)
 bun run playground:install    # shadcn add the items into apps/playground (gitignored)
 bun run --cwd apps/playground dev
 ```
@@ -456,9 +492,11 @@ bun run lint && bunx oxfmt --check .
 bun run check-types
 bun run test
 bun run registry:build && git diff --exit-code public/r
-bun run registry:serve & bun run playground:install
+bun run registry:serve & bun run playground:install && bun run docs:install
 bun run --cwd apps/playground build
 bun run --cwd apps/playground e2e
+bun run docs:build
+bun run docs:e2e
 ```
 
 `apps/playground build` type-checks the consumer, builds the client, builds
@@ -466,7 +504,8 @@ the SSR bundle, pre-renders four SSR pages (closed, dialog open, select open,
 both open) and writes them into `dist/` for the hydration spec. `bun run test`
 runs the token, registry and component unit tests; the component tests render
 the registry sources themselves through the StyleX Babel plugin in jsdom. The
-served headers and bytes can be checked against the Worker configuration:
+served headers and bytes can be checked against the Worker configuration, after
+`bun run docs:build`:
 
 ```sh
 bun run registry:dev &

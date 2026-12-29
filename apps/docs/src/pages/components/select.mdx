@@ -1,0 +1,53 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: select
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/select.tsx";
+import source from "@/demos/select.tsx?raw";
+
+<ComponentDoc name="select" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Select"
+  extend="Base UI Select.Root."
+  rows={[
+    { name: "items", type: "Array<{ label, value }>", description: "Lets SelectValue show the label of the selected value." },
+    { name: "value", type: "Value", description: "Controlled value, with onValueChange. Use defaultValue for uncontrolled." },
+  ]}
+/>
+<Props
+  part="SelectTrigger"
+  rows={[
+    { name: "size", type: '"default" | "sm"', defaultValue: '"default"', description: "32px or 28px high." },
+    { name: "icon", type: "ReactNode", description: "Replaces the chevron." },
+    { name: "aria-invalid", type: "boolean", description: "Draws the invalid state." },
+  ]}
+/>
+<Props
+  part="SelectContent"
+  rows={[
+    { name: "alignItemWithTrigger", type: "boolean", defaultValue: "true", description: "Overlap the trigger so the selected item sits on it." },
+    { name: "side", type: '"top" | "bottom" | "left" | "right"', defaultValue: '"bottom"', description: "Preferred side when not aligned with the trigger." },
+    { name: "sideOffset", type: "number", defaultValue: "4", description: "Distance from the trigger in px." },
+    { name: "align", type: '"start" | "center" | "end"', defaultValue: '"center"', description: "Alignment along that side." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+  ]}
+/>
+<Props part="Other parts" extend="SelectValue (placeholder), SelectGroup, SelectLabel, SelectItem (value, disabled, indicatorIcon), SelectSeparator and the two scroll buttons." />
+
+## Accessibility
+
+- The trigger is a `combobox`. Name it with `aria-labelledby` or `aria-label`, as in the demo.
+- Arrow keys move through options, typing jumps to one, Enter selects, and Escape closes and returns
+  focus to the trigger.
+- The keyboard highlight can land on a disabled option, but it cannot be selected.
+- Base UI reference: [Select](https://base-ui.com/react/components/select).

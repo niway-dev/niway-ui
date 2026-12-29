@@ -19,6 +19,11 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      # Astro requires Node 22 or newer; do not depend on the runner's default.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -37,13 +42,6 @@ jobs:
           git add --intent-to-add public/r
           git diff --exit-code public/r
 
-      - name: Registry is served by the Worker config (wrangler dev)
-        run: |
-          bunx wrangler dev --port 8787 > /tmp/wrangler-dev.log 2>&1 &
-          server=$!
-          bun scripts/check-registry-host.ts http://127.0.0.1:8787 || { cat /tmp/wrangler-dev.log; exit 1; }
-          kill "$server"
-
       - name: Serve registry
         run: |
           bun run registry:serve &
@@ -54,12 +52,12 @@ jobs:
           echo "registry server did not start" >&2
           exit 1
 
-      - name: Install items into the playground (shadcn add, no Tailwind)
-        run: bun run playground:install
+      - name: Install items into the playground and the docs (shadcn add, no Tailwind)
+        run: bun run playground:install && bun run docs:install
 
       - name: Installed files carry their version header
         run: |
-          missing=$(grep -rLF '/* niway-ui ' apps/playground/src/components/ui apps/playground/src/lib || true)
+          missing=$(grep -rLF '/* niway-ui ' apps/{playground,docs}/src/components/ui apps/{playground,docs}/src/lib || true)
           if [ -n "$missing" ]; then
             echo "installed without a version header:" >&2
             echo "$missing" >&2
@@ -68,6 +66,16 @@ jobs:
 
       - name: Build the playground (type-check, client, SSR, pre-render)
         run: bun run --cwd apps/playground build
+
+      - name: Build the docs site (type-check, static pages)
+        run: bun run docs:build
+
+      - name: Registry is served by the Worker config (wrangler dev)
+        run: |
+          bunx wrangler dev --port 8787 > /tmp/wrangler-dev.log 2>&1 &
+          server=$!
+          bun scripts/check-registry-host.ts http://127.0.0.1:8787 || { cat /tmp/wrangler-dev.log; exit 1; }
+          kill "$server"
 
       - name: Install Playwright browser
         run: bunx playwright install --with-deps chromium
@@ -78,8 +86,21 @@ jobs:
         # behavioural specs only.
         run: bun run --cwd apps/playground e2e
 
+      - name: Docs end-to-end tests (every page, demos, axe, over wrangler dev)
+        run: bun run docs:e2e
+
+      # What `deploy` publishes is the very build the steps above checked.
+      - name: Keep the built site for the deploy job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: apps/docs/dist
+          if-no-files-found: error
+          retention-days: 7
+
   deploy:
-    name: Deploy registry to https://ui.niway.dev
+    name: Deploy docs and registry to https://ui.niway.dev
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -96,7 +117,7 @@ jobs:
       - name: Skip without Cloudflare credentials
         if: env.HAS_CLOUDFLARE_CREDENTIALS != 'true'
         run: |
-          message="Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy the registry to https://ui.niway.dev."
+          message="Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy the docs and registry to https://ui.niway.dev."
           echo "::warning title=Deploy skipped::$message"
           printf '### Deploy skipped\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
 
@@ -107,6 +128,11 @@ jobs:
         if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
         with:
           bun-version: 1.4.5
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
+        with:
+          node-version: 24
 
       - name: Install dependencies
         if: env.HAS_CLOUDFLARE_CREDENTIALS == 'true'
@@ -128,7 +154,15 @@ jobs:
             echo "::notice title=Deploy skipped::main is at $tip; not deploying the older $GITHUB_SHA."
           fi
 
-      # `public/` is committed and `verify` proved it matches a fresh build.
+      # The docs site with `public/` (registry and headers) copied into it, as
+      # `verify` built and tested it.
+      - name: Fetch the built site
+        if: steps.tip.outputs.current == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: apps/docs/dist
+
       - name: Deploy with Wrangler
         if: steps.tip.outputs.current == 'true'
         env:
@@ -139,3 +173,7 @@ jobs:
       - name: Verify the deployed registry
         if: steps.tip.outputs.current == 'true'
         run: bun scripts/check-registry-host.ts https://ui.niway.dev
+
+      - name: Verify the deployed docs
+        if: steps.tip.outputs.current == 'true'
+        run: curl -sfS --retry 5 --retry-all-errors https://ui.niway.dev/ | grep -q '<h1>niway-ui</h1>'

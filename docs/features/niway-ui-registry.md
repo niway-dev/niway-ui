@@ -9,6 +9,7 @@ paths:
   - wrangler.jsonc
   - scripts
   - apps/playground
+  - apps/docs
   - .github/workflows/ci.yml
   - CHANGELOG.md
 ---
@@ -21,7 +22,9 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `b
 `textarea`, `label`, `field`, `checkbox`, `dialog`, `select`, `dropdown-menu`, `toast`, `badge`,
 `card`, `spinner`, `skeleton`, `table`, `separator` and `empty`. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
-repository secrets exist, and until then the deploy job skips with a warning.
+repository secrets exist, and until then the deploy job skips with a warning. The same host
+serves the documentation site: a home page, four guides and one page per component with a live
+demo, the install command, the demo's source, props and accessibility notes.
 
 ## How it works
 
@@ -37,9 +40,14 @@ repository secrets exist, and until then the deploy job skips with a warning.
    copies with the StyleX Babel and PostCSS plugins, and runs Playwright, axe and SSR checks
    (hydration against the development React build, which alone reports mismatches). Component
    unit tests (`registry/ui/*.test.tsx`) run in Vitest against the registry sources.
-5. An assets-only Cloudflare Worker serves `public/`; `public/_headers` adds CORS. CI deploys
-   only the tip of `main`. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte:
-   CI runs it on `wrangler dev`, the deploy job on the live host.
+5. `apps/docs` (Astro, static output, MDX, React islands for the demos) installs every item
+   with the CLI and compiles it with StyleX: `@rolldown/plugin-babel` for the class names,
+   PostCSS for the CSS. Guides are cut from the README and ADR 0001 by heading at build time.
+6. An assets-only Cloudflare Worker serves `apps/docs/dist`, into which Astro copies `public/`;
+   `public/_headers` adds CORS. CI deploys the build that `verify` tested, only for the tip of
+   `main`. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte
+   and checks that a missing item is an empty 404: CI runs it on `wrangler dev`, the deploy job
+   on the live host.
 
 ## Decisions
 
@@ -63,11 +71,21 @@ repository secrets exist, and until then the deploy job skips with a warning.
   ones). _Reopen when:_ the CLI offers a three-way update. Detail:
   `docs/adr/0003-distribution-and-update.md`.
 
+- **The docs site is Astro with no documentation theme**, and consumes the registry like any
+  project, so every page runs the code a consumer receives. _Rejected:_ Starlight and Fumadocs
+  (their own styling system beside StyleX) and importing `registry/ui` directly (would not show
+  that the installed copies work). _Reopen when:_ the site needs search or versioned docs.
+- **Docs and registry share one Worker and one build**, so there is one deploy and one host.
+  _Rejected:_ a second Worker for docs. _Reopen when:_ docs need their own release cadence.
+
 ## Contracts
 
 - Every component must work from CLI-installed copies in a project with no Tailwind.
 - Components import no router, i18n or app code; overrides go through `style?: StyleXStyles`.
-- Item dependencies are caret ranges from the tested versions, matching the playground's.
+- Item dependencies are caret ranges from the tested versions, matching the playground's and
+  the docs app's.
+- Every `registry:ui` item has a docs page and demo (`scripts/docs-pages.test.ts`), and every
+  docs page is axe clean in light and dark.
 - `public/r/` is committed, with no file for an unlisted item; CI fails when it differs from a fresh `bun run registry:build`, or
   when an installed file lacks its version header. A content change gets a `CHANGELOG.md` line.
 - Accessibility: every text pair and the destructive label clear 4.5:1, and `ring` clears 3:1
@@ -80,6 +98,11 @@ repository secrets exist, and until then the deploy job skips with a warning.
 
 ## Gotchas
 
+- StyleX in Astro: keep `stylex.create` out of `.astro` files (PostCSS cannot read them), and
+  `@vitejs/plugin-react` 6 runs no Babel, so the StyleX pass is `@rolldown/plugin-babel`.
+- No `not_found_handling` in `wrangler.jsonc`: a 404 page would replace the empty 404 of a
+  missing registry item.
+- Renaming a README or ADR 0001 heading that the guides use fails the docs build.
 - `components.json` needs a stub `tailwind` block, or `shadcn add` runs `init` and exits.
 - Never set `Content-Type` in `_headers`: it labels the empty 404 as JSON and `shadcn add` fails
   to parse it instead of saying "not found".

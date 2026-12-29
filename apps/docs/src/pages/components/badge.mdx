@@ -1,0 +1,32 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: badge
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/badge.tsx";
+import source from "@/demos/badge.tsx?raw";
+
+<ComponentDoc name="badge" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Badge"
+  extend="Takes the attributes of a span except className."
+  rows={[
+    { name: "variant", type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"', defaultValue: '"default"', description: "Visual style." },
+    { name: "render", type: "ReactElement | function", description: "Render another element, for example a link." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+
+## Accessibility
+
+- A badge is plain text with no role. Make its wording carry the meaning; do not rely on colour.
+- For a clickable badge use `render={<a />}`, so it is focusable and announced as a link.

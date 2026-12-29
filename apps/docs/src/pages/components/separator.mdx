@@ -1,0 +1,31 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: separator
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/separator.tsx";
+import source from "@/demos/separator.tsx?raw";
+
+<ComponentDoc name="separator" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Separator"
+  extend="Takes the props of Base UI Separator except className."
+  rows={[
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "A vertical separator stretches to the height of its flex row." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+
+## Accessibility
+
+- It has `role="separator"` and `aria-orientation`, so screen readers announce the division.
+- Base UI reference: [Separator](https://base-ui.com/react/components/separator).

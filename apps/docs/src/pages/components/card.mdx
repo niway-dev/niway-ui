@@ -1,0 +1,31 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: card
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/card.tsx";
+import source from "@/demos/card.tsx?raw";
+
+<ComponentDoc name="card" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Card and its parts"
+  extend="Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent and CardFooter are divs."
+  rows={[
+    { name: "style", type: "StyleXStyles", description: "Overrides, on every part." },
+  ]}
+/>
+
+## Accessibility
+
+- The parts are plain `div`s with no landmark or heading semantics.
+- If the card belongs in the heading outline, put a heading element inside `CardTitle` and reset
+  its margin and font, as in the demo.

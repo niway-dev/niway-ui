@@ -1,0 +1,55 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: dropdown-menu
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/dropdown-menu.tsx";
+import source from "@/demos/dropdown-menu.tsx?raw";
+
+<ComponentDoc name="dropdown-menu" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="DropdownMenu"
+  extend="Base UI Menu.Root."
+  rows={[
+    { name: "open", type: "boolean", description: "Controlled state, with onOpenChange. Use defaultOpen for uncontrolled." },
+  ]}
+/>
+<Props
+  part="DropdownMenuContent"
+  rows={[
+    { name: "side", type: '"top" | "bottom" | "left" | "right"', defaultValue: '"bottom"', description: "Preferred side of the trigger." },
+    { name: "align", type: '"start" | "center" | "end"', defaultValue: '"center"', description: "Alignment along that side." },
+    { name: "sideOffset", type: "number", defaultValue: "4", description: "Distance from the trigger in px." },
+    { name: "alignOffset", type: "number", defaultValue: "0", description: "Shift along the side in px." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides. A maxHeight keeps the list scrolling." },
+  ]}
+/>
+<Props
+  part="DropdownMenuItem"
+  rows={[
+    { name: "variant", type: '"default" | "destructive"', defaultValue: '"default"', description: "destructive colours the row." },
+    { name: "inset", type: "boolean", defaultValue: "false", description: "Extra start padding, to line up with rows that have an indicator." },
+    { name: "disabled", type: "boolean", description: "Cannot be activated." },
+    { name: "onClick", type: "function", description: "Runs on click or Enter, then the menu closes." },
+  ]}
+/>
+<Props part="Other parts" extend="DropdownMenuTrigger (takes render), Group, Label, Separator, Shortcut, CheckboxItem (checked, onCheckedChange), RadioGroup (value, onValueChange), RadioItem (value), Sub, SubTrigger and SubContent." />
+
+## Accessibility
+
+- The trigger has `aria-haspopup` and `aria-expanded`. Enter, Space or a click opens the menu.
+- Arrow keys move between rows, typing jumps to a row, the right arrow opens a submenu, and Escape
+  closes and returns focus to the trigger.
+- Checkbox and radio rows expose `menuitemcheckbox` and `menuitemradio` with their state.
+- A `DropdownMenuLabel` inside a group or radio group names that group.
+- Base UI reference: [Menu](https://base-ui.com/react/components/menu).

@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import { guides } from "@/site/nav";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("guides");
+  return guides.map((guide) => {
+    const entry = entries.find((candidate) => candidate.id === guide.id);
+    if (!entry) throw new Error(`no guide source for "${guide.id}"`);
+    return { params: { guide: guide.id }, props: { entry, title: guide.title } };
+  });
+}
+
+const { entry, title } = Astro.props;
+const { Content } = await render(entry);
+const description = String(entry.data.description);
+---
+
+<Base title={`${title} · niway-ui`} description={description}>
+  <article class="prose">
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <Content />
+  </article>
+</Base>

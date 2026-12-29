@@ -1,0 +1,16 @@
+---
+/* Layout of the MDX pages in pages/components. Title and description come from registry.json. */
+import { itemByName } from "@/site/registry";
+import Base from "./Base.astro";
+
+const { name } = Astro.props.frontmatter;
+const item = itemByName(name);
+---
+
+<Base title={`${item.title} · niway-ui`} description={item.description}>
+  <article class="prose">
+    <h1>{item.title}</h1>
+    <p>{item.description}</p>
+    <slot />
+  </article>
+</Base>

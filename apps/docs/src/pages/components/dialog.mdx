@@ -1,0 +1,53 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: dialog
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/dialog.tsx";
+import source from "@/demos/dialog.tsx?raw";
+
+<ComponentDoc name="dialog" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Dialog"
+  extend="Base UI Dialog.Root."
+  rows={[
+    { name: "open", type: "boolean", description: "Controlled state, with onOpenChange. Use defaultOpen for uncontrolled." },
+  ]}
+/>
+<Props
+  part="DialogContent"
+  extend="Renders the portal, the backdrop and the popup."
+  rows={[
+    { name: "showCloseButton", type: "boolean", defaultValue: "true", description: "The close button in the corner." },
+    { name: "closeLabel", type: "string", defaultValue: '"Close"', description: "Its accessible name." },
+    { name: "closeIcon", type: "ReactNode", description: "Replaces the X icon." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="DialogFooter"
+  rows={[
+    { name: "showCloseButton", type: "boolean", defaultValue: "false", description: "Adds an outline close button." },
+    { name: "closeLabel", type: "string", defaultValue: '"Close"', description: "Its text." },
+  ]}
+/>
+<Props part="Other parts" extend="DialogTrigger and DialogClose take render. DialogHeader, DialogTitle, DialogDescription, DialogOverlay and DialogPortal complete the set." />
+
+## Accessibility
+
+- Focus moves into the dialog, stays there while it is open, and returns to whatever opened it,
+  including a menu's button.
+- Escape or a click on the backdrop closes it.
+- `DialogTitle` names the dialog and `DialogDescription` describes it. Always render a title.
+- A `Select` or `DropdownMenu` opened inside draws above the dialog.
+- Base UI reference: [Dialog](https://base-ui.com/react/components/dialog).

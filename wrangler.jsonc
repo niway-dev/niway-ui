@@ -1,11 +1,13 @@
 {
-  // Assets-only Worker: no script runs, `public/_headers` sets the /r/* headers.
+  // Assets-only Worker: no script runs. The assets are the built docs site, into which Astro copies
+  // `public/` (the registry under r/ and `_headers`, which sets the /r/* headers).
+  // No `not_found_handling`: a missing registry item must stay a plain, empty 404.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "niway-ui",
   "compatibility_date": "2026-07-11",
   "workers_dev": false,
   "assets": {
-    "directory": "./public",
+    "directory": "./apps/docs/dist",
   },
   "routes": [
     {

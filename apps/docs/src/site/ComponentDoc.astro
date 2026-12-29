@@ -1,0 +1,55 @@
+---
+/*
+ * The top of a component page: the live demo (the slot), the install command and
+ * the demo's own source, so the code shown is the code that runs.
+ */
+import { Code } from "astro:components";
+import { DemoFrame } from "./demo-frame";
+import { cli, installedPaths, itemByName } from "./registry";
+import { codeThemes } from "./code-themes";
+
+interface Props {
+  name: string;
+  source: string;
+}
+
+const { name, source } = Astro.props;
+const item = itemByName(name);
+const needs = item.registryDependencies ?? [];
+---
+
+<DemoFrame>
+  <slot />
+</DemoFrame>
+
+<h2 id="installation">Installation</h2>
+<Code code={`${cli} add @niway/${name}`} lang="sh" themes={codeThemes} defaultColor={false} />
+<p>
+  First time? Follow the <a href="/docs/installation/">installation guide</a>. This writes{" "}
+  {
+    installedPaths(item).map((path, index) => (
+      <>
+        {index > 0 && ", "}
+        <code>{path}</code>
+      </>
+    ))
+  }
+  {
+    needs.length > 0 && (
+      <>
+        {" "}
+        and pulls in{" "}
+        {needs.map((dependency, index) => (
+          <>
+            {index > 0 && ", "}
+            <code>{dependency}</code>
+          </>
+        ))}
+      </>
+    )
+  }.
+</p>
+
+<h2 id="usage">Usage</h2>
+<p>This is the source of the demo above.</p>
+<Code code={source.trimEnd()} lang="tsx" themes={codeThemes} defaultColor={false} />

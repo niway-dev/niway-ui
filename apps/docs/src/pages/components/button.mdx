@@ -1,0 +1,41 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: button
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/button.tsx";
+import source from "@/demos/button.tsx?raw";
+
+<ComponentDoc name="button" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Button"
+  extend="Also takes every native button attribute except className. Built on Base UI useRender."
+  rows={[
+    { name: "variant", type: '"default" | "secondary" | "outline" | "ghost" | "destructive" | "link"', defaultValue: '"default"', description: "Visual style." },
+    { name: "size", type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"', defaultValue: '"default"', description: "Height and padding. The icon sizes are square." },
+    { name: "type", type: '"button" | "submit" | "reset"', defaultValue: '"button"', description: "A button in a form does not submit it unless you ask." },
+    { name: "render", type: "ReactElement | function", description: "Render another element or component with the button's styles, for example a link or a DialogTrigger." },
+    { name: "nativeButton", type: "boolean", description: "Whether the rendered element is a real button. Defaults to false only for an intrinsic element such as <a>. Pass false for a component that renders a link." },
+    { name: "focusableWhenDisabled", type: "boolean", defaultValue: "false", description: "Keep a disabled non-native button in the tab order." },
+    { name: "style", type: "StyleXStyles", description: "Overrides. Use paddingInline and paddingBlock, not padding." },
+  ]}
+/>
+
+## Accessibility
+
+- Give an icon-only button a name with `aria-label`, and hide the icon with `aria-hidden`.
+- Keyboard focus draws an outline in the `--ring` colour.
+- A disabled native button is removed from the tab order by the browser.
+- A disabled link rendered through `render={<a />}` loses its `href` and gets `aria-disabled="true"`.
+- A non-native render that is not a link, such as a `div`, gets no button role and no Enter or Space
+  handling. Render a button or a link.
+- Base UI reference: [Button](https://base-ui.com/react/components/button).

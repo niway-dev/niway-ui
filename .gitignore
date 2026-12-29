@@ -18,3 +18,11 @@ apps/playground/blob-report
 # so every test runs against what a consumer actually gets.
 apps/playground/src/lib
 apps/playground/src/components/ui
+
+# Docs app: build output, Astro cache and registry items installed by shadcn
+apps/docs/.astro
+apps/docs/src/lib
+apps/docs/src/components/ui
+apps/docs/test-results
+apps/docs/playwright-report
+apps/docs/blob-report
