@@ -45,6 +45,7 @@ const styles = stylex.create({
     width: "100%",
   },
   title: {
+    color: "var(--alert-title, inherit)",
     fontFamily: typography.fontTitle,
     letterSpacing: typography.titleLetterSpacing,
     textTransform: typography.titleTransform,
@@ -52,10 +53,12 @@ const styles = stylex.create({
     gridColumnStart: "var(--alert-text-column)",
   },
   description: {
+    color: "var(--alert-text, inherit)",
     gridColumnStart: "var(--alert-text-column)",
     textWrap: "pretty",
   },
   action: {
+    color: "var(--alert-text, inherit)",
     display: "flex",
     flexWrap: "wrap",
     gap: layout.space2,
@@ -64,15 +67,57 @@ const styles = stylex.create({
   },
 });
 
+/** How far the hard shadow of a theme that has one reaches; none by default. */
+const offset = `${layout.alertShadowOffset} ${layout.alertShadowOffset} 0`;
+const tint = (tone: string) => `color-mix(in oklab, ${tone} ${layout.alertTint}, ${colors.card})`;
+const edge = (tone: string) =>
+  `color-mix(in oklab, ${tone} ${layout.alertBorderTint}, transparent)`;
+
+/*
+ * The icon carries the tone in every variant. It is the caller's own svg, so it
+ * can only inherit: an alert with an icon takes the tone as its colour, and the
+ * title, description and action set theirs back. `success`, `warning` and `info`
+ * keep their text in the card colour, because a tone is not held to the contrast
+ * that text needs; `destructive` is.
+ */
+const toned = (tone: string) => ({ ":has(> svg)": tone, default: colors.cardForeground });
+
 const variants = stylex.create({
   default: {
     backgroundColor: colors.card,
     borderColor: colors.border,
+    boxShadow: `${offset} ${colors.border}`,
     color: colors.cardForeground,
   },
+  info: {
+    "--alert-text": colors.cardForeground,
+    "--alert-title": colors.cardForeground,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    boxShadow: `${offset} ${colors.border}`,
+    color: toned(colors.info),
+  },
+  success: {
+    "--alert-text": colors.cardForeground,
+    "--alert-title": colors.alertSuccessTitle,
+    backgroundColor: tint(colors.success),
+    borderColor: edge(colors.success),
+    boxShadow: `${offset} ${edge(colors.success)}`,
+    color: toned(colors.success),
+  },
+  warning: {
+    "--alert-text": colors.cardForeground,
+    "--alert-title": colors.cardForeground,
+    backgroundColor: colors.alertWarningBackground,
+    borderColor: colors.alertWarningBorder,
+    boxShadow: `${offset} ${colors.alertWarningBorder}`,
+    color: toned(colors.warning),
+  },
   destructive: {
-    backgroundColor: `color-mix(in oklab, ${colors.destructive} 6%, ${colors.card})`,
-    borderColor: `color-mix(in oklab, ${colors.destructive} 40%, transparent)`,
+    "--alert-text": colors.alertDestructiveText,
+    backgroundColor: tint(colors.destructive),
+    borderColor: edge(colors.destructive),
+    boxShadow: `${offset} ${edge(colors.destructive)}`,
     color: colors.destructive,
   },
 });

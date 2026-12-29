@@ -1,0 +1,37 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: progress
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/progress.tsx";
+import source from "@/demos/progress.tsx?raw";
+
+<ComponentDoc name="progress" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Progress"
+  extend="Takes the props of Base UI Progress.Root except className."
+  rows={[
+    { name: "value", type: "number | null", description: "How far the task has come; null when the length is unknown." },
+    { name: "min", type: "number", defaultValue: "0", description: "The value at the start." },
+    { name: "max", type: "number", defaultValue: "100", description: "The value at the end." },
+    { name: "format", type: "Intl.NumberFormatOptions", description: "How ProgressValue writes the value." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Other parts" extend="ProgressLabel and ProgressValue, placed above the bar." />
+
+## Accessibility
+
+- It has the `progressbar` role. Name it with a `ProgressLabel` or with `aria-label`.
+- With reduced motion the indeterminate bar is still.
+- In forced colors the bar keeps an outline and a filled part.
+- Base UI reference: [Progress](https://base-ui.com/react/components/progress).

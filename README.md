@@ -13,7 +13,8 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
 `button`, `input`, `textarea`, `label`, `field`, `checkbox`, `switch`,
 `select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
-`tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty` and `chart`, plus
+`tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`, `chart`,
+`drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and `pagination`, plus
 nine more themes (`theme-neobrutalism`, `theme-glacier` and the others under
 Theming), all proven in a Vite + React project with
 **no Tailwind**. The decisions behind it are recorded
@@ -235,7 +236,9 @@ bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @ni
   @niway/dropdown-menu @niway/toast @niway/badge @niway/card @niway/spinner \
   @niway/skeleton @niway/table @niway/separator @niway/empty @niway/switch \
   @niway/popover @niway/tooltip @niway/combobox @niway/sheet @niway/alert-dialog \
-  @niway/alert @niway/avatar @niway/accordion @niway/tabs @niway/chart --yes
+  @niway/alert @niway/avatar @niway/accordion @niway/tabs @niway/chart \
+  @niway/drawer @niway/drawer-select @niway/progress @niway/breadcrumb @niway/steps \
+  @niway/pagination --yes
 ```
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
@@ -295,6 +298,12 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/accordion`          | `src/components/ui/accordion.tsx`                                                       |
 | `@niway/tabs`               | `src/components/ui/tabs.tsx`                                                            |
 | `@niway/chart`              | `src/components/ui/chart.tsx`                                                           |
+| `@niway/drawer`             | `src/components/ui/drawer.tsx`                                                          |
+| `@niway/drawer-select`      | `src/components/ui/drawer-select.tsx`                                                   |
+| `@niway/progress`           | `src/components/ui/progress.tsx`                                                        |
+| `@niway/breadcrumb`         | `src/components/ui/breadcrumb.tsx`                                                      |
+| `@niway/steps`              | `src/components/ui/steps.tsx`                                                           |
+| `@niway/pagination`         | `src/components/ui/pagination.tsx`                                                      |
 | `@niway/theme-neobrutalism` | `src/lib/neobrutalism.css` (a theme, see Theming; not part of the command above)        |
 | `@niway/theme-glacier`      | `src/lib/glacier.css` (a theme, see Theming; not part of the command above)             |
 | `@niway/theme-kaipu`        | `src/lib/kaipu.css` (a theme, see Theming; not part of the command above)               |
@@ -369,8 +378,11 @@ forms; a shift is one length, applied down and right), `--shadow-card`, `--switc
 `--chart-stroke-width`, the title face and case (`--font-title`, `--title-*`),
 the case of buttons, badges and tabs (`--label-*`), `--radius-button`,
 `--radius-field`, `--control-height`, `--press-scale`, the card outline
-(`--card-border-*`), the text field (`--field-*`), `--surface-filter` and the
-page backdrop (`--background-image`, `--background-size`). Each one unset gives the default look, so a
+(`--card-border-*`), the text field (`--field-*`), `--surface-filter`, the
+page backdrop (`--background-image`, `--background-size`), the tabs (`--tabs-*`),
+the chosen option (`--option-*`), inner lines (`--divider-*`), the status colours
+(`--info`, `--success`, `--warning`) and the parts of one component (`--alert-*`,
+`--table-*`, `--chip-*`, `--toast-*`, `--progress-*`, `--step-*`, `--empty-*`). Each one unset gives the default look, so a
 `tokens.css` installed earlier keeps working. The
 [theme page](https://ui.niway.dev/themes/neobrutalism/) lists every fallback.
 
@@ -476,6 +488,10 @@ same `Field`.
 `Sheet` and `AlertDialog` are built on the `dialog` item, which the CLI installs
 with them: a change to `dialog.tsx` reaches both. `AlertDialogAction` does not
 close the dialog by itself; control `open` and close it when the work is done.
+
+`Drawer` is a separate item on Base UI's Drawer, because it closes by dragging;
+`Sheet` stays a side panel on Dialog. `DrawerSelect` measures the screen after
+mount: a server render always holds the popup trigger, which looks the same.
 
 A `Tooltip` is visual only, so give its trigger an accessible name, and wrap the
 app in one `<TooltipProvider>` so neighbouring tooltips open without a delay.

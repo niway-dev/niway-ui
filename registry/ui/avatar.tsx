@@ -15,11 +15,15 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import type * as React from "react";
 
-import { colors, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   root: {
+    borderColor: colors.border,
     borderRadius: radius.full,
+    borderStyle: "solid",
+    borderWidth: layout.avatarBorderWidth,
+    boxSizing: "border-box",
     boxShadow: "var(--avatar-ring, none)",
     display: "inline-flex",
     flexShrink: 0,

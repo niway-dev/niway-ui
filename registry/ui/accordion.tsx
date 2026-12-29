@@ -25,11 +25,11 @@ const styles = stylex.create({
     width: "100%",
   },
   item: {
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.dividerColor,
     borderBottomStyle: "solid",
     borderBottomWidth: {
       ":last-child": 0,
-      default: layout.borderWidth,
+      default: layout.dividerWidth,
     },
   },
   header: {

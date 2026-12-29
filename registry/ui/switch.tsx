@@ -19,7 +19,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
-import { colors, layout, motion, radius } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   root: {
@@ -61,7 +61,7 @@ const styles = stylex.create({
     borderWidth: layout.borderWidth,
     boxShadow: {
       ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
-      default: null,
+      default: shadows.switch,
       "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
       "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
@@ -102,7 +102,7 @@ const styles = stylex.create({
   thumb: {
     backgroundColor: {
       "[data-checked]": colors.primaryForeground,
-      default: colors.mutedForeground,
+      default: colors.switchThumb,
       "@media (forced-colors: active)": {
         "[data-checked]": "HighlightText",
         "[data-disabled][data-disabled]": "GrayText",

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "title": "Pagination",
+  "description": "Previous, next and page controls made of Button, as buttons or links.",
+  "dependencies": [
+    "@stylexjs/stylex@^0.19.2",
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@niway/tokens",
+    "@niway/button"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/pagination.tsx",
+      "content": "/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n *\n * Page controls made of Button. They are buttons by default, for a list kept in\n * state; pass `render={<a href=\"?page=2\" />}` when a page has its own address.\n */\n\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\nimport { ChevronLeftIcon, ChevronRightIcon } from \"lucide-react\";\nimport type * as React from \"react\";\n\nimport { Button, type ButtonProps } from \"@/components/ui/button\";\nimport { colors, layout, typography } from \"@/lib/tokens.stylex\";\n/* niway-ui pagination @ 3fa9aa899c59 */\n\nconst styles = stylex.create({\n  list: {\n    alignItems: \"center\",\n    display: \"flex\",\n    flexWrap: \"wrap\",\n    fontFamily: typography.fontSans,\n    gap: layout.space2,\n    listStyle: \"none\",\n    margin: 0,\n    padding: 0,\n  },\n  page: { fontVariantNumeric: \"tabular-nums\" },\n  ellipsis: {\n    color: colors.mutedForeground,\n    display: \"inline-flex\",\n    justifyContent: \"center\",\n    minWidth: 24,\n    userSelect: \"none\",\n  },\n});\n\ntype Styled<Props> = Omit<Props, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nexport type PaginationProps = Styled<React.ComponentProps<\"nav\">>;\n\nconst Pagination = ({ style, ...props }: PaginationProps) => (\n  <nav aria-label=\"Pagination\" data-slot=\"pagination\" {...stylex.props(style)} {...props} />\n);\n\nexport type PaginationContentProps = Styled<React.ComponentProps<\"ul\">>;\n\nconst PaginationContent = ({ style, ...props }: PaginationContentProps) => (\n  <ul data-slot=\"pagination-content\" {...stylex.props(styles.list, style)} {...props} />\n);\n\nexport type PaginationItemProps = Styled<React.ComponentProps<\"li\">>;\n\nconst PaginationItem = ({ style, ...props }: PaginationItemProps) => (\n  <li data-slot=\"pagination-item\" {...stylex.props(style)} {...props} />\n);\n\nexport type PaginationPageProps = Omit<ButtonProps, \"variant\"> & {\n  /** The page being shown. */\n  current?: boolean;\n};\n\nconst PaginationPage = ({ current = false, style, ...props }: PaginationPageProps) => (\n  <Button\n    aria-current={current ? \"page\" : undefined}\n    data-slot=\"pagination-page\"\n    size=\"icon-lg\"\n    style={[styles.page, style]}\n    variant={current ? \"default\" : \"outline\"}\n    {...props}\n  />\n);\n\nexport type PaginationPreviousProps = Omit<ButtonProps, \"variant\">;\n\nconst PaginationPrevious = (props: PaginationPreviousProps) => (\n  <Button\n    aria-label=\"Previous page\"\n    data-slot=\"pagination-previous\"\n    size=\"icon-lg\"\n    variant=\"outline\"\n    {...props}\n  >\n    {props.children ?? <ChevronLeftIcon size={18} aria-hidden=\"true\" />}\n  </Button>\n);\n\nexport type PaginationNextProps = Omit<ButtonProps, \"variant\">;\n\nconst PaginationNext = (props: PaginationNextProps) => (\n  <Button\n    aria-label=\"Next page\"\n    data-slot=\"pagination-next\"\n    size=\"icon-lg\"\n    variant=\"outline\"\n    {...props}\n  >\n    {props.children ?? <ChevronRightIcon size={18} aria-hidden=\"true\" />}\n  </Button>\n);\n\nexport type PaginationEllipsisProps = Styled<React.ComponentProps<\"li\">>;\n\n/** The pages left out, as its own list item. */\nconst PaginationEllipsis = ({ style, ...props }: PaginationEllipsisProps) => (\n  <li\n    aria-hidden=\"true\"\n    data-slot=\"pagination-ellipsis\"\n    role=\"presentation\"\n    {...stylex.props(styles.ellipsis, style)}\n    {...props}\n  >\n    …\n  </li>\n);\n\nexport {\n  Pagination,\n  PaginationContent,\n  PaginationEllipsis,\n  PaginationItem,\n  PaginationNext,\n  PaginationPage,\n  PaginationPrevious,\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/pagination.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

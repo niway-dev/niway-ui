@@ -9,6 +9,12 @@ import * as stylex from "@stylexjs/stylex";
 export const colors = stylex.defineConsts({
   accent: "var(--accent)",
   accentForeground: "var(--accent-foreground)",
+  alertDestructiveText: "var(--alert-destructive-text, var(--destructive))",
+  alertSuccessTitle: "var(--alert-success-title, var(--card-foreground))",
+  alertWarningBackground:
+    "var(--alert-warning-background, color-mix(in oklab, var(--warning, var(--chart-3)) var(--alert-tint, 6%), var(--card)))",
+  alertWarningBorder:
+    "var(--alert-warning-border, color-mix(in oklab, var(--warning, var(--chart-3)) var(--alert-border-tint, 40%), transparent))",
   background: "var(--background)",
   border: "var(--border)",
   card: "var(--card)",
@@ -18,13 +24,28 @@ export const colors = stylex.defineConsts({
   chart3: "var(--chart-3)",
   chart4: "var(--chart-4)",
   chart5: "var(--chart-5)",
+  chipBackground: "var(--chip-background, var(--secondary))",
+  chipForeground: "var(--chip-foreground, var(--secondary-foreground))",
   destructive: "var(--destructive)",
+  destructiveFill:
+    "var(--destructive-fill, color-mix(in oklab, var(--destructive) 10%, transparent))",
+  destructiveFillForeground: "var(--destructive-fill-foreground, var(--destructive))",
+  destructiveFillHover:
+    "var(--destructive-fill-hover, color-mix(in oklab, var(--destructive) 18%, transparent))",
+  dividerColor: "var(--divider-color, var(--border))",
+  emptyBackground: "var(--empty-background, transparent)",
   fieldBackground: "var(--field-background, var(--background))",
   filledBorder: "var(--filled-border, transparent)",
   foreground: "var(--foreground)",
+  info: "var(--info, var(--chart-1))",
   input: "var(--input)",
   muted: "var(--muted)",
   mutedForeground: "var(--muted-foreground)",
+  optionIndicator: "var(--option-indicator, var(--primary-text, var(--primary)))",
+  optionSelectedBackground: "var(--option-selected-background, transparent)",
+  optionSelectedForeground: "var(--option-selected-foreground, var(--popover-foreground))",
+  optionSelectedHighlight: "var(--option-selected-highlight, var(--accent))",
+  optionSelectedHighlightForeground: "var(--option-selected-foreground, var(--accent-foreground))",
   overlay: "var(--overlay)",
   popover: "var(--popover)",
   popoverForeground: "var(--popover-foreground)",
@@ -33,10 +54,32 @@ export const colors = stylex.defineConsts({
   primaryForeground: "var(--primary-foreground)",
   primaryOutline: "var(--primary-border, var(--primary))",
   primaryText: "var(--primary-text, var(--primary))",
+  progressFill: "var(--progress-fill, var(--primary))",
+  progressTrack: "var(--progress-track, var(--muted))",
   ring: "var(--ring)",
   secondary: "var(--secondary)",
   secondaryForeground: "var(--secondary-foreground)",
+  stepDoneForeground: "var(--step-done-foreground, var(--background))",
+  success: "var(--success, var(--chart-2))",
+  switchThumb: "var(--switch-thumb, var(--muted-foreground))",
   switchTrack: "var(--switch-track, var(--input))",
+  tableHeadBackground: "var(--table-head-background, transparent)",
+  tableHeadForeground: "var(--table-head-foreground, var(--foreground))",
+  tabsActiveBackground: "var(--tabs-active-background, var(--background))",
+  tabsActiveForeground: "var(--tabs-active-foreground, var(--foreground))",
+  tabsForeground: "var(--tabs-foreground, var(--muted-foreground))",
+  tabsLineActiveBackground: "var(--tabs-line-active-background, transparent)",
+  tabsLineIndicator: "var(--tabs-line-indicator, var(--foreground))",
+  tabsListBackground: "var(--tabs-list-background, var(--muted))",
+  toastBackground: "var(--toast-background, var(--popover))",
+  toastForeground: "var(--toast-foreground, var(--popover-foreground))",
+  toastIconError: "var(--toast-icon, var(--destructive))",
+  toastIconInfo: "var(--toast-icon, var(--info, var(--chart-1)))",
+  toastIconLoading: "var(--toast-icon, var(--muted-foreground))",
+  toastIconSuccess: "var(--toast-icon, var(--success, var(--chart-2)))",
+  toastIconWarning: "var(--toast-icon, var(--warning, var(--chart-3)))",
+  toastMutedForeground: "var(--toast-muted-foreground, var(--muted-foreground))",
+  warning: "var(--warning, var(--chart-3))",
 });
 
 export const radius = stylex.defineConsts({
@@ -47,7 +90,9 @@ export const radius = stylex.defineConsts({
   full: "var(--radius-full, 9999px)",
   lg: "var(--radius-lg)",
   md: "var(--radius-md)",
+  progress: "var(--progress-radius, 999px)",
   sm: "var(--radius-sm)",
+  tabs: "var(--tabs-radius, var(--radius-md))",
   xl: "var(--radius-xl)",
 });
 
@@ -56,7 +101,14 @@ export const shadows = stylex.defineConsts({
   buttonActive: "var(--button-shadow-active, var(--button-shadow, none))",
   buttonHover: "var(--button-shadow-hover, var(--button-shadow, none))",
   card: "var(--shadow-card, var(--shadow-sm))",
+  dialog: "var(--shadow-dialog, var(--shadow-lg))",
   field: "var(--field-shadow, none)",
+  fieldFocus:
+    "var(--field-shadow-focus, 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent))",
+  fieldInvalid:
+    "var(--field-shadow-invalid, 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent))",
+  fieldInvalidFocus:
+    "var(--field-shadow-invalid-focus, 0 0 0 3px color-mix(in oklab, var(--destructive) 55%, transparent))",
   lg: "var(--shadow-lg)",
   md: "var(--shadow-md)",
   primaryButton: "var(--primary-button-shadow, var(--button-shadow, none))",
@@ -65,6 +117,12 @@ export const shadows = stylex.defineConsts({
   primaryButtonHover:
     "var(--primary-button-shadow-hover, var(--primary-button-shadow, var(--button-shadow-hover, var(--button-shadow, none))))",
   sm: "var(--shadow-sm)",
+  stepCurrent: "var(--step-current-shadow, none)",
+  switch: "var(--switch-shadow, none)",
+  table: "var(--table-shadow, none)",
+  tabsActive: "var(--tabs-active-shadow, var(--shadow-sm))",
+  tabsList: "var(--tabs-list-shadow, none)",
+  toast: "var(--toast-shadow, var(--shadow-lg))",
 });
 
 /* How far a button moves down and right into its shadow: one length. */
@@ -76,14 +134,24 @@ export const shift = stylex.defineConsts({
 });
 
 export const layout = stylex.defineConsts({
+  alertBorderTint: "var(--alert-border-tint, 40%)",
+  alertShadowOffset: "var(--alert-shadow-offset, 0px)",
+  alertTint: "var(--alert-tint, 6%)",
+  avatarBorderWidth: "var(--avatar-border-width, 0px)",
   borderWidth: "var(--border-width)",
   cardBorderStyle: "var(--card-border-style, solid)",
   cardBorderWidth: "var(--card-border-width, var(--border-width))",
   chartStrokeWidth: "var(--chart-stroke-width, 0px)",
+  chipBorderWidth: "var(--chip-border-width, 0px)",
   controlHeight: "var(--control-height, 32px)",
+  dividerWidth: "var(--divider-width, var(--border-width))",
+  emptyBorderStyle: "var(--empty-border-style, dashed)",
   fieldBorderWidth: "var(--field-border-width, var(--border-width))",
   overlayBlur: "var(--overlay-blur, 4px)",
   pressScale: "var(--press-scale, none)",
+  progressBorderWidth: "var(--progress-border-width, 0px)",
+  progressFillImage: "var(--progress-fill-image, none)",
+  progressHeight: "var(--progress-height, 8px)",
   space1: "var(--space-1)",
   space2: "var(--space-2)",
   space3: "var(--space-3)",
@@ -92,7 +160,16 @@ export const layout = stylex.defineConsts({
   space6: "var(--space-6)",
   space7: "var(--space-7)",
   space8: "var(--space-8)",
+  stepBorderWidth: "var(--step-border-width, var(--border-width))",
   surfaceFilter: "var(--surface-filter, none)",
+  tableBorderWidth: "var(--table-border-width, 0px)",
+  tabsDividerWidth: "var(--tabs-divider-width, 0px)",
+  tabsGap: "var(--tabs-gap, var(--space-1))",
+  tabsHeight: "var(--tabs-height, 30px)",
+  tabsLineIndicatorWidth: "var(--tabs-line-indicator-width, 2px)",
+  tabsLineWidth: "var(--tabs-line-width, 1px)",
+  tabsListBorderWidth: "var(--tabs-list-border-width, 0px)",
+  tabsListPadding: "var(--tabs-list-padding, 3px)",
 });
 
 export const typography = stylex.defineConsts({
@@ -103,9 +180,14 @@ export const typography = stylex.defineConsts({
   labelCaps: "var(--label-caps, normal)",
   labelLetterSpacing: "var(--label-letter-spacing, normal)",
   labelTransform: "var(--label-transform, none)",
+  sizeControl: "var(--font-size-control, 13px)",
+  tableHeadFont: "var(--table-head-font, var(--font-sans))",
+  tableHeadTransform: "var(--table-head-transform, none)",
   titleLetterSpacing: "var(--title-letter-spacing, normal)",
   titleTransform: "var(--title-transform, none)",
+  weightBadge: "var(--font-weight-badge, 500)",
   weightButton: "var(--font-weight-button, 500)",
+  weightTab: "var(--font-weight-tab, 500)",
   weightTitle: "var(--font-weight-title, 600)",
 });
 

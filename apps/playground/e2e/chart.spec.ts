@@ -44,7 +44,7 @@ test("neobrutalism outlines the marks through tokens", async ({ page }) => {
   await page.getByRole("button", { name: "Neobrutalism" }).click();
   await chart(page).scrollIntoViewIfNeeded();
   await expect(bars(page)).toHaveCount(12);
-  await expect.poll(() => computed(bars(page).first(), "fill")).toBe("rgb(254, 238, 3)");
+  await expect.poll(() => computed(bars(page).first(), "fill")).toBe("rgb(255, 230, 0)");
   expect(await computed(bars(page).first(), "stroke")).toBe("rgb(14, 14, 16)");
   expect(await computed(bars(page).first(), "stroke-width")).toBe("2px");
 });

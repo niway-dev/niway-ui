@@ -7,13 +7,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState } from "react";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DrawerSelect } from "@/components/ui/drawer-select";
 import { themes } from "./nav";
 
 const styles = stylex.create({
@@ -21,8 +15,8 @@ const styles = stylex.create({
 });
 
 const items = [
-  { value: "default", label: "Default" },
-  ...themes.map((theme) => ({ value: theme.id, label: theme.name })),
+  { value: "default", label: "Default", description: "The tokens without a theme: neutral greys." },
+  ...themes.map((theme) => ({ value: theme.id, label: theme.name, description: theme.summary })),
 ];
 
 /** Also read by the inline script in Base.astro, which applies it before paint. */
@@ -81,18 +75,14 @@ export default function ThemeSelect({ label = "Style" }: { label?: string }) {
 
   return (
     <div data-js-only="" {...stylex.props(styles.box)}>
-      <Select items={items} value={choice} onValueChange={(next) => next && pick(next as string)}>
-        <SelectTrigger aria-label={label}>
-          <SelectValue placeholder="Theme" />
-        </SelectTrigger>
-        <SelectContent>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <DrawerSelect
+        aria-label={label}
+        items={items}
+        onValueChange={pick}
+        placeholder="Theme"
+        title="Choose a theme"
+        value={choice}
+      />
     </div>
   );
 }

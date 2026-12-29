@@ -356,4 +356,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  useDialogFocus,
 };

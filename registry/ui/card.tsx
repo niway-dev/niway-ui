@@ -69,9 +69,9 @@ const styles = stylex.create({
   },
   footer: {
     alignItems: "center",
-    borderTopColor: colors.border,
+    borderTopColor: colors.dividerColor,
     borderTopStyle: "solid",
-    borderTopWidth: layout.borderWidth,
+    borderTopWidth: layout.dividerWidth,
     display: "flex",
     gap: layout.space2,
     paddingInline: layout.space4,

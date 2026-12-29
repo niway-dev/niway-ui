@@ -10,7 +10,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import type * as React from "react";
 
-import { colors, layout, motion, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
 /*
  * StyleX has no bare descendant selectors. A `:nth-child(n) > tr...` key on a
@@ -19,7 +19,14 @@ import { colors, layout, motion, typography } from "@/lib/tokens.stylex";
  * rows' last-child border rule.
  */
 const styles = stylex.create({
+  // A theme can frame the table; without a border width there is no frame.
   container: {
+    borderColor: colors.border,
+    borderRadius: `min(${radius.lg}, calc(${layout.tableBorderWidth} * 100))`,
+    borderStyle: "solid",
+    borderWidth: layout.tableBorderWidth,
+    boxShadow: shadows.table,
+    boxSizing: "border-box",
     overflowX: "auto",
     position: "relative",
     width: "100%",
@@ -56,9 +63,9 @@ const styles = stylex.create({
       ":nth-child(n)[data-state=selected]": colors.muted,
       default: "transparent",
     },
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.dividerColor,
     borderBottomStyle: "solid",
-    borderBottomWidth: layout.borderWidth,
+    borderBottomWidth: layout.dividerWidth,
     transitionDuration: {
       "@media (prefers-reduced-motion: reduce)": "0s",
       default: motion.durationFast,
@@ -67,7 +74,9 @@ const styles = stylex.create({
     transitionTimingFunction: motion.easeStandard,
   },
   head: {
-    color: colors.foreground,
+    backgroundColor: colors.tableHeadBackground,
+    color: colors.tableHeadForeground,
+    fontFamily: typography.tableHeadFont,
     fontSize: 13,
     fontWeight: 500,
     height: 40,
@@ -78,6 +87,7 @@ const styles = stylex.create({
       default: null,
     },
     textAlign: "left",
+    textTransform: typography.tableHeadTransform,
     verticalAlign: "middle",
     whiteSpace: "nowrap",
   },
@@ -95,6 +105,8 @@ const styles = stylex.create({
     fontSize: 12,
     lineHeight: "16px",
     marginTop: layout.space4,
+    // Keeps the text off the frame, when there is one.
+    paddingBottom: `calc(${layout.tableBorderWidth} * 4)`,
   },
 });
 

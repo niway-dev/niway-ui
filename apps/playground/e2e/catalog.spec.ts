@@ -325,6 +325,8 @@ test.describe("touch", () => {
 test("Long unbroken text does not widen a 320px page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  // The chart follows the new width a frame later.
+  await expect.poll(pageWidth).toBe(320);
   const before = await pageWidth();
   const long = "https://example.com/" + "a".repeat(120);
   const fill = (locator: Locator) =>

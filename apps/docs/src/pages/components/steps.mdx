@@ -1,0 +1,35 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: steps
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/steps.tsx";
+import source from "@/demos/steps.tsx?raw";
+
+<ComponentDoc name="steps" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Steps"
+  extend="An <ol>, with its props. Each child is a Step."
+  rows={[
+    { name: "value", type: "number", description: "The position of the current step, from 1. One past the last step means everything is done." },
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "Side by side, wrapping when they do not fit, or stacked." },
+    { name: "doneLabel", type: "string", defaultValue: '"Completed"', description: "What a screen reader hears after a finished step." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Step" extend="An <li>, with its props. Its children are the name of the step." />
+
+## Accessibility
+
+- It is an ordered list; name it with `aria-label`. The current step has `aria-current="step"`.
+- A finished step says so in text, so its state does not depend on color.
+- It does not navigate. To move between views, use [Tabs](/components/tabs/).

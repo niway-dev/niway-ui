@@ -40,12 +40,12 @@ const fieldControlStyles = stylex.create({
     borderStyle: "solid",
     borderWidth: layout.fieldBorderWidth,
     boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
+      ":focus-visible": shadows.fieldFocus,
       default: shadows.field,
-      "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
-      '[aria-invalid="true"][aria-invalid="true"]:focus-visible': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
+      "[data-invalid][data-invalid]": shadows.fieldInvalid,
+      '[aria-invalid="true"][aria-invalid="true"]': shadows.fieldInvalid,
+      "[data-invalid][data-invalid]:focus-visible": shadows.fieldInvalidFocus,
+      '[aria-invalid="true"][aria-invalid="true"]:focus-visible': shadows.fieldInvalidFocus,
     },
     boxSizing: "border-box",
     color: {
@@ -58,7 +58,7 @@ const fieldControlStyles = stylex.create({
       default: "auto",
     },
     fontFamily: typography.fontSans,
-    fontSize: 13,
+    fontSize: typography.sizeControl,
     lineHeight: "20px",
     opacity: {
       ":disabled": 0.5,

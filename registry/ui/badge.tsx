@@ -25,7 +25,7 @@ const styles = stylex.create({
     flexShrink: 0,
     fontFamily: typography.fontBadge,
     fontSize: 12,
-    fontWeight: 500,
+    fontWeight: typography.weightBadge,
     fontVariantCaps: typography.labelCaps,
     letterSpacing: typography.labelLetterSpacing,
     textTransform: typography.labelTransform,
@@ -66,8 +66,8 @@ const styles = stylex.create({
   },
   destructive: {
     borderColor: colors.filledBorder,
-    backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
-    color: colors.destructive,
+    backgroundColor: colors.destructiveFill,
+    color: colors.destructiveFillForeground,
   },
   outline: {
     borderColor: colors.border,

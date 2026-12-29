@@ -10,9 +10,9 @@ const styles = stylex.create({
   note: { color: colors.mutedForeground, fontSize: 13, lineHeight: "20px", margin: 0 },
   list: { margin: 0 },
   row: {
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.dividerColor,
     borderBottomStyle: "solid",
-    borderBottomWidth: layout.borderWidth,
+    borderBottomWidth: layout.dividerWidth,
     paddingBlock: layout.space3,
   },
   term: { display: "flex", flexWrap: "wrap", gap: layout.space2 },

@@ -56,11 +56,11 @@ describe("neobrutalism theme", () => {
   });
 
   it("flattens the radii and thickens the borders", () => {
-    expect(lightBlock).toContain("--border-width: 3px;");
-    expect(lightBlock).toContain("--radius-badge: 4px;");
+    expect(lightBlock).toContain("--border-width: 2.5px;");
+    expect(lightBlock).toContain("--radius-badge: 3px;");
     expect(lightBlock).toContain("--shadow-card: 5px 5px 0 #0e0e10;");
     expect(darkBlock).toContain("--shadow-card: none;");
-    expect(darkBlock).toContain("--primary-button-shadow: 5px 5px 0 #feee03;");
+    expect(darkBlock).toContain("--primary-button-shadow: 5px 5px 0 #ffe600;");
   });
 });
 

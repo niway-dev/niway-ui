@@ -21,7 +21,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { popupStyles } from "@/lib/popup";
-import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   viewport: {
@@ -55,7 +55,10 @@ const styles = stylex.create({
       default: "8px",
     },
     alignItems: "center",
+    backgroundColor: colors.toastBackground,
     borderRadius: radius.lg,
+    boxShadow: shadows.toast,
+    color: colors.toastForeground,
     boxSizing: "border-box",
     display: {
       "[data-limited]": "none",
@@ -92,19 +95,20 @@ const styles = stylex.create({
   },
   rich: {
     backgroundColor: {
-      '[data-type="success"]': `color-mix(in oklab, ${colors.chart2} 10%, ${colors.popover})`,
+      '[data-type="success"]': `color-mix(in oklab, ${colors.success} 10%, ${colors.popover})`,
       '[data-type="error"]': `color-mix(in oklab, ${colors.destructive} 10%, ${colors.popover})`,
-      '[data-type="warning"]': `color-mix(in oklab, ${colors.chart3} 12%, ${colors.popover})`,
-      '[data-type="info"]': `color-mix(in oklab, ${colors.chart1} 10%, ${colors.popover})`,
+      '[data-type="warning"]': `color-mix(in oklab, ${colors.warning} 12%, ${colors.popover})`,
+      '[data-type="info"]': `color-mix(in oklab, ${colors.info} 10%, ${colors.popover})`,
       default: colors.popover,
     },
     borderColor: {
-      '[data-type="success"]': `color-mix(in oklab, ${colors.chart2} 40%, ${colors.border})`,
+      '[data-type="success"]': `color-mix(in oklab, ${colors.success} 40%, ${colors.border})`,
       '[data-type="error"]': `color-mix(in oklab, ${colors.destructive} 40%, ${colors.border})`,
-      '[data-type="warning"]': `color-mix(in oklab, ${colors.chart3} 45%, ${colors.border})`,
-      '[data-type="info"]': `color-mix(in oklab, ${colors.chart1} 40%, ${colors.border})`,
+      '[data-type="warning"]': `color-mix(in oklab, ${colors.warning} 45%, ${colors.border})`,
+      '[data-type="info"]': `color-mix(in oklab, ${colors.info} 40%, ${colors.border})`,
       default: colors.border,
     },
+    color: colors.popoverForeground,
   },
   icon: {
     alignItems: "center",
@@ -112,11 +116,24 @@ const styles = stylex.create({
     flexShrink: 0,
     justifyContent: "center",
   },
-  iconSuccess: { color: colors.chart2 },
-  iconError: { color: colors.destructive },
-  iconWarning: { color: colors.chart3 },
-  iconInfo: { color: colors.chart1 },
-  iconLoading: { color: colors.mutedForeground },
+  iconSuccess: { color: colors.toastIconSuccess },
+  iconError: { color: colors.toastIconError },
+  iconWarning: { color: colors.toastIconWarning },
+  iconInfo: { color: colors.toastIconInfo },
+  iconLoading: { color: colors.toastIconLoading },
+  // On a rich toast the surface is the tinted popover, so the plain colours apply.
+  richIconSuccess: { color: colors.success },
+  richIconError: { color: colors.destructive },
+  richIconWarning: { color: colors.warning },
+  richIconInfo: { color: colors.info },
+  richIconLoading: { color: colors.mutedForeground },
+  richDescription: { color: colors.mutedForeground },
+  close: {
+    color: {
+      ":hover": colors.accentForeground,
+      default: "inherit",
+    },
+  },
   content: {
     display: "flex",
     flex: 1,
@@ -132,7 +149,7 @@ const styles = stylex.create({
     overflowWrap: "anywhere",
   },
   description: {
-    color: colors.mutedForeground,
+    color: colors.toastMutedForeground,
     fontSize: 12,
     lineHeight: "16px",
     margin: 0,
@@ -357,6 +374,14 @@ const toneStyles: Record<IconTone, StyleXStyles> = {
   loading: styles.iconLoading,
 };
 
+const richToneStyles: Record<IconTone, StyleXStyles> = {
+  success: styles.richIconSuccess,
+  error: styles.richIconError,
+  warning: styles.richIconWarning,
+  info: styles.richIconInfo,
+  loading: styles.richIconLoading,
+};
+
 const iconToneOf = (type: string | undefined): IconTone | null =>
   type === "loading"
     ? "loading"
@@ -438,7 +463,10 @@ function ToastList({ closeLabel, richColors }: { closeLabel: string; richColors:
         {...stylex.props(popupStyles.surface, styles.root, richColors && styles.rich)}
       >
         {tone !== null ? (
-          <span data-slot="toast-icon" {...stylex.props(styles.icon, toneStyles[tone])}>
+          <span
+            data-slot="toast-icon"
+            {...stylex.props(styles.icon, (richColors ? richToneStyles : toneStyles)[tone])}
+          >
             {TONE_ICON[tone]}
           </span>
         ) : null}
@@ -447,7 +475,7 @@ function ToastList({ closeLabel, richColors }: { closeLabel: string; richColors:
           {toastItem.description ? (
             <ToastPrimitive.Description
               data-slot="toast-description"
-              {...stylex.props(styles.description)}
+              {...stylex.props(styles.description, richColors && styles.richDescription)}
             />
           ) : null}
         </ToastPrimitive.Content>
@@ -457,7 +485,7 @@ function ToastList({ closeLabel, richColors }: { closeLabel: string; richColors:
         <ToastPrimitive.Close
           data-slot="toast-close"
           render={
-            <Button size="icon-sm" variant="ghost">
+            <Button size="icon-sm" variant="ghost" style={styles.close}>
               <XIcon aria-hidden="true" size={16} />
               <span {...stylex.props(styles.srOnly)}>{closeLabel}</span>
             </Button>
