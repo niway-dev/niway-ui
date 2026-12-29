@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "niway",
-  "homepage": "https://github.com/niway-dev/niway-ui",
+  "homepage": "https://ui.niway.dev",
   "items": [
     {
       "name": "theme",

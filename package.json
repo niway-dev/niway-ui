@@ -37,7 +37,8 @@
       "shadcn": "4.24.1",
       "typescript": "5.9.3",
       "vite": "7.3.0",
-      "vitest": "4.1.10"
+      "vitest": "4.1.10",
+      "wrangler": "4.110.0"
     }
   },
   "type": "module",
@@ -50,8 +51,10 @@
     "check-types": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "tokens:generate": "bun registry/tokens/src/generate.ts",
-    "registry:build": "shadcn build",
+    "registry:build": "shadcn build && bun scripts/stamp-registry.ts",
     "registry:serve": "bun scripts/serve-registry.ts",
+    "registry:dev": "wrangler dev",
+    "registry:deploy": "wrangler deploy",
     "playground:install": "rm -rf apps/playground/src/lib apps/playground/src/components/ui && shadcn add @niway/theme @niway/tokens @niway/field-control @niway/button @niway/dialog @niway/select @niway/input @niway/textarea @niway/label @niway/field @niway/checkbox @niway/dropdown-menu @niway/badge @niway/card @niway/spinner @niway/skeleton @niway/table @niway/separator @niway/empty @niway/toast --cwd apps/playground --overwrite --yes",
     "playground:update": "shadcn add @niway/tokens @niway/field-control @niway/button @niway/dialog @niway/select @niway/input @niway/textarea @niway/label @niway/field @niway/checkbox @niway/dropdown-menu @niway/badge @niway/card @niway/spinner @niway/skeleton @niway/table @niway/separator @niway/empty @niway/toast --cwd apps/playground --overwrite --yes",
     "playground:e2e": "bun run --cwd apps/playground e2e",
@@ -79,7 +82,8 @@
     "react-dom": "catalog:",
     "shadcn": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
   },
   "packageManager": "bun@1.4.5"
 }

@@ -1,0 +1,97 @@
+# Changelog
+
+niway-ui keeps a plain, hand-written changelog with one section per registry
+item. release-please was not chosen: it versions packages by directory from
+Conventional Commits and opens release PRs, while items here are single files
+sharing a folder, copied one by one and never published as packages.
+
+Every installed file carries a comment header `/* niway-ui <item> @ <hash> */`.
+The hash is the first 12 hex characters of the SHA-256 of the unstamped
+registry file, so it changes whenever the published content changes. The
+scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
+
+## 2026-12-28 — first published catalog
+
+### theme
+
+- Initial item: default light and dark token values in `tokens.css`, installed once and then owned by the consumer.
+
+### tokens
+
+- Initial item: typed `var(--*)` StyleX constants, brand-free and safe to update with components.
+
+### popup
+
+- Initial item: shared popup surface styles, option rows, modal scrim and the dialog-aware layer.
+
+### field-control
+
+- Initial item: shared text-field box styles with invalid, disabled and keyboard-focus states.
+
+### button
+
+- Initial item: Button on Base UI `useRender` + `mergeProps` with StyleX variants, sizes and a hover layer.
+
+### input
+
+- Initial item: text input on Base UI Input with invalid, focused-invalid, disabled and read-only states.
+
+### textarea
+
+- Initial item: multiline text field sharing the input box, with invalid, focused-invalid and disabled states.
+
+### label
+
+- Initial item: form label with a disabled state from `data-disabled` or `aria-disabled`.
+
+### separator
+
+- Initial item: horizontal or vertical separator on Base UI Separator.
+
+### field
+
+- Initial item: field layout on Base UI `Field.Root` with label, description, error list and separator parts.
+
+### checkbox
+
+- Initial item: Base UI Checkbox with checked, indeterminate, invalid and disabled states and a visible checked indicator.
+
+### dropdown-menu
+
+- Initial item: menu on Base UI with highlighted, disabled and destructive rows, checkbox and radio items, submenus and a dialog-aware layer.
+
+### badge
+
+- Initial item: status badge with default, secondary, destructive, outline, ghost and link variants.
+
+### card
+
+- Initial item: card surface with header, title, description, action, content and footer slots.
+
+### spinner
+
+- Initial item: keyframes spinner on a lucide loader icon that stops under `prefers-reduced-motion`.
+
+### skeleton
+
+- Initial item: loading placeholder with a masked sweep that becomes still under `prefers-reduced-motion`.
+
+### table
+
+- Initial item: table primitives with header, body, footer, row, head, cell and caption slots.
+
+### empty
+
+- Initial item: empty-state block with media, header, title, description and content slots.
+
+### dialog
+
+- Initial item: modal dialog on Base UI with styled parts, data-attribute state styling, focus return and an optional portaled container.
+
+### select
+
+- Initial item: select on Base UI with highlighted and disabled rows, dialog-aware stacking and an optional portaled container.
+
+### toast
+
+- Initial item: Base UI Toast with a module-level manager (`toast.success/error/info/warning`), `<Toaster />`, close and action buttons, and rich-colour options.

@@ -1,0 +1,5 @@
+# Cloudflare Workers static-asset headers. The registry is public and read-only:
+# any origin may fetch it.
+/r/*
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8

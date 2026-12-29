@@ -1,0 +1,16 @@
+{
+  // Assets-only Worker: no script runs, `public/_headers` sets the /r/* headers.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "niway-ui",
+  "compatibility_date": "2026-07-11",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+  },
+  "routes": [
+    {
+      "pattern": "ui.niway.dev",
+      "custom_domain": true,
+    },
+  ],
+}

@@ -5,6 +5,10 @@ dist-dev
 .DS_Store
 *.log
 
+# wrangler dev/deploy local state
+.wrangler
+.dev.vars
+
 # Playwright
 apps/playground/test-results
 apps/playground/playwright-report
