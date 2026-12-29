@@ -80,15 +80,30 @@ test("shows config labels in the tooltip and the legend, by pointer and keyboard
   await page.mouse.move(0, 0);
   await expect(tooltip(page)).toBeHidden();
 
-  // Recharts' accessibility layer: the chart takes focus and arrows move along it.
+  // Recharts' accessibility layer: the chart takes focus, arrows move along it
+  // and a live region, mounted beforehand, gets the text of each point.
+  const announced = chart(page).locator('[role="status"][aria-live="assertive"]');
+  await expect(announced).toHaveCount(1);
   await chart(page).locator("svg.recharts-surface").first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(tooltip(page)).toContainText("Desktop");
+  const first = await announced.innerText();
+  await page.keyboard.press("ArrowRight");
+  await expect(announced).toContainText("Desktop");
+  await expect.poll(() => announced.innerText()).not.toBe(first);
 });
 
-test("the server renders the sized frame and no SVG", async ({ page }) => {
-  const html = await (await page.request.get("http://127.0.0.1:4175/ssr-closed.html")).text();
-  expect(html).toContain('data-slot="chart"');
+test("the server renders the sized frame and no SVG", async ({ browser }) => {
+  // Without JavaScript the page is exactly what the server sent.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const response = await page.goto("http://127.0.0.1:4175/ssr-closed.html");
+  const html = (await response?.text()) ?? "";
   expect(html).toContain("--color-desktop:var(--chart-1)");
   expect(html).not.toContain("recharts-surface");
+  const box = await chart(page).boundingBox();
+  if (box === null) throw new Error("no frame");
+  expect(box.width).toBeGreaterThan(300);
+  expect(box.height).toBeCloseTo((box.width * 9) / 16, 0);
+  await context.close();
 });
