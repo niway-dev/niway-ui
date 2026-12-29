@@ -175,6 +175,12 @@ test("radio items change selection and a submenu opens on hover and activates it
   await expect(subContent(page)).toBeVisible();
   const subItem = page.getByRole("menuitem", { name: "Sub tool" });
   await expect(subItem).toBeVisible();
+  // The submenu scales in. A click aimed while it still moves can take the
+  // pointer outside it, which closes it before the click lands.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
+  await expect
+    .poll(() => subContent(page).evaluate((element) => element.getAnimations().length))
+    .toBe(0);
   await subItem.click();
   await expect(page.getByTestId("menu-action")).toHaveText("Sub tool");
   await expect(menuContent(page)).toBeHidden();

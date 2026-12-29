@@ -43,11 +43,14 @@ test("normal motion still scales the dialog to 0.97 at the edge", async ({ page 
   await expect(page.locator("[data-starting-style]")).toHaveCount(0);
 
   await content.evaluate((element) => element.setAttribute("data-ending-style", ""));
-  await page.waitForTimeout(260);
-  const transform = await content.evaluate((element) => getComputedStyle(element).transform);
-  const scale = scaleOf(transform);
-  expect(scale, `transform: ${transform}`).not.toBeNull();
-  expect(scale?.a, `x scale: ${transform}`).toBeCloseTo(0.97, 2);
+  // Polled, not read after a fixed wait: on a busy machine the transition can
+  // start late.
+  await expect
+    .poll(async () => {
+      const transform = await content.evaluate((element) => getComputedStyle(element).transform);
+      return scaleOf(transform)?.a;
+    })
+    .toBeCloseTo(0.97, 2);
 });
 
 test("prefers-reduced-motion neutralises the dropdown menu scale on enter and exit", async ({
