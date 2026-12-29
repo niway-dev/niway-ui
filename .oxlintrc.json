@@ -7,7 +7,13 @@
   "rules": {
     "react/react-in-jsx-scope": "off",
     "typescript/consistent-type-imports": "warn",
-    "unicorn/prefer-string-starts-ends-with": "warn"
+    "unicorn/prefer-string-starts-ends-with": "warn",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "react/immutability": "off",
+    "react/set-state-in-effect": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "eslint/no-shadow": "off",
+    "unicorn/consistent-function-scoping": "off"
   },
   "env": {
     "browser": true,

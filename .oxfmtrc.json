@@ -16,5 +16,6 @@
     "apps/docs/test-results",
     "apps/docs/src/components/ui",
     "apps/docs/src/lib"
-  ]
+  ],
+  "embeddedLanguageFormatting": "off"
 }

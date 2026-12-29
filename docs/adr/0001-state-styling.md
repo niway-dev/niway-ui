@@ -52,6 +52,7 @@ StyleX 0.19.2 compiles data-attribute keys into selectors in a dedicated
 priority layer, after plain and pseudo-class rules. From the throwaway build
 (`createTheme` not involved):
 
+<!-- prettier-ignore -->
 ```css
 @layer priority4{.x1xd7kpv{background-color:#01ff02}.x2v4c43{background-color:var(--accent)}…}
 @layer priority6{.xbv0gsk[data-highlighted]{background-color:var(--accent)}
@@ -64,6 +65,7 @@ And from this repo's playground build against the CLI-installed components
 (the hash-suffixed class names change whenever a rule's source changes; this
 excerpt is from the current build):
 
+<!-- prettier-ignore -->
 ```css
 @layer priority6{.x1k9t8lv[data-invalid][data-invalid],.x9gv0s2[aria-invalid=true][aria-invalid=true]{border-color:var(--destructive)}.xhfnb7r[data-popup-open]{border-color:var(--ring)}}
 @layer priority7{.xmi5aq2[data-highlighted]{background-color:var(--accent)}
@@ -215,8 +217,8 @@ under the same media query.
   `paddingInline` on a Button, or `padding` on DialogContent). A shorthand can
   lose: StyleX's property-specificity resolution puts `padding` in `priority1`
   and `padding-inline` / `padding-block` in `priority2`, and a higher priority
-  layer beats a later `stylex.props` argument. Button sizes set `paddingBlock:
-0` and `paddingInline: ...`, so `style={{ padding: 40 }}` on a Button changes
+  layer beats a later `stylex.props` argument. Button sizes set
+  `paddingBlock: 0` and `paddingInline: ...`, so `style={{ padding: 40 }}` on a Button changes
   nothing; override `paddingInline: 40` / `paddingBlock: 40` (the longhands)
   instead. DialogContent sets `padding` itself, so `style={{ padding: 40 }}`
   there does win. The same limit applies to `margin` against component
@@ -303,8 +305,8 @@ Recorded here because the state mechanism fixes most of the API shape:
   hidden from assistive tech until the viewport is hovered or focused.
 - **Select popup layout**: SelectContent is a flex column with
   `position: relative`, `overflow: hidden` and `maxHeight: var(--available-height)`;
-  the list is its single shrinking child (`flex: 1 1 auto; min-height: 0;
-overflow-y: auto`) and sets `scroll-padding-block` to the 24 px scroll
+  the list is its single shrinking child (`flex: 1 1 auto; min-height:
+  0; overflow-y: auto`) and sets `scroll-padding-block` to the 24 px scroll
   arrows. A consumer `style={{ maxHeight: 200 }}` on SelectContent therefore
   caps the popup and the list still scrolls to its last item, with the arrows
   pinned inside the border; keyboard highlighting never scrolls under them.

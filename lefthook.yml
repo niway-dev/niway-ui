@@ -11,11 +11,11 @@ pre-commit:
       exclude:
         - "public/r/*"
         - "registry/themes/*"
-      run: bunx oxfmt --write {staged_files}
+      run: bun fmt --no-script {staged_files}
       stage_fixed: true
     - name: lint
       glob: "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"
-      run: bunx oxlint {staged_files}
+      run: bun lint --no-script {staged_files}
 
 commit-msg:
   skip:

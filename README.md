@@ -608,7 +608,7 @@ updates follow the update steps above.
 ## Verification
 
 ```sh
-bun run lint && bunx oxfmt --check .
+bun run lint && bun run format:check
 bun run check-types
 bun run test
 bun run registry:build && git diff --exit-code public/r
