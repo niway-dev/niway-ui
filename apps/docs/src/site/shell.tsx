@@ -6,7 +6,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
 import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
-import { componentHref, guideHref, guides } from "./nav";
+import { componentHref, guideHref, guides, themeHref, themes } from "./nav";
 import { components, repositoryUrl } from "./registry";
 
 const wide = "@media (min-width: 900px)";
@@ -141,6 +141,11 @@ function NavLinks({ path }: { path: string }) {
         links={guides.map((guide) => ({ href: guideHref(guide.id), label: guide.title }))}
       />
       <NavGroup
+        title="Themes"
+        path={path}
+        links={themes.map((theme) => ({ href: themeHref(theme.id), label: theme.title }))}
+      />
+      <NavGroup
         title="Components"
         path={path}
         links={components.map((item) => ({ href: componentHref(item.name), label: item.title }))}
@@ -152,10 +157,12 @@ function NavLinks({ path }: { path: string }) {
 export function Shell({
   path,
   themeSwitch,
+  styleSwitch,
   children,
 }: {
   path: string;
   themeSwitch?: ReactNode;
+  styleSwitch?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -172,6 +179,7 @@ export function Shell({
             GitHub
           </a>
           {themeSwitch}
+          {styleSwitch}
         </div>
       </header>
       <div {...stylex.props(styles.body)}>
@@ -190,7 +198,8 @@ export function Shell({
         </main>
       </div>
       <footer {...stylex.props(styles.footer)}>
-        MIT licensed. Portions derive from shadcn/ui and shadcn-labs/shadcn-cssinjs; see{" "}
+        MIT licensed. Portions derive from shadcn/ui, shadcn-labs/shadcn-cssinjs and
+        neobrutalism.dev; see{" "}
         <a href={`${repositoryUrl}/blob/main/NOTICE`} {...stylex.props(styles.footerLink)}>
           NOTICE
         </a>

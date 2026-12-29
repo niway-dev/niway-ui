@@ -1,5 +1,12 @@
 import { InboxIcon, PlusIcon } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import * as stylex from "@stylexjs/stylex";
 
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +89,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Toaster, toast } from "@/components/ui/toast";
 import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
 import { Catalog } from "./catalog";
+// The second theme as installed by `shadcn add`, applied only while picked.
+import neobrutalismCss from "./lib/neobrutalism.css?inline";
 import type { OpenState } from "./open-state";
 
 const styles = stylex.create({
@@ -227,6 +236,12 @@ const styles = stylex.create({
 const themeModes = ["light", "dark", "system"] as const;
 type ThemeMode = (typeof themeModes)[number];
 
+const brands = [
+  { value: "default", label: "Default theme" },
+  { value: "neobrutalism", label: "Neobrutalism" },
+] as const;
+type Brand = (typeof brands)[number]["value"];
+
 const fruits = [
   { label: "Apple", value: "apple" },
   { label: "Banana", value: "banana" },
@@ -254,6 +269,9 @@ const longMenuItems = Array.from({ length: 30 }, (_, index) => {
   return { label: `Menu item ${number}`, value: `item-${number}` };
 });
 
+/** The variants a theme can move on hover and press; see `e2e/neobrutalism.spec.ts`. */
+const pressVariants = ["default", "destructive", "outline", "secondary"] as const;
+
 /** A plain custom component rendering a native button, used to check forwarding. */
 function CustomButton(props: ComponentProps<"button">) {
   return <button {...props} />;
@@ -277,11 +295,13 @@ function PreMountToastProbe() {
 
 export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [mode, setMode] = useState<ThemeMode>("light");
+  const [brand, setBrand] = useState<Brand>("default");
   const [disabledLinkClicks, setDisabledLinkClicks] = useState(0);
   const [formSubmits, setFormSubmits] = useState(0);
   const [menuAction, setMenuAction] = useState("none");
   const [toastActionClicks, setToastActionClicks] = useState(0);
   const [persistentToasts, setPersistentToasts] = useState(false);
+  const [presses, setPresses] = useState({ default: 0, destructive: 0, outline: 0, secondary: 0 });
   const scopedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -298,9 +318,24 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
 
   return (
     <>
+      {/* In <body>, so it comes after tokens.css and wins at equal specificity. */}
+      {brand === "neobrutalism" && <style>{neobrutalismCss}</style>}
       <main {...stylex.props(styles.page)}>
         <header {...stylex.props(styles.header)}>
           <h1 {...stylex.props(styles.title)}>niway-ui playground</h1>
+          <div {...stylex.props(styles.row)} role="group" aria-label="Style">
+            {brands.map((option) => (
+              <Button
+                key={option.value}
+                size="sm"
+                variant={brand === option.value ? "default" : "outline"}
+                aria-pressed={brand === option.value}
+                onClick={() => setBrand(option.value)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
           <div {...stylex.props(styles.row)} role="group" aria-label="Theme">
             {themeModes.map((option) => (
               <Button
@@ -365,6 +400,30 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
                 {formSubmits}
               </span>
             </form>
+          </div>
+        </section>
+
+        <section {...stylex.props(styles.section)} aria-labelledby="press-heading">
+          <h2 id="press-heading" {...stylex.props(styles.sectionTitle)}>
+            Button hit area
+          </h2>
+          <div {...stylex.props(styles.row)}>
+            {pressVariants.map((variant, index) => (
+              <Fragment key={variant}>
+                <Button
+                  variant={variant}
+                  data-testid={`press-${variant}`}
+                  onClick={() =>
+                    setPresses((counts) => ({ ...counts, [variant]: counts[variant] + 1 }))
+                  }
+                >
+                  Target {index + 1}
+                </Button>
+                <span {...stylex.props(styles.linkFeedback)} data-testid={`press-count-${variant}`}>
+                  {presses[variant]}
+                </span>
+              </Fragment>
+            ))}
           </div>
         </section>
 

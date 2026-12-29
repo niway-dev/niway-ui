@@ -32,6 +32,7 @@ export const pages = [
   { path: "/docs/", heading: "Guides" },
   ...guides.map((guide) => ({ path: `/docs/${guide.id}/`, heading: guide.title })),
   ...components.map((item) => ({ path: `/components/${item.name}/`, heading: item.title })),
+  { path: "/themes/neobrutalism/", heading: "Neobrutalism theme" },
 ];
 
 export const demoSource = (name: string) =>

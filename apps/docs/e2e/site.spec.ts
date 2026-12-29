@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { axeViolations, demo, pages, quickStartCommands, visit } from "./helpers";
 
 test("every internal link and anchor resolves", async ({ page, request }) => {
@@ -123,7 +123,7 @@ test("the keyboard reaches the skip link, then the theme switch", async ({ page 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
-  await page.goto("/components/button/");
+  await visit(page, "/components/button/");
   const dark = page.getByRole("button", { name: "Dark" });
   for (let press = 0; press < 10; press++) {
     if (await dark.evaluate((element) => element === document.activeElement)) break;
@@ -152,4 +152,52 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(9, 9, 11)");
   });
+});
+
+const themed = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Style", exact: true }).getByRole("button", { name });
+
+test.describe("the neobrutalism theme", () => {
+  test("is picked in the header, survives a navigation and is undone", async ({ page }) => {
+    await visit(page, "/");
+    const borderWidth = () =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue("--border-width").trim(),
+      );
+    await expect.poll(borderWidth).toBe("1px");
+
+    await themed(page, "Neobrutalism").click();
+    await expect.poll(borderWidth).toBe("3px");
+    await visit(page, "/components/button/");
+    await expect.poll(borderWidth).toBe("3px");
+    await expect(themed(page, "Neobrutalism")).toHaveAttribute("aria-pressed", "true");
+    await expect(demo(page).getByRole("button", { name: "Default" })).toHaveCSS(
+      "border-top-width",
+      "3px",
+    );
+
+    await themed(page, "Default").click();
+    await expect.poll(borderWidth).toBe("1px");
+  });
+
+  test("has a switch on its page that stays in step with the header's", async ({ page }) => {
+    await visit(page, "/themes/neobrutalism/");
+    await page
+      .getByRole("group", { name: "Try it on this site" })
+      .getByRole("button", { name: "Neobrutalism" })
+      .click();
+    await expect(themed(page, "Neobrutalism")).toHaveAttribute("aria-pressed", "true");
+    await expect(demo(page).locator('[data-slot="card"]')).toHaveCSS("border-top-width", "3px");
+  });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    for (const path of ["/themes/neobrutalism/", "/components/chart/", "/"]) {
+      test(`${path} is axe clean in neobrutalism, ${colorScheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.addInitScript(() => localStorage.setItem("niway-style", "neobrutalism"));
+        await visit(page, path);
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+  }
 });

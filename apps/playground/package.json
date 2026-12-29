@@ -15,7 +15,9 @@
     "@stylexjs/stylex": "^0.19.2",
     "lucide-react": "^1.96.0",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-is": "^19.2.3",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

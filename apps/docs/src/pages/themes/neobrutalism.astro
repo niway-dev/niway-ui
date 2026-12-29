@@ -1,0 +1,97 @@
+---
+import { Code } from "astro:components";
+import Base from "@/layouts/Base.astro";
+import { codeThemes } from "@/site/code-themes";
+import { DemoFrame } from "@/site/demo-frame";
+import NeobrutalismShowcase from "@/site/neobrutalism-showcase";
+import { themes } from "@/site/nav";
+import { cli, itemByName, repositoryUrl } from "@/site/registry";
+import { optionalFallbacks } from "../../../../../registry/tokens/src/optional";
+
+const theme = themes[0];
+const item = itemByName("theme-neobrutalism");
+const install = `${cli} add @niway/theme @niway/theme-neobrutalism`;
+const imports = `import "./lib/tokens.css";
+import "./lib/neobrutalism.css";
+import "./index.css";`;
+const cssName = (name: string) => `--${name.replace(/([a-z])([A-Z0-9])/g, "$1-$2").toLowerCase()}`;
+---
+
+<Base title={`${theme.title} · niway-ui`} description={item.description}>
+  <article class="prose">
+    <h1>{theme.title}</h1>
+    <p>
+      Thick ink borders, hard offset shadows, small radii, heavy type and one loud yellow, in light
+      and dark. It is a set of token values: the components are the same files.
+    </p>
+
+    <DemoFrame>
+      <NeobrutalismShowcase client:load />
+    </DemoFrame>
+
+    <h2 id="installation">Installation</h2>
+    <Code code={install} lang="sh" themes={codeThemes} defaultColor={false} />
+    <p>
+      This writes <code>src/lib/neobrutalism.css</code>. It only overrides values, so it needs
+      <code>tokens.css</code> from <code>@niway/theme</code>. If your app already has that file, leave
+      <code>@niway/theme</code> out of the command, or the CLI may offer to overwrite your colours.
+      Import the theme after it:
+    </p>
+    <Code code={imports} lang="ts" themes={codeThemes} defaultColor={false} />
+    <p>
+      Components installed before this theme existed ignore its shadows and outlines. Update them,
+      together with <code>@niway/tokens</code>, as in the <a href="/docs/updating/">updating guide</a>.
+    </p>
+
+    <h2 id="light-and-dark">Light and dark</h2>
+    <p>
+      The theme follows the same switches as the default: <code>.dark</code>,{" "}
+      <code>[data-theme="dark"]</code> or the system preference. Dark turns the borders light and
+      drops the shadows, except on the primary button, whose shadow turns yellow. Controls with no
+      shadow do not move on hover or press.
+    </p>
+
+    <h2 id="fonts">Fonts</h2>
+    <p>
+      The theme names Archivo and JetBrains Mono first and ships neither. Load them in your app, or
+      it falls back to the system fonts.
+    </p>
+
+    <h2 id="charts">Charts</h2>
+    <p>
+      The first series colour is yellow, which is faint on paper by itself. Bars stay readable
+      through the outline from <code>chartMarkProps</code>; for lines, start at{" "}
+      <code>var(--chart-2)</code>.
+    </p>
+
+    <h2 id="tokens">Optional tokens</h2>
+    <p>
+      These tokens have no value in <code>tokens.css</code>. Each component reads its fallback until
+      a theme, or you, sets it. The <a
+        href={`${repositoryUrl}/blob/main/registry/tokens/src/themes/neobrutalism.ts`}
+        >theme's source</a
+      > shows the values it uses.
+    </p>
+    <div class="table-scroll" role="region" aria-label="Table: Optional tokens" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Token</th><th scope="col">When unset</th></tr>
+        </thead>
+        <tbody>
+          {
+            Object.entries(optionalFallbacks).map(([name, fallback]) => (
+              <tr>
+                <td>
+                  <code>{cssName(name)}</code>
+                </td>
+                <td>
+                  <code>{fallback}</code>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</Base>

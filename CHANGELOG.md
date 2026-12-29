@@ -142,3 +142,84 @@ No existing item changed.
 ### tabs
 
 - Initial item: Base UI Tabs with segmented and underline variants, horizontal or vertical.
+
+## 2026-12-28 — chart and the neobrutalism theme
+
+Components now read optional tokens, each with a fallback that keeps the default
+look, so an existing `tokens.css` needs no change. Update `@niway/tokens`
+together with any component below: the component uses constants it adds. Without
+them a build can still pass and only the type check fails.
+
+### chart
+
+- Initial item: a frame for Recharts 3 with series colours from a config, tooltip, legend and theme props for axes, grid, cursor and marks. The server renders an empty frame.
+- Adds the npm dependencies `recharts@^3.11.3` and `react-is@^19.2.3`, the latter so that Recharts finds elements wrapped in a fragment under React 19.
+
+### theme-neobrutalism
+
+- Initial item: light and dark neobrutalism values in `neobrutalism.css`, imported after `tokens.css`.
+
+### theme
+
+- `tokens.css` header lists the optional tokens. No value changed.
+
+### tokens
+
+- Added `filledBorder`, `primaryBorder`, `primaryOutline`, `primaryText`, `switchTrack`, `radius.badge`, `radius.full`, card and button shadows, the `shift` group, `chartStrokeWidth`, `overlayBlur`, `fontBadge`, `weightButton` and `weightTitle`.
+
+### popup
+
+- The modal scrim blur reads `--overlay-blur` (default 4px).
+
+### button
+
+- Reads optional tokens for the outline of filled variants, a shadow and press movement per state, weight and link colour. `box-shadow` and `translate` now transition.
+- A button that moves keeps its hit area where it rested, so a click near its edge is not lost. The filled and outline variants are now `position: relative`.
+
+### badge
+
+- Radius reads `--radius-badge` then `--radius-full`; font, outline and link colour read optional tokens. The height grows with `--border-width` (20px at the default 1px).
+
+### card
+
+- Shadow reads `--shadow-card`, title weight `--font-weight-title`.
+
+### checkbox
+
+- The box grows with `--border-width` (16px at the default 1px), and its checked outline reads `--primary-border`.
+
+### switch
+
+- Track and thumb radius read `--radius-full`, the off track `--switch-track`, the checked outline `--primary-border`.
+
+### avatar
+
+- Radius reads `--radius-full`; the status dot reads `--primary-text`.
+
+### select
+
+- The check mark reads `--primary-text`.
+
+### combobox
+
+- The check mark reads `--primary-text`.
+
+### dropdown-menu
+
+- Check and radio marks read `--primary-text`.
+
+### dialog
+
+- Title weight reads `--font-weight-title`.
+
+### popover
+
+- Title weight reads `--font-weight-title`.
+
+### alert
+
+- Title weight reads `--font-weight-title`.
+
+### empty
+
+- Title weight reads `--font-weight-title`.

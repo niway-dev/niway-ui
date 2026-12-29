@@ -17,6 +17,19 @@
       ]
     },
     {
+      "name": "theme-neobrutalism",
+      "type": "registry:file",
+      "title": "Neobrutalism theme",
+      "description": "A second set of token values: thick borders, hard offset shadows, small radii, one loud yellow, light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/neobrutalism.css",
+          "type": "registry:file",
+          "target": "@lib/neobrutalism.css"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:lib",
       "title": "Tokens",
@@ -489,6 +502,21 @@
           "path": "registry/ui/tabs.tsx",
           "type": "registry:ui",
           "target": "@ui/tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "A themed frame for Recharts 3: series colours from a config, tooltip and legend. Charts draw after mount; the server renders an empty frame.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2", "recharts@^3.11.3", "react-is@^19.2.3"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup"],
+      "files": [
+        {
+          "path": "registry/ui/chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart.tsx"
         }
       ]
     }

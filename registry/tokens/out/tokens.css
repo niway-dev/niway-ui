@@ -11,6 +11,17 @@
  * Dark values live in TWO blocks: `.dark` / [data-theme="dark"] and the
  * `prefers-color-scheme: dark` media block. When you change a dark value,
  * edit both.
+ *
+ * Components also read optional tokens that are not declared here. Each has a
+ * fallback that gives the default look, so declare one only to change it:
+ *   --primary-border, --filled-border, --primary-text, --switch-track,
+ *   --shadow-card, --button-shadow, --button-shadow-hover,
+ *   --button-shadow-active, --button-shift-hover, --button-shift-active,
+ *   --primary-button-shadow, --primary-button-shadow-hover,
+ *   --primary-button-shadow-active, --primary-button-shift-hover,
+ *   --primary-button-shift-active, --radius-full, --radius-badge,
+ *   --font-badge, --font-weight-button, --font-weight-title, --overlay-blur,
+ *   --chart-stroke-width.
  */
 
 :root,

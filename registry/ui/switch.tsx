@@ -19,7 +19,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
-import { colors, layout, motion } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   root: {
@@ -36,7 +36,7 @@ const styles = stylex.create({
       "[data-checked]": colors.primary,
       "[data-invalid][data-invalid][data-checked]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"][data-checked]': colors.destructive,
-      default: colors.input,
+      default: colors.switchTrack,
       "@media (forced-colors: active)": {
         "[data-checked]": "Highlight",
         "[data-disabled][data-disabled][data-checked]": "GrayText",
@@ -46,7 +46,7 @@ const styles = stylex.create({
       },
     },
     borderColor: {
-      "[data-checked]": colors.primary,
+      "[data-checked]": colors.primaryOutline,
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
       default: colors.ring,
@@ -56,7 +56,7 @@ const styles = stylex.create({
         default: "CanvasText",
       },
     },
-    borderRadius: 9999,
+    borderRadius: radius.full,
     borderStyle: "solid",
     borderWidth: layout.borderWidth,
     boxShadow: {
@@ -110,7 +110,7 @@ const styles = stylex.create({
         default: "CanvasText",
       },
     },
-    borderRadius: 9999,
+    borderRadius: radius.full,
     display: "block",
     pointerEvents: "none",
     transitionDuration: {

@@ -13,8 +13,9 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
 `button`, `input`, `textarea`, `label`, `field`, `checkbox`, `switch`,
 `select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
-`tabs`, `spinner`, `skeleton`, `table`, `separator` and `empty`, proven in a
-Vite + React project with **no Tailwind**. The decisions behind it are recorded
+`tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty` and `chart`, plus
+a second theme, `theme-neobrutalism`, all proven in a Vite + React project with
+**no Tailwind**. The decisions behind it are recorded
 in [ADR 0001 — state styling](docs/adr/0001-state-styling.md),
 [ADR 0002 — tokens](docs/adr/0002-tokens.md) and
 [ADR 0003 — distribution and update model](docs/adr/0003-distribution-and-update.md).
@@ -30,6 +31,7 @@ apps/docs/                    Astro documentation site; its build output is what
 registry.json                 shadcn registry manifest (namespace @niway)
 registry/tokens/src/          typed token source, generator and tests
 registry/tokens/out/          generated tokens.css + tokens.stylex.ts (committed)
+registry/themes/              generated second themes (committed)
 registry/lib/                 shared library items (popup surface, option row, layers, field control)
 registry/ui/                  form, overlay and display components
 public/r/                     `shadcn build` output with version headers (committed, CI checks it is fresh)
@@ -56,7 +58,7 @@ project. Do not install Tailwind.
 **What is and is not tested.** CI builds and runs every component in
 `apps/playground` with Vite 7.3.0, `@vitejs/plugin-react` 5.1.2, TypeScript
 5.9.3, React 19.2.3, StyleX 0.19.2, `@base-ui/react` 1.10.0, `lucide-react`
-1.96.0 and the shadcn CLI 4.24.1. The current Vite template is newer (Vite 8,
+1.96.0, Recharts 3.11.3 (for `chart`) and the shadcn CLI 4.24.1. The current Vite template is newer (Vite 8,
 TypeScript 7), and **CI does not cover that combination**. The steps below were
 checked on it by hand on 2026-12-28: a build with every item, and Dialog and
 Select in a browser.
@@ -237,13 +239,13 @@ bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @ni
   @niway/dropdown-menu @niway/toast @niway/badge @niway/card @niway/spinner \
   @niway/skeleton @niway/table @niway/separator @niway/empty @niway/switch \
   @niway/popover @niway/tooltip @niway/combobox @niway/sheet @niway/alert-dialog \
-  @niway/alert @niway/avatar @niway/accordion @niway/tabs --yes
+  @niway/alert @niway/avatar @niway/accordion @niway/tabs @niway/chart --yes
 ```
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
 tested against. Each item declares its own npm dependencies (`@base-ui/react`,
-`@stylexjs/stylex`, `lucide-react`) as ranges starting at the tested version,
-and the CLI adds them. It writes those ranges into `package.json`, **replacing
+`@stylexjs/stylex`, `lucide-react`, `recharts`, `react-is`) as ranges starting at the tested version
+(`react-is` at its React major), and the CLI adds them. It writes those ranges into `package.json`, **replacing
 exact versions and `catalog:` entries**: if you manage versions in a workspace
 catalog, restore `catalog:` after each `add`.
 
@@ -263,39 +265,41 @@ the defaults.
 update; `@niway/popup` and `@niway/field-control` come in automatically through
 `registryDependencies`. The items land under the aliases from `components.json`:
 
-| Item                   | Files                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `@niway/theme`         | `src/lib/tokens.css` (the editable light/dark values; install once, then owned by you)  |
-| `@niway/tokens`        | `src/lib/tokens.stylex.ts` (the typed `var(--*)` table)                                 |
-| `@niway/popup`         | `src/lib/popup.tsx` (shared popup surface, option row, layers; pulled in automatically) |
-| `@niway/field-control` | `src/lib/field-control.tsx` (shared text-field box; pulled in automatically)            |
-| `@niway/button`        | `src/components/ui/button.tsx`                                                          |
-| `@niway/input`         | `src/components/ui/input.tsx`                                                           |
-| `@niway/textarea`      | `src/components/ui/textarea.tsx`                                                        |
-| `@niway/label`         | `src/components/ui/label.tsx`                                                           |
-| `@niway/field`         | `src/components/ui/field.tsx`                                                           |
-| `@niway/checkbox`      | `src/components/ui/checkbox.tsx`                                                        |
-| `@niway/dialog`        | `src/components/ui/dialog.tsx`                                                          |
-| `@niway/select`        | `src/components/ui/select.tsx`                                                          |
-| `@niway/dropdown-menu` | `src/components/ui/dropdown-menu.tsx`                                                   |
-| `@niway/toast`         | `src/components/ui/toast.tsx`                                                           |
-| `@niway/badge`         | `src/components/ui/badge.tsx`                                                           |
-| `@niway/card`          | `src/components/ui/card.tsx`                                                            |
-| `@niway/spinner`       | `src/components/ui/spinner.tsx`                                                         |
-| `@niway/skeleton`      | `src/components/ui/skeleton.tsx`                                                        |
-| `@niway/table`         | `src/components/ui/table.tsx`                                                           |
-| `@niway/separator`     | `src/components/ui/separator.tsx`                                                       |
-| `@niway/empty`         | `src/components/ui/empty.tsx`                                                           |
-| `@niway/switch`        | `src/components/ui/switch.tsx`                                                          |
-| `@niway/popover`       | `src/components/ui/popover.tsx`                                                         |
-| `@niway/tooltip`       | `src/components/ui/tooltip.tsx`                                                         |
-| `@niway/combobox`      | `src/components/ui/combobox.tsx`                                                        |
-| `@niway/sheet`         | `src/components/ui/sheet.tsx`                                                           |
-| `@niway/alert-dialog`  | `src/components/ui/alert-dialog.tsx`                                                    |
-| `@niway/alert`         | `src/components/ui/alert.tsx`                                                           |
-| `@niway/avatar`        | `src/components/ui/avatar.tsx`                                                          |
-| `@niway/accordion`     | `src/components/ui/accordion.tsx`                                                       |
-| `@niway/tabs`          | `src/components/ui/tabs.tsx`                                                            |
+| Item                        | Files                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `@niway/theme`              | `src/lib/tokens.css` (the editable light/dark values; install once, then owned by you)  |
+| `@niway/tokens`             | `src/lib/tokens.stylex.ts` (the typed `var(--*)` table)                                 |
+| `@niway/popup`              | `src/lib/popup.tsx` (shared popup surface, option row, layers; pulled in automatically) |
+| `@niway/field-control`      | `src/lib/field-control.tsx` (shared text-field box; pulled in automatically)            |
+| `@niway/button`             | `src/components/ui/button.tsx`                                                          |
+| `@niway/input`              | `src/components/ui/input.tsx`                                                           |
+| `@niway/textarea`           | `src/components/ui/textarea.tsx`                                                        |
+| `@niway/label`              | `src/components/ui/label.tsx`                                                           |
+| `@niway/field`              | `src/components/ui/field.tsx`                                                           |
+| `@niway/checkbox`           | `src/components/ui/checkbox.tsx`                                                        |
+| `@niway/dialog`             | `src/components/ui/dialog.tsx`                                                          |
+| `@niway/select`             | `src/components/ui/select.tsx`                                                          |
+| `@niway/dropdown-menu`      | `src/components/ui/dropdown-menu.tsx`                                                   |
+| `@niway/toast`              | `src/components/ui/toast.tsx`                                                           |
+| `@niway/badge`              | `src/components/ui/badge.tsx`                                                           |
+| `@niway/card`               | `src/components/ui/card.tsx`                                                            |
+| `@niway/spinner`            | `src/components/ui/spinner.tsx`                                                         |
+| `@niway/skeleton`           | `src/components/ui/skeleton.tsx`                                                        |
+| `@niway/table`              | `src/components/ui/table.tsx`                                                           |
+| `@niway/separator`          | `src/components/ui/separator.tsx`                                                       |
+| `@niway/empty`              | `src/components/ui/empty.tsx`                                                           |
+| `@niway/switch`             | `src/components/ui/switch.tsx`                                                          |
+| `@niway/popover`            | `src/components/ui/popover.tsx`                                                         |
+| `@niway/tooltip`            | `src/components/ui/tooltip.tsx`                                                         |
+| `@niway/combobox`           | `src/components/ui/combobox.tsx`                                                        |
+| `@niway/sheet`              | `src/components/ui/sheet.tsx`                                                           |
+| `@niway/alert-dialog`       | `src/components/ui/alert-dialog.tsx`                                                    |
+| `@niway/alert`              | `src/components/ui/alert.tsx`                                                           |
+| `@niway/avatar`             | `src/components/ui/avatar.tsx`                                                          |
+| `@niway/accordion`          | `src/components/ui/accordion.tsx`                                                       |
+| `@niway/tabs`               | `src/components/ui/tabs.tsx`                                                            |
+| `@niway/chart`              | `src/components/ui/chart.tsx`                                                           |
+| `@niway/theme-neobrutalism` | `src/lib/neobrutalism.css` (a second theme, see Theming; not part of the command above) |
 
 ### Theming
 
@@ -315,6 +319,9 @@ properties in your own stylesheet. Every token is a plain custom property on
   change a dark value, edit both. Structural tokens such as `--radius-md` are
   declared in the light block only unless the dark theme overrides them, so a
   `:root` structural override survives dark mode.
+- A length needs its unit, zero included: write `--border-width: 0px`, not `0`.
+  Components compute sizes with `calc()`, where a bare `0` is invalid and
+  breaks the checkbox, badge, switch and button.
 
 A brand color needs three blocks, with the same selectors as `tokens.css`, in a
 stylesheet loaded after it (`src/index.css` qualifies). A lone `:root` block is
@@ -347,6 +354,39 @@ A scoped theme is an inline custom-property override on a subtree; pass that
 element as `container` to `SelectContent` or `DialogContent` so its portal
 stays inside the subtree.
 
+#### Optional tokens
+
+Components also read tokens that `tokens.css` does not declare: the outline of
+filled controls (`--primary-border`, `--filled-border`), the colour of link text
+and check marks (`--primary-text`), button shadows and how far a button moves
+into them (`--button-shadow*`, `--button-shift*` and their `--primary-button-*`
+forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
+`--font-badge`, `--font-weight-button`, `--font-weight-title`, `--overlay-blur`
+and `--chart-stroke-width`. Each one unset gives the default look, so a
+`tokens.css` installed earlier keeps working. The
+[theme page](https://ui.niway.dev/themes/neobrutalism/) lists every fallback.
+
+#### Neobrutalism theme
+
+A second set of values: thick ink borders, hard offset shadows, small radii,
+heavy type and one loud yellow, in light and dark. It only sets tokens, over the
+ones in `tokens.css`:
+
+```sh
+bunx shadcn@4.24.1 add @niway/theme-neobrutalism
+```
+
+```ts
+import "./lib/tokens.css";
+import "./lib/neobrutalism.css";
+import "./index.css";
+```
+
+It names Archivo and JetBrains Mono and ships neither; without them it falls back
+to system fonts. Dark keeps a hard shadow only under the primary button.
+Components installed before the theme existed need updating (with
+`@niway/tokens`) to pick up its shadows and outlines.
+
 ### Updating
 
 Installed code is yours: the CLI copies files once and the registry never
@@ -365,6 +405,12 @@ diff mode in your project (`shadcn diff` is deprecated in favour of it):
 ```sh
 bunx shadcn@4.24.1 add @niway/dialog --diff
 ```
+
+**A component can need newer tokens than you have.** Components read typed
+constants from `tokens.stylex.ts`. Update one without `@niway/tokens` and a
+constant it uses may be missing: the bundler build can still pass, and the
+component draws without that style. Update `@niway/tokens` together with any
+component, then run your type check, which is what reports the missing constant.
 
 To pull a change, never run `--overwrite` over local edits: it replaces the
 file and drops your fixes. Run the add into a fresh temp folder and merge the
@@ -385,9 +431,9 @@ Compare both folders: an update can also change the shared files an item
 depends on. `Only in` lines for your project are files this update did not
 install; `Only in` lines for the temp folder are new files you need.
 
-- Leave `@niway/theme` out of every update: your `tokens.css` holds your brand
-  values. `@niway/tokens` is the brand-free `var(--*)` contract and updates
-  freely, as do the components.
+- Leave `@niway/theme` and `@niway/theme-neobrutalism` out of every update:
+  `tokens.css` and `neobrutalism.css` hold your brand values. `@niway/tokens` is
+  the brand-free `var(--*)` contract and updates freely, as do the components.
 - `@niway/popup` and `@niway/field-control` arrive automatically through
   `registryDependencies` when an updated component needs them.
 - To tell your edits apart from upstream changes, find the version you copied
@@ -414,6 +460,17 @@ close the dialog by itself; control `open` and close it when the work is done.
 
 A `Tooltip` is visual only, so give its trigger an accessible name, and wrap the
 app in one `<TooltipProvider>` so neighbouring tooltips open without a delay.
+
+`Chart` wraps [Recharts](https://recharts.org) 3, which draws after mount: a
+server render holds an empty frame of the final size, and the chart needs
+JavaScript. Series colours are inline custom properties (`--color-<key>`), and
+the exported `chartAxisProps`, `chartGridProps`, `chartCursorProps` and
+`chartMarkProps` carry the theme into the SVG, which StyleX cannot reach. A
+config key or colour containing `;`, `{`, `}` or a comment opener (and a key that
+is not letters, digits, `_` or `-`) gets no variable, so data cannot add CSS to
+a server render. Recharts needs `react-is` of React's major, which the item
+declares: with an older one it silently skips elements wrapped in a fragment,
+such as a list of `<Cell>`s.
 
 While a `Combobox` list is open, Base UI hides the rest of the page from screen
 readers, and automated checkers report `aria-hidden-focus` for it. The open
@@ -550,4 +607,5 @@ bun scripts/check-registry-host.ts http://127.0.0.1:8787
 ## License
 
 MIT — see [LICENSE](LICENSE). Portions derive from shadcn/ui and
-shadcn-labs/shadcn-cssinjs; see [NOTICE](NOTICE).
+shadcn-labs/shadcn-cssinjs, and `chart` from neobrutalism.dev too; see
+[NOTICE](NOTICE).

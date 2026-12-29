@@ -128,7 +128,7 @@ const styles = stylex.create({
   },
   itemIndicator: {
     alignItems: "center",
-    color: colors.primary,
+    color: colors.primaryText,
     display: "flex",
     height: 16,
     insetInlineEnd: layout.space2,

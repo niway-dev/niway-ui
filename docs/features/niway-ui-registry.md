@@ -21,17 +21,21 @@ Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which 
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
 `textarea`, `label`, `field`, `checkbox`, `switch`, `select`, `combobox`, `dialog`,
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
-`avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator` and `empty`. It is published for
+`avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty` and
+`chart`, plus a second theme, `theme-neobrutalism`. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
-serves the documentation site: a home page, four guides and one page per component with a live
-demo, the install command, the demo's source, props and accessibility notes.
+serves the documentation site: a home page, four guides, one page per component with a live
+demo, the install command, the demo's source, props and accessibility notes, and a page for the
+neobrutalism theme. A header switch applies that theme to the whole site.
 
 ## How it works
 
 1. Typed token sources in `registry/tokens/src/` generate `out/tokens.css` (the values a consumer
    owns) and `out/tokens.stylex.ts` (`defineConsts` of `var(--*)`), committed and drift-tested.
-   The selector model for light, dark and system mode is in `docs/adr/0002-tokens.md`.
+   The selector model for light, dark and system mode is in `docs/adr/0002-tokens.md`. A second
+   theme is a typed source in `themes/` that generates `registry/themes/<name>.css`, overrides on
+   the same selectors, held to the same contrast tests.
 2. Components live in `registry/ui/`; shared surface helpers live in `registry/lib/`
    (`popup.tsx`: surface, option row, layers; `field-control.tsx`: text-field box and invalid
    states), each published as its own `registry:lib` item.
@@ -68,6 +72,18 @@ demo, the install command, the demo's source, props and accessibility notes.
   `alert`, `accordion`, `MarkdownContent`, `Sheet` and `Popover` are not imported by the
   template apps, so they are dropped from the template instead of ported. All but
   `MarkdownContent` were added to the registry afterwards, with the display components.
+- **A second theme is token values only**; what the default tokens could not express became
+  optional tokens with a fallback. _Rejected:_ forked components per theme. _Reopen when:_ a look
+  needs different markup. Detail: `docs/adr/0004-optional-tokens-and-themes.md`.
+- **`chart` is on Recharts 3, which draws after mount.** Checked with 3.11.3: `renderToString`
+  returns an empty wrapper, with or without `ResponsiveContainer`. 2.15 does draw on the server,
+  but npm marks the 2.x branch deprecated. The frame is sized in CSS so nothing shifts.
+  _Rejected:_ pinning 2.15. _Reopen when:_ Recharts 3 renders on the server, or a consumer needs
+  charts without JavaScript.
+- **Chart colours are inline custom properties and SVG theming is exported props**, with no
+  injected `<style>`. A server render writes the variables as CSS text, so keys and colours that
+  could start another declaration are skipped. _Rejected:_ a scoped `<style>` element (needs a
+  CSP allowance, and data could close the rule or the element). _Reopen when:_ a series colour must differ by theme and cannot be a token.
 - **`sheet` and `alert-dialog` are built on the `dialog` item**, so backdrop, focus return and
   stacking exist once. _Rejected:_ a copy of the dialog code in each, and moving it to a new
   `lib` item. _Reopen when:_ a sheet needs behaviour Base UI's Dialog lacks (swipe to close).
@@ -158,5 +174,17 @@ demo, the install command, the demo's source, props and accessibility notes.
   close the toast unless the handler calls `preventDefault()`; `duration`/`timeout` `Infinity`
   (or `0`) keeps it open. Calls before the first `<Toaster />` mounts are queued client-side and
   replayed once (later calls with none mounted are dropped).
+- Read a new token with a fallback: a consumer's `tokens.css` is never updated, so a bare
+  `var(--new)` would be empty for them.
+- A token that falls back to another colour is not declared in `tokens.css`: `--x: var(--primary)`
+  on `:root` would resolve there and ignore a `--primary` override on a subtree.
+- React's server renderer escapes a `style` attribute for HTML, not for CSS: a custom property
+  value with `;` becomes further declarations.
+- Recharts finds `<Cell>`s through `react-is`. An older major (Testing Library pulls in 17) does
+  not recognise a React 19 fragment, hence the `react-is` dependency on `chart`.
+- A control that moves on hover or press must keep its hit area still, or a press near its edge
+  ends outside it and fires nothing (`registry/ui/button.tsx`).
+- In jsdom `ResponsiveContainer` measures 0 x 0 and draws nothing; `chart.test.tsx` stubs
+  `clientWidth` and `clientHeight`.
 - Consumer shorthands (`padding: 40`) lose to component longhands (`paddingInline`,
   `paddingBlock`) because StyleX layers them separately; override the longhand.
