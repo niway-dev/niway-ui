@@ -21,7 +21,7 @@ overview is [docs/features/niway-ui-registry.md](docs/features/niway-ui-registry
 
 ```
 wrangler.jsonc                Cloudflare Worker `niway-ui`, static assets, custom domain
-public/_headers               JSON content type and CORS `*` for /r/*
+public/_headers               CORS `*` for /r/*
 registry.json                 shadcn registry manifest (namespace @niway)
 registry/tokens/src/          typed token source, generator and tests
 registry/tokens/out/          generated tokens.css + tokens.stylex.ts (committed)
@@ -34,7 +34,7 @@ scripts/registry-header.ts    version header format and content hash
 scripts/stamp-registry.ts     stamps version headers into public/r after shadcn build
 scripts/serve-registry.ts     local static server for public/r
 scripts/check-registry-host.ts  checks that a running host serves public/r as built
-scripts/registry.test.ts      URL, manifest, header and changelog tests
+scripts/registry.test.ts      URL, manifest, dependency, header and changelog tests
 CHANGELOG.md                  per-item changelog
 docs/adr/                     architecture decision records
 ```
@@ -42,7 +42,15 @@ docs/adr/                     architecture decision records
 ## Using the registry from a consumer
 
 These steps start from a fresh `bun create vite@latest my-app --template react-ts`
-project (Vite 8, TypeScript 7 at the time of writing). Do not install Tailwind.
+project. Do not install Tailwind.
+
+**What is and is not tested.** CI builds and runs every component in
+`apps/playground` with Vite 7.3.0, `@vitejs/plugin-react` 5.1.2, TypeScript
+5.9.3, React 19.2.3, StyleX 0.19.2, `@base-ui/react` 1.10.0, `lucide-react`
+1.96.0 and the shadcn CLI 4.24.1. The current Vite template is newer (Vite 8,
+TypeScript 7), and **CI does not cover that combination**. The steps below were
+checked on it by hand on 2026-12-28: a build with every item, and Dialog and
+Select in a browser.
 
 ### 1. `components.json` with a stub Tailwind block
 
@@ -85,9 +93,22 @@ the tests keep this README, `registry.json`, the built manifest and
 
 ### 2. Path alias
 
-Add this to `compilerOptions` in **both** `tsconfig.json` and
-`tsconfig.app.json`. The shadcn CLI reads only the root `tsconfig.json` (it does
-not follow `references`), and `tsc` reads the app config:
+The alias goes in two files. The shadcn CLI reads only the root `tsconfig.json`
+(it does not follow `references`), and `tsc` reads `tsconfig.app.json`.
+
+The template's root `tsconfig.json` has no `compilerOptions`, so create it:
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}
+```
+
+In `tsconfig.app.json`, add this line to the existing `compilerOptions`:
 
 ```json
 "paths": { "@/*": ["./src/*"] }
@@ -210,7 +231,10 @@ bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @ni
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
 tested against. Each item declares its own npm dependencies (`@base-ui/react`,
-`@stylexjs/stylex`, `lucide-react`) and the CLI adds them.
+`@stylexjs/stylex`, `lucide-react`) as ranges starting at the tested version,
+and the CLI adds them. It writes those ranges into `package.json`, **replacing
+exact versions and `catalog:` entries**: if you manage versions in a workspace
+catalog, restore `catalog:` after each `add`.
 
 Then import the theme once in `src/main.tsx`, before the stylesheet:
 
@@ -271,11 +295,30 @@ properties in your own stylesheet. Every token is a plain custom property on
   declared in the light block only unless the dark theme overrides them, so a
   `:root` structural override survives dark mode.
 
+A brand color needs three blocks, with the same selectors as `tokens.css`, in a
+stylesheet loaded after it (`src/index.css` qualifies). A lone `:root` block is
+not enough: system dark mode ignores it, because its selector is more specific,
+while the `.dark` class takes it and loses its dark value.
+
 ```css
-/* After importing "./lib/tokens.css" */
-:root {
-  --primary: #2563eb;
+:root,
+.light,
+[data-theme="light"] {
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
+}
+
+.dark,
+[data-theme="dark"] {
+  --primary: #93c5fd;
+  --primary-foreground: #0f172a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --primary: #93c5fd;
+    --primary-foreground: #0f172a;
+  }
 }
 ```
 
@@ -304,17 +347,22 @@ bunx shadcn@4.24.1 add @niway/dialog --diff
 
 To pull a change, never run `--overwrite` over local edits: it replaces the
 file and drops your fixes. Run the add into a fresh temp folder and merge the
-difference by hand instead:
+difference by hand instead. From your project root:
 
 ```sh
+project=$(pwd)
 tmp=$(mktemp -d)
+mkdir -p "$tmp/src/components/ui" "$tmp/src/lib"
 printf '{"name":"niway-update","private":true}\n' > "$tmp/package.json"
-# Copy your components.json and tsconfig.json into $tmp, then:
-cd "$tmp"
-bunx shadcn@4.24.1 add @niway/<name> --yes
-diff -u /path/to/your/project/src/components/ui/<file>.tsx \
-  "$tmp/src/components/ui/<file>.tsx"
+cp components.json tsconfig.json "$tmp/"
+(cd "$tmp" && bunx shadcn@4.24.1 add @niway/<name> --yes)
+diff -ru "$project/src/components/ui" "$tmp/src/components/ui"
+diff -ru "$project/src/lib" "$tmp/src/lib"
 ```
+
+Compare both folders: an update can also change the shared files an item
+depends on. `Only in` lines for your project are files this update did not
+install; `Only in` lines for the temp folder are new files you need.
 
 - Leave `@niway/theme` out of every update: your `tokens.css` holds your brand
   values. `@niway/tokens` is the brand-free `var(--*)` contract and updates
@@ -352,20 +400,30 @@ because the dialog sets `padding` itself. `margin` against the dialog footer's
 The registry is served by the Cloudflare Worker `niway-ui` on the custom domain
 **https://ui.niway.dev**. It is assets-only (`wrangler.jsonc` publishes
 `public/`; no script runs): [`public/_headers`](public/_headers) sets
-`Content-Type: application/json` and `Access-Control-Allow-Origin: *` on `/r/*`.
-`workers.dev` is disabled. The docs site that will live at `/` can share the
-same Worker.
+`Access-Control-Allow-Origin: *` on `/r/*`, and Cloudflare serves `.json` files
+as `application/json` by itself. `workers.dev` is disabled. The docs site that
+will live at `/` can share the same Worker.
 
 CI deploys only on a push to `main`, in a `deploy` job that needs the full
-`verify` job to pass (`.github/workflows/ci.yml`), then runs
+`verify` job to pass (`.github/workflows/ci.yml`). It skips a commit that is no
+longer the tip of `main`, and after deploying runs
 `scripts/check-registry-host.ts` against the live host. For it to run, add these
 repository secrets:
 
-- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_API_TOKEN`: in the Cloudflare dashboard, create an account API
+  token from the **Edit Cloudflare Workers** permission template, scoped to this
+  account and to the `niway.dev` zone. The template includes Workers Scripts
+  Write (account) and Workers Routes Write (zone); attaching the custom domain
+  needs the latter. See Cloudflare's
+  [GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
 - `CLOUDFLARE_ACCOUNT_ID`
 
 Until both exist, the deploy job skips with a GitHub Actions warning and a
 job-summary note instead of failing `main`.
+
+**Before the first deploy, check the DNS for `ui.niway.dev`.** Running without a
+terminal, as in CI, wrangler replaces an existing DNS record on that hostname,
+or takes it from another Worker, without asking.
 
 ## Local development
 

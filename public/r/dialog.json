@@ -4,9 +4,9 @@
   "title": "Dialog",
   "description": "Modal dialog on Base UI with styled parts, state via data-attribute keys, focus return and an optional portaled container.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex",
-    "lucide-react"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2",
+    "lucide-react@^1.96.0"
   ],
   "registryDependencies": [
     "@niway/tokens",

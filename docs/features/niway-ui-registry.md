@@ -37,8 +37,8 @@ repository secrets exist, and until then the deploy job skips with a warning.
    copies with the StyleX Babel and PostCSS plugins, and runs Playwright, axe and SSR checks
    (hydration against the development React build, which alone reports mismatches). Component
    unit tests (`registry/ui/*.test.tsx`) run in Vitest against the registry sources.
-5. An assets-only Cloudflare Worker serves `public/`; `public/_headers` adds the JSON type and
-   CORS. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte:
+5. An assets-only Cloudflare Worker serves `public/`; `public/_headers` adds CORS. CI deploys
+   only the tip of `main`. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte:
    CI runs it on `wrangler dev`, the deploy job on the live host.
 
 ## Decisions
@@ -67,7 +67,8 @@ repository secrets exist, and until then the deploy job skips with a warning.
 
 - Every component must work from CLI-installed copies in a project with no Tailwind.
 - Components import no router, i18n or app code; overrides go through `style?: StyleXStyles`.
-- `public/r/` is committed; CI fails when it differs from a fresh `bun run registry:build`, or
+- Item dependencies are caret ranges from the tested versions, matching the playground's.
+- `public/r/` is committed, with no file for an unlisted item; CI fails when it differs from a fresh `bun run registry:build`, or
   when an installed file lacks its version header. A content change gets a `CHANGELOG.md` line.
 - Accessibility: every text pair and the destructive label clear 4.5:1, and `ring` clears 3:1
   on the surfaces a focused control sits on, in both themes; axe has no serious or critical
@@ -80,6 +81,10 @@ repository secrets exist, and until then the deploy job skips with a warning.
 ## Gotchas
 
 - `components.json` needs a stub `tailwind` block, or `shadcn add` runs `init` and exits.
+- Never set `Content-Type` in `_headers`: it labels the empty 404 as JSON and `shadcn add` fails
+  to parse it instead of saying "not found".
+- `shadcn add` writes the dependency ranges into `package.json`, replacing `catalog:` entries.
+- A brand color override needs the light, `.dark` and system-dark selectors of `tokens.css`.
 - The CLI strips a comment before the first statement, so TS headers sit after the imports.
 - A consumer needs `@vitejs/plugin-react` 5.2 (6 has no `babel` option) and `paths` without
   `baseUrl` in the root and app tsconfig; TypeScript 7 removed `baseUrl`.

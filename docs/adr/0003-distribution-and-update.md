@@ -25,11 +25,16 @@ at runtime.
 
 `public/` is served by an assets-only Cloudflare Worker, `niway-ui`, on the
 custom domain `https://ui.niway.dev`. `public/_headers` sets
-`Content-Type: application/json` and `Access-Control-Allow-Origin: *` on
-`/r/*`. The host is one constant, `REGISTRY_URL` in
+`Access-Control-Allow-Origin: *` on `/r/*`. It sets no `Content-Type`:
+Cloudflare already serves `.json` as `application/json`, and a header rule
+would also label the empty 404 of a missing item as JSON, which makes
+`shadcn add` fail with a parse error instead of "not found". The host is one
+constant, `REGISTRY_URL` in
 `scripts/registry-config.ts`. CI deploys on a push to `main` after the whole
 `verify` job passes, and skips with a warning while the Cloudflare secrets are
-absent.
+absent. It also skips a commit that is no longer the tip of `main`, so a slow or
+re-run workflow cannot publish an older catalog; deploys queue rather than
+cancel each other.
 
 ### Version header: a content hash
 
@@ -45,6 +50,14 @@ a fresh build to match it. A version changes only when that file changes.
 In TypeScript files the header goes after the last leading import: shadcn
 4.24.1 strips a comment placed before the first statement. In CSS it is line 1.
 CI installs every item and fails if an installed file has no header.
+
+### Dependency ranges
+
+Each item declares its npm dependencies as a caret range from the version CI
+tests, for example `lucide-react@^1.96.0`, so a consumer does not receive an
+untested major. A test keeps the ranges, the catalog and the playground in
+step. The CLI writes the ranges into the consumer's `package.json`, replacing
+exact versions and `catalog:` entries.
 
 ### Updates never overwrite
 
@@ -79,6 +92,12 @@ changed per item is recorded in `CHANGELOG.md`, written by hand.
 - `/r/*` answers `GET` with CORS `*`, but an `OPTIONS` preflight gets 405. The
   CLI and a plain browser `fetch` never send one; a browser request with custom
   headers would fail.
+
+- Run without a terminal, wrangler overrides an existing DNS record or another
+  Worker's custom domain on `ui.niway.dev` without asking. Check the zone before
+  the first deploy.
+- CI tests Vite 7 and TypeScript 5.9, which the first consumer also uses. The
+  newer Vite 8 and TypeScript 7 setup in the README is not covered by CI.
 
 ## Reopen when
 

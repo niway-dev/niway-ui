@@ -12,6 +12,9 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 ## 2026-12-28 — first published catalog
 
+Items declare their npm dependencies as ranges from the tested versions:
+`@base-ui/react@^1.10.0`, `@stylexjs/stylex@^0.19.2`, `lucide-react@^1.96.0`.
+
 ### theme
 
 - Initial item: default light and dark token values in `tokens.css`, installed once and then owned by the consumer.

@@ -4,8 +4,8 @@
   "title": "Separator",
   "description": "Horizontal or vertical separator on Base UI Separator, coloured with the border token.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

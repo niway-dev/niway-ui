@@ -4,9 +4,9 @@
   "title": "Toast",
   "description": "Base UI Toast with a module-level manager: toast.success/error/info/warning plus a Toaster with close, action and rich-colour options.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex",
-    "lucide-react"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2",
+    "lucide-react@^1.96.0"
   ],
   "registryDependencies": [
     "@niway/tokens",

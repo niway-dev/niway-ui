@@ -4,9 +4,9 @@
   "title": "Dropdown menu",
   "description": "Menu on Base UI styled with StyleX: highlighted, disabled and destructive rows from data attributes, checkbox and radio items, submenus, and a dialog-aware layer.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex",
-    "lucide-react"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2",
+    "lucide-react@^1.96.0"
   ],
   "registryDependencies": [
     "@niway/tokens",

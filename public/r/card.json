@@ -4,7 +4,7 @@
   "title": "Card",
   "description": "Card surface with header, title, description, action, content and footer slots.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

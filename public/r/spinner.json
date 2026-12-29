@@ -4,8 +4,8 @@
   "title": "Spinner",
   "description": "Keyframes spinner built on lucide's loader icon; rotation stops under prefers-reduced-motion.",
   "dependencies": [
-    "@stylexjs/stylex",
-    "lucide-react"
+    "@stylexjs/stylex@^0.19.2",
+    "lucide-react@^1.96.0"
   ],
   "files": [
     {

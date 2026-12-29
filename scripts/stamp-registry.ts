@@ -1,5 +1,6 @@
 // Post-processes `shadcn build` output in `public/r`: every item file content
-// starts with a `niway-ui <item> @ <hash>` header comment. The hash is content
+// gets a `niway-ui <item> @ <hash>` header comment, at line 1 in CSS and after
+// the leading imports in TS/TSX (see registry-header.ts). The hash is content
 // addressed, so the stamped output is deterministic and committed; CI's
 // freshness check runs `bun run registry:build`, which calls this script after
 // `shadcn build`. See docs/adr/0003-distribution-and-update.md.

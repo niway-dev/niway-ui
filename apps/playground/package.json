@@ -11,9 +11,9 @@
     "ssr:build": "vite build --ssr ssr/entry-server.tsx --outDir dist-ssr && node ssr/prerender.mjs dist && NODE_ENV=development vite build --outDir dist-dev && node ssr/prerender.mjs dist-dev"
   },
   "dependencies": {
-    "@base-ui/react": "catalog:",
-    "@stylexjs/stylex": "catalog:",
-    "lucide-react": "catalog:",
+    "@base-ui/react": "^1.10.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "lucide-react": "^1.96.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

@@ -4,7 +4,7 @@
   "title": "Field control",
   "description": "Shared text-field box styles: invalid, disabled and keyboard-focus states read from data attributes.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

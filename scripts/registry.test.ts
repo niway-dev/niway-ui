@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ const read = (...parts: string[]) => readFileSync(resolve(root, ...parts), "utf8
 
 interface RegistryManifest {
   homepage: string;
-  items: Array<{ name: string }>;
+  items: Array<{ name: string; dependencies?: string[] }>;
 }
 
 interface RegistryItemJson {
@@ -78,6 +78,32 @@ describe("registry version headers", () => {
           expect(content.search(/^import /m)).toBeGreaterThan(-1);
           expect(content.indexOf("/* niway-ui")).toBeGreaterThan(content.indexOf("import "));
         }
+      }
+    }
+  });
+});
+
+describe("registry manifest", () => {
+  it("publishes no file for an item that registry.json does not list", () => {
+    const expected = [...manifest.items.map((item) => `${item.name}.json`), "registry.json"];
+    expect(readdirSync(resolve(root, "public/r")).toSorted()).toEqual(expected.toSorted());
+  });
+
+  // The playground declares the same ranges a consumer gets. `shadcn add` writes
+  // them into package.json, so anything else (such as `catalog:`) is rewritten.
+  it("declares every npm dependency as a range from the version CI tests", () => {
+    const { workspaces } = JSON.parse(read("package.json")) as {
+      workspaces: { catalog: Record<string, string> };
+    };
+    const playground = JSON.parse(read("apps/playground/package.json")) as {
+      dependencies: Record<string, string>;
+    };
+    for (const item of manifest.items) {
+      for (const dependency of item.dependencies ?? []) {
+        const name = dependency.slice(0, dependency.lastIndexOf("@"));
+        const range = `^${workspaces.catalog[name]}`;
+        expect(dependency, item.name).toBe(`${name}@${range}`);
+        expect(playground.dependencies[name], name).toBe(range);
       }
     }
   });

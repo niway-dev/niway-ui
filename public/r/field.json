@@ -4,8 +4,8 @@
   "title": "Field",
   "description": "Field layout on Base UI Field.Root with label, description, error list and separator parts. invalid on Field wires data-invalid to the control.",
   "dependencies": [
-    "@base-ui/react",
-    "@stylexjs/stylex"
+    "@base-ui/react@^1.10.0",
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens",

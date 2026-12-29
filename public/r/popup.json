@@ -4,7 +4,7 @@
   "title": "Popup",
   "description": "Shared floating-surface styles, option rows, modal scrim and the dialog-aware layer used by portaled components.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

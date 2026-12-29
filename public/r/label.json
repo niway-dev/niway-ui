@@ -4,7 +4,7 @@
   "title": "Label",
   "description": "Form label styled with StyleX, with a disabled state from data-disabled or aria-disabled.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

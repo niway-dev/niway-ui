@@ -4,7 +4,7 @@
   "title": "Skeleton",
   "description": "Loading placeholder with a masked sweep that becomes a flat, still block under prefers-reduced-motion.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"

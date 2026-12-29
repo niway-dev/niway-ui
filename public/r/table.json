@@ -4,7 +4,7 @@
   "title": "Table",
   "description": "Table primitives with header, body, footer, row, head, cell and caption slots; rows are hoverable and selectable via data-state.",
   "dependencies": [
-    "@stylexjs/stylex"
+    "@stylexjs/stylex@^0.19.2"
   ],
   "registryDependencies": [
     "@niway/tokens"
