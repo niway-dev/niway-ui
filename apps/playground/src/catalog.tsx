@@ -1,0 +1,540 @@
+/*
+ * The display and disclosure components: one section each, with the states the
+ * e2e specs and screenshots read.
+ */
+import * as stylex from "@stylexjs/stylex";
+import { BookmarkIcon, CircleAlertIcon, InfoIcon, Share2Icon, TrashIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  type SheetSide,
+} from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
+
+const styles = stylex.create({
+  section: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    borderStyle: "solid",
+    borderWidth: layout.borderWidth,
+    color: colors.cardForeground,
+    display: "flex",
+    flexDirection: "column",
+    fontFamily: typography.fontSans,
+    gap: layout.space3,
+    padding: layout.space4,
+  },
+  title: { fontSize: 14, fontWeight: 600, lineHeight: "20px", margin: 0 },
+  row: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: layout.space3 },
+  column: { display: "flex", flexDirection: "column", gap: layout.space3, maxWidth: 360 },
+  text: { fontSize: 13, lineHeight: "20px", margin: 0 },
+});
+
+// An inline picture, so the page makes no image request.
+const portrait =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%232563eb'/%3E%3Ccircle cx='20' cy='15' r='7' fill='white'/%3E%3Ccircle cx='20' cy='40' r='14' fill='white'/%3E%3C/svg%3E";
+
+const people = ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds"];
+
+const toolGroups = [
+  { value: "Editors", items: ["Vim", "Zed"] },
+  { value: "Runtimes", items: ["Bun", "Deno", "Node"] },
+];
+
+const statuses = [
+  { label: "Any status", value: "any" },
+  { label: "Open", value: "open" },
+  { label: "Closed", value: "closed" },
+];
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section {...stylex.props(styles.section)} aria-labelledby={`${id}-heading`}>
+      <h2 id={`${id}-heading`} {...stylex.props(styles.title)}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function SwitchSection() {
+  const [on, setOn] = useState(false);
+  return (
+    <Section id="switch" title="Switch">
+      <div {...stylex.props(styles.column)}>
+        <Field orientation="horizontal">
+          <Switch checked={on} onCheckedChange={setOn} />
+          <FieldLabel>Push notifications</FieldLabel>
+        </Field>
+        <p {...stylex.props(styles.text)} data-testid="switch-state">
+          {on ? "on" : "off"}
+        </p>
+        <div {...stylex.props(styles.row)}>
+          <Switch aria-label="Checked switch" defaultChecked />
+          <Switch aria-label="Small switch" size="sm" />
+          <Switch aria-label="Small checked switch" size="sm" defaultChecked />
+          <Switch aria-label="Disabled switch" disabled />
+          <Switch aria-label="Disabled checked switch" disabled defaultChecked />
+          <Switch aria-label="Invalid switch" aria-invalid="true" />
+          <Switch aria-label="Invalid checked switch" aria-invalid="true" defaultChecked />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function PopoverSection() {
+  return (
+    <Section id="popover" title="Popover">
+      <div {...stylex.props(styles.row)}>
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline">Open popover</Button>} />
+          <PopoverContent align="start">
+            <PopoverHeader>
+              <PopoverTitle>Display settings</PopoverTitle>
+              <PopoverDescription>Applied to this view only.</PopoverDescription>
+            </PopoverHeader>
+            <Input aria-label="View name" defaultValue="Board" />
+            <PopoverClose render={<Button size="sm">Done</Button>} />
+          </PopoverContent>
+        </Popover>
+      </div>
+    </Section>
+  );
+}
+
+function TooltipSection() {
+  return (
+    <Section id="tooltip" title="Tooltip">
+      <TooltipProvider delay={100}>
+        <div {...stylex.props(styles.row)}>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button size="icon" variant="outline" aria-label="Bookmark">
+                  <BookmarkIcon size={16} aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent>Bookmark this page</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button size="icon" variant="outline" aria-label="Share">
+                  <Share2Icon size={16} aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent side="right">Share a link</TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
+    </Section>
+  );
+}
+
+function ComboboxSection() {
+  const chips = useComboboxAnchor();
+  return (
+    <Section id="combobox" title="Combobox">
+      <div {...stylex.props(styles.column)}>
+        <Field>
+          <FieldLabel>Assignee</FieldLabel>
+          <Combobox items={people}>
+            <ComboboxInput placeholder="Search people" showClear />
+            <ComboboxContent>
+              <ComboboxEmpty>No person found.</ComboboxEmpty>
+              <ComboboxList>
+                {(person: string) => (
+                  <ComboboxItem key={person} value={person} disabled={person === "Linus Torvalds"}>
+                    {person}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+        <Field>
+          <FieldLabel>Reviewers</FieldLabel>
+          <Combobox items={people} multiple defaultValue={["Ada Lovelace"]}>
+            <ComboboxChips ref={chips}>
+              <ComboboxValue>
+                {(selected: string[]) =>
+                  selected.map((person) => (
+                    <ComboboxChip key={person} removeLabel={`Remove ${person}`}>
+                      {person}
+                    </ComboboxChip>
+                  ))
+                }
+              </ComboboxValue>
+              <ComboboxChipsInput />
+            </ComboboxChips>
+            <ComboboxContent anchor={chips}>
+              <ComboboxEmpty>No person found.</ComboboxEmpty>
+              <ComboboxList>
+                {(person: string) => (
+                  <ComboboxItem key={person} value={person}>
+                    {person}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+        <Field>
+          <FieldLabel>Tool</FieldLabel>
+          <Combobox items={toolGroups}>
+            <ComboboxInput placeholder="Grouped options" />
+            <ComboboxContent>
+              <ComboboxEmpty>No tool found.</ComboboxEmpty>
+              <ComboboxList>
+                {(group: (typeof toolGroups)[number]) => (
+                  <ComboboxGroup key={group.value} items={group.items}>
+                    <ComboboxLabel>{group.value}</ComboboxLabel>
+                    <ComboboxCollection>
+                      {(tool: string) => (
+                        <ComboboxItem key={tool} value={tool}>
+                          {tool}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxCollection>
+                  </ComboboxGroup>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Owner (invalid)</FieldLabel>
+          <Combobox items={people}>
+            <ComboboxInput />
+            <ComboboxContent>
+              <ComboboxList>
+                {(person: string) => (
+                  <ComboboxItem key={person} value={person}>
+                    {person}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+          <FieldError errors={[{ message: "Pick an owner." }]} />
+        </Field>
+        <Field invalid>
+          <FieldLabel>Watchers (invalid)</FieldLabel>
+          <Combobox items={people} multiple>
+            <ComboboxChips>
+              <ComboboxChipsInput />
+            </ComboboxChips>
+          </Combobox>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Observers (disabled)</FieldLabel>
+          <Combobox items={people} multiple disabled defaultValue={["Alan Turing"]}>
+            <ComboboxChips>
+              <ComboboxValue>
+                {(selected: string[]) =>
+                  selected.map((person) => <ComboboxChip key={person}>{person}</ComboboxChip>)
+                }
+              </ComboboxValue>
+              <ComboboxChipsInput />
+            </ComboboxChips>
+          </Combobox>
+        </Field>
+        <Field disabled>
+          <FieldLabel>Approver (disabled)</FieldLabel>
+          <Combobox items={people} disabled defaultValue="Ada Lovelace">
+            <ComboboxInput />
+          </Combobox>
+        </Field>
+      </div>
+    </Section>
+  );
+}
+
+const sides: SheetSide[] = ["right", "left", "top", "bottom"];
+
+function SheetSection() {
+  return (
+    <Section id="sheet" title="Sheet">
+      <div {...stylex.props(styles.row)}>
+        {sides.map((side) => (
+          <Sheet key={side}>
+            <SheetTrigger render={<Button variant="outline">{`Sheet from ${side}`}</Button>} />
+            <SheetContent side={side}>
+              <SheetHeader>
+                <SheetTitle>Filters</SheetTitle>
+                <SheetDescription>Narrow the list of issues.</SheetDescription>
+              </SheetHeader>
+              <Select items={statuses} defaultValue="any">
+                <SelectTrigger aria-label="Status filter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {statuses.map((status) => (
+                    <SelectItem key={status.value} value={status.value}>
+                      {status.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Popover>
+                <PopoverTrigger render={<Button variant="secondary">Date range</Button>} />
+                <PopoverContent aria-label="Date range">
+                  <Input aria-label="From" placeholder="From" />
+                </PopoverContent>
+              </Popover>
+              <SheetFooter showCloseButton closeLabel="Done" />
+            </SheetContent>
+          </Sheet>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function AlertDialogSection() {
+  const [open, setOpen] = useState(false);
+  const [deleted, setDeleted] = useState(0);
+  return (
+    <Section id="alert-dialog" title="Alert dialog">
+      <div {...stylex.props(styles.row)}>
+        <AlertDialog open={open} onOpenChange={setOpen}>
+          <AlertDialogTrigger render={<Button variant="destructive">Open alert dialog</Button>} />
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia>
+                <TrashIcon size={20} aria-hidden="true" />
+              </AlertDialogMedia>
+              <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Its issues and files go with it. This cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep project</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => {
+                  setDeleted((count) => count + 1);
+                  setOpen(false);
+                }}
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <p {...stylex.props(styles.text)} data-testid="deleted">
+          {deleted}
+        </p>
+      </div>
+    </Section>
+  );
+}
+
+function AlertSection() {
+  return (
+    <Section id="alert" title="Alert">
+      <Alert role="note">
+        <InfoIcon size={16} aria-hidden="true" />
+        <AlertTitle>Scheduled maintenance</AlertTitle>
+        <AlertDescription>The service is read-only on Sunday from 02:00 to 03:00.</AlertDescription>
+      </Alert>
+      <Alert variant="destructive" role="note">
+        <CircleAlertIcon size={16} aria-hidden="true" />
+        <AlertTitle>Payment failed</AlertTitle>
+        <AlertDescription>The card was declined.</AlertDescription>
+        <AlertAction>
+          <Button size="sm" variant="outline">
+            Update card
+          </Button>
+        </AlertAction>
+      </Alert>
+      <Alert role="note">
+        <AlertDescription>Without an icon the text takes the full width.</AlertDescription>
+      </Alert>
+    </Section>
+  );
+}
+
+function AvatarSection() {
+  return (
+    <Section id="avatar" title="Avatar">
+      <div {...stylex.props(styles.row)}>
+        <Avatar size="sm">
+          <AvatarFallback>SM</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage src={portrait} alt="Grace Hopper" />
+          <AvatarFallback>GH</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarFallback>AL</AvatarFallback>
+          <AvatarBadge role="img" aria-label="Online" />
+        </Avatar>
+        <AvatarGroup>
+          <Avatar>
+            <AvatarImage src={portrait} alt="Ada Lovelace" />
+            <AvatarFallback>AL</AvatarFallback>
+          </Avatar>
+          <Avatar>
+            <AvatarFallback>AT</AvatarFallback>
+          </Avatar>
+          <Avatar>
+            <AvatarFallback>LT</AvatarFallback>
+          </Avatar>
+          <AvatarGroupCount>+3</AvatarGroupCount>
+        </AvatarGroup>
+      </div>
+    </Section>
+  );
+}
+
+function AccordionSection() {
+  return (
+    <Section id="accordion" title="Accordion">
+      <Accordion defaultValue={["shipping"]}>
+        <AccordionItem value="shipping">
+          <AccordionTrigger>How long does shipping take?</AccordionTrigger>
+          <AccordionContent>Orders leave within two working days.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="returns">
+          <AccordionTrigger>Can I return an order?</AccordionTrigger>
+          <AccordionContent>Yes, within thirty days, unused.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="gift" disabled>
+          <AccordionTrigger>Gift cards (coming soon)</AccordionTrigger>
+          <AccordionContent>Not available yet.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </Section>
+  );
+}
+
+function TabsSection() {
+  return (
+    <Section id="tabs" title="Tabs">
+      <Tabs defaultValue="account">
+        <TabsList aria-label="Settings">
+          <TabsTrigger value="account">Account</TabsTrigger>
+          <TabsTrigger value="billing">Billing</TabsTrigger>
+          <TabsTrigger value="team" disabled>
+            Team
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="account">Name, email and password.</TabsContent>
+        <TabsContent value="billing">Cards and invoices.</TabsContent>
+        <TabsContent value="team">Members.</TabsContent>
+      </Tabs>
+      <Tabs defaultValue="open">
+        <TabsList aria-label="Issues" variant="line">
+          <TabsTrigger value="open">Open</TabsTrigger>
+          <TabsTrigger value="closed">Closed</TabsTrigger>
+        </TabsList>
+        <TabsContent value="open">12 open issues.</TabsContent>
+        <TabsContent value="closed">48 closed issues.</TabsContent>
+      </Tabs>
+      <Tabs defaultValue="general" orientation="vertical">
+        <TabsList aria-label="Preferences" variant="line">
+          <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="privacy">Privacy</TabsTrigger>
+        </TabsList>
+        <TabsContent value="general">Language and time zone.</TabsContent>
+        <TabsContent value="privacy">Who sees your activity.</TabsContent>
+      </Tabs>
+    </Section>
+  );
+}
+
+export function Catalog() {
+  return (
+    <>
+      <SwitchSection />
+      <PopoverSection />
+      <TooltipSection />
+      <ComboboxSection />
+      <SheetSection />
+      <AlertDialogSection />
+      <AlertSection />
+      <AvatarSection />
+      <AccordionSection />
+      <TabsSection />
+    </>
+  );
+}

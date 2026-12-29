@@ -195,8 +195,9 @@ test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", as
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   });
+  // Tab goes on from the trigger, so reaching it again means a lap of the page.
   let reached = false;
-  for (let press = 0; press < 60; press++) {
+  for (let press = 0; press < 200; press++) {
     await page.keyboard.press("Tab");
     reached = await fieldTrigger.evaluate((element) => document.activeElement === element);
     if (reached) break;

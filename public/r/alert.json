@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "title": "Alert",
+  "description": "In-page message with title, description, action and an optional icon column, in default and destructive variants.",
+  "dependencies": [
+    "@stylexjs/stylex@^0.19.2"
+  ],
+  "registryDependencies": [
+    "@niway/tokens"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/alert.tsx",
+      "content": "\"use client\";\n\n/*\n * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and\n * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).\n * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE\n *\n * A message in the flow of the page. A direct child `<svg>` is laid out as its\n * icon, in a column of its own (`:has(> svg)`); size it at the call site.\n *\n * It has `role=\"alert\"`, which screen readers announce at once. For a message\n * that is part of the page from the start, pass `role=\"note\"` or `\"status\"`.\n */\n\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\nimport type * as React from \"react\";\n\nimport { colors, layout, radius, typography } from \"@/lib/tokens.stylex\";\n/* niway-ui alert @ a0c27fef4573 */\n\nconst styles = stylex.create({\n  root: {\n    \"--alert-text-column\": {\n      \":has(> svg)\": \"2\",\n      default: \"1\",\n    },\n    borderRadius: radius.lg,\n    borderStyle: \"solid\",\n    borderWidth: layout.borderWidth,\n    boxSizing: \"border-box\",\n    columnGap: layout.space3,\n    display: \"grid\",\n    fontFamily: typography.fontSans,\n    fontSize: 13,\n    gridTemplateColumns: {\n      \":has(> svg)\": \"auto minmax(0, 1fr)\",\n      default: \"minmax(0, 1fr)\",\n    },\n    lineHeight: \"20px\",\n    paddingBlock: layout.space3,\n    paddingInline: layout.space4,\n    rowGap: layout.space1,\n    width: \"100%\",\n  },\n  title: {\n    fontWeight: 600,\n    gridColumnStart: \"var(--alert-text-column)\",\n  },\n  description: {\n    gridColumnStart: \"var(--alert-text-column)\",\n    textWrap: \"pretty\",\n  },\n  action: {\n    display: \"flex\",\n    flexWrap: \"wrap\",\n    gap: layout.space2,\n    gridColumnStart: \"var(--alert-text-column)\",\n    marginTop: layout.space2,\n  },\n});\n\nconst variants = stylex.create({\n  default: {\n    backgroundColor: colors.card,\n    borderColor: colors.border,\n    color: colors.cardForeground,\n  },\n  destructive: {\n    backgroundColor: `color-mix(in oklab, ${colors.destructive} 6%, ${colors.card})`,\n    borderColor: `color-mix(in oklab, ${colors.destructive} 40%, transparent)`,\n    color: colors.destructive,\n  },\n});\n\nexport type AlertVariant = keyof typeof variants;\n\nexport type AlertProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"style\"> & {\n  variant?: AlertVariant;\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Alert = ({ variant = \"default\", style, ...props }: AlertProps) => (\n  <div\n    data-slot=\"alert\"\n    data-variant={variant}\n    role=\"alert\"\n    {...stylex.props(styles.root, variants[variant], style)}\n    {...props}\n  />\n);\n\nexport type AlertTitleProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"style\"> & {\n  style?: StyleXStyles;\n};\n\nconst AlertTitle = ({ style, ...props }: AlertTitleProps) => (\n  <div data-slot=\"alert-title\" {...stylex.props(styles.title, style)} {...props} />\n);\n\nexport type AlertDescriptionProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"style\"> & {\n  style?: StyleXStyles;\n};\n\nconst AlertDescription = ({ style, ...props }: AlertDescriptionProps) => (\n  <div data-slot=\"alert-description\" {...stylex.props(styles.description, style)} {...props} />\n);\n\nexport type AlertActionProps = Omit<React.ComponentProps<\"div\">, \"className\" | \"style\"> & {\n  style?: StyleXStyles;\n};\n\nconst AlertAction = ({ style, ...props }: AlertActionProps) => (\n  <div data-slot=\"alert-action\" {...stylex.props(styles.action, style)} {...props} />\n);\n\nexport { Alert, AlertAction, AlertDescription, AlertTitle };\n",
+      "type": "registry:ui",
+      "target": "@ui/alert.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
