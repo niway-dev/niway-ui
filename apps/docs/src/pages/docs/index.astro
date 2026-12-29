@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import { guideHref, guides } from "@/site/nav";
+
+const entries = await getCollection("guides");
+const description = "How to set up, theme and update niway-ui.";
+---
+
+<Base title="Guides · niway-ui" description={description}>
+  <div class="prose">
+    <h1>Guides</h1>
+    <p>{description}</p>
+    <ul>
+      {
+        guides.map((guide) => (
+          <li>
+            <a href={guideHref(guide.id)}>{guide.title}</a>:{" "}
+            {String(entries.find((entry) => entry.id === guide.id)?.data.description)}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

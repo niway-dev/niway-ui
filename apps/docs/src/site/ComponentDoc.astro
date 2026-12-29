@@ -1,11 +1,14 @@
 ---
 /*
- * The top of a component page: the live demo (the slot), the install command and
- * the demo's own source, so the code shown is the code that runs.
+ * The top of a component page: the live demo (the slot), the install commands and
+ * the demo's own source, so the code shown is the code that runs. The commands
+ * are derived from that source's imports (see install.ts).
  */
 import { Code } from "astro:components";
 import { DemoFrame } from "./demo-frame";
-import { cli, installedPaths, itemByName } from "./registry";
+import { closure, installCommands, installedPaths, installPlan } from "./install";
+import { guideHref } from "./nav";
+import { catalog, cli, items } from "./registry";
 import { codeThemes } from "./code-themes";
 
 interface Props {
@@ -14,8 +17,8 @@ interface Props {
 }
 
 const { name, source } = Astro.props;
-const item = itemByName(name);
-const needs = item.registryDependencies ?? [];
+const plan = installPlan({ items, catalog, name, source });
+const files = closure(items, plan.items).flatMap(installedPaths);
 ---
 
 <DemoFrame>
@@ -23,30 +26,18 @@ const needs = item.registryDependencies ?? [];
 </DemoFrame>
 
 <h2 id="installation">Installation</h2>
-<Code code={`${cli} add @niway/${name}`} lang="sh" themes={codeThemes} defaultColor={false} />
+<p>Everything the example below imports:</p>
+<Code code={installCommands(cli, plan)} lang="sh" themes={codeThemes} defaultColor={false} />
 <p>
-  First time? Follow the <a href="/docs/installation/">installation guide</a>. This writes{" "}
+  First time? Follow the <a href={guideHref("installation")}>installation guide</a>. The command
+  writes{" "}
   {
-    installedPaths(item).map((path, index) => (
+    files.map((path, index) => (
       <>
         {index > 0 && ", "}
         <code>{path}</code>
       </>
     ))
-  }
-  {
-    needs.length > 0 && (
-      <>
-        {" "}
-        and pulls in{" "}
-        {needs.map((dependency, index) => (
-          <>
-            {index > 0 && ", "}
-            <code>{dependency}</code>
-          </>
-        ))}
-      </>
-    )
   }.
 </p>
 

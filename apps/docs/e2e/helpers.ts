@@ -1,10 +1,21 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import {
+  installCommands,
+  installPlan,
+  quickStartPlan,
+  type RegistryItem,
+} from "../src/site/install";
 
-const manifest = JSON.parse(
-  readFileSync(new URL("../../../registry.json", import.meta.url), "utf8"),
-) as { items: Array<{ name: string; type: string; title: string }> };
+const readJson = <T>(path: string) =>
+  JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
+
+const manifest = readJson<{ items: RegistryItem[] }>("../../../registry.json");
+const { catalog } = readJson<{ workspaces: { catalog: Record<string, string> } }>(
+  "../../../package.json",
+).workspaces;
+const cli = `bunx shadcn@${catalog["shadcn"]}`;
 
 export const components = manifest.items.filter((item) => item.type === "registry:ui");
 
@@ -17,12 +28,26 @@ export const guides = [
 
 export const pages = [
   { path: "/", heading: "niway-ui" },
+  { path: "/components/", heading: "Components" },
+  { path: "/docs/", heading: "Guides" },
   ...guides.map((guide) => ({ path: `/docs/${guide.id}/`, heading: guide.title })),
   ...components.map((item) => ({ path: `/components/${item.name}/`, heading: item.title })),
 ];
 
 export const demoSource = (name: string) =>
   readFileSync(new URL(`../src/demos/${name}.tsx`, import.meta.url), "utf8");
+
+export const pageCommands = (name: string) =>
+  installCommands(
+    cli,
+    installPlan({ items: manifest.items, catalog, name, source: demoSource(name) }),
+  );
+
+export const quickStartCommands = () =>
+  installCommands(
+    cli,
+    quickStartPlan({ items: manifest.items, catalog, source: demoSource("button") }),
+  );
 
 /** Collects console errors, uncaught exceptions and failed or 4xx/5xx requests. */
 export function watchErrors(page: Page): string[] {

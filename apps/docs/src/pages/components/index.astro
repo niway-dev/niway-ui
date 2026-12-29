@@ -1,0 +1,14 @@
+---
+import Base from "@/layouts/Base.astro";
+import { ComponentIndex } from "@/site/home";
+
+const description = "Every niway-ui component, each with a live demo.";
+---
+
+<Base title="Components · niway-ui" description={description}>
+  <div class="prose">
+    <h1>Components</h1>
+    <p>{description}</p>
+    <ComponentIndex heading="h2" />
+  </div>
+</Base>

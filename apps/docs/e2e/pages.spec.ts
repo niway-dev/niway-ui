@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { axeViolations, components, demo, demoSource, pages, visit, watchErrors } from "./helpers";
+import {
+  axeViolations,
+  components,
+  demo,
+  demoSource,
+  pageCommands,
+  pages,
+  visit,
+  watchErrors,
+} from "./helpers";
 
 for (const { path, heading } of pages) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -32,6 +41,7 @@ for (const { name, title } of components) {
     await expect(demo(page)).toBeVisible();
     const shown = await page.locator("#usage ~ pre.astro-code").first().innerText();
     expect(shown.trimEnd()).toBe(demoSource(name).trimEnd());
-    await expect(page.locator("#installation + pre")).toHaveText(new RegExp(`add @niway/${name}$`));
+    const commands = await page.locator("#installation ~ pre.astro-code").first().innerText();
+    expect(commands.trimEnd()).toBe(pageCommands(name));
   });
 }

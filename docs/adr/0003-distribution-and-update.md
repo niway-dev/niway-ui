@@ -27,7 +27,7 @@ at runtime.
 custom domain `https://ui.niway.dev`. `public/_headers` sets
 `Access-Control-Allow-Origin: *` on `/r/*`. It sets no `Content-Type`:
 Cloudflare already serves `.json` as `application/json`, and a header rule
-would also label the empty 404 of a missing item as JSON, which makes
+would also label the 404 of a missing item as JSON, which makes
 `shadcn add` fail with a parse error instead of "not found". The host is one
 constant, `REGISTRY_URL` in
 `scripts/registry-config.ts`. CI deploys on a push to `main` after the whole

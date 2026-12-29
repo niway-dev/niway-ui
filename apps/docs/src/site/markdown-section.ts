@@ -1,7 +1,8 @@
 /*
  * Cuts one section out of a Markdown file: from a heading to the next heading of
  * the same or a higher level. Headings are renumbered to start at h2 under the
- * page title, and relative links point at the file on GitHub.
+ * page title, and relative links point at the file on GitHub. Text between
+ * `<!-- site:omit -->` and `<!-- /site:omit -->` is for the repository only.
  */
 import { posix } from "node:path";
 
@@ -16,6 +17,8 @@ export interface SectionSource {
 
 interface Line {
   text: string;
+  /** True for a code fence and every line inside it. */
+  code: boolean;
   /** Heading level, or 0 for any other line, including `#` inside a code fence. */
   level: number;
 }
@@ -27,10 +30,10 @@ function parse(markdown: string): Line[] {
     if (marker !== undefined) {
       if (fence === null) fence = marker;
       else if (marker.startsWith(fence)) fence = null;
-      return { text, level: 0 };
+      return { text, code: true, level: 0 };
     }
-    const level = fence === null ? (/^(#{1,6}) /.exec(text)?.[1]?.length ?? 0) : 0;
-    return { text, level };
+    if (fence !== null) return { text, code: true, level: 0 };
+    return { text, code: false, level: /^(#{1,6}) /.exec(text)?.[1]?.length ?? 0 };
   });
 }
 
@@ -61,17 +64,20 @@ export function section(markdown: string, source: SectionSource, repositoryUrl: 
   const shift = levels.length > 0 ? Math.min(...levels) - 2 : 0;
 
   const base = posix.dirname(source.file);
-  let inFence = false;
-  return body
+  const text = body
     .map((line) => {
-      if (/^\s*(`{3,}|~{3,})/.test(line.text)) inFence = !inFence;
       if (line.level > 0) return `${"#".repeat(line.level - shift)} ${title(line)}`;
-      if (inFence) return line.text;
+      if (line.code) return line.text;
       return line.text.replace(/\]\((?![a-z]+:|#)([^)\s]+)\)/g, (_match, target: string) => {
         const path = posix.normalize(posix.join(base, target));
         return `](${repositoryUrl}/blob/main/${path})`;
       });
     })
     .join("\n")
+    .replace(/<!-- site:omit -->[\s\S]*?<!-- \/site:omit -->/g, "")
     .trim();
+  if (text.includes("site:omit")) {
+    throw new Error(`${source.file}: unbalanced site:omit under "${source.heading}"`);
+  }
+  return text;
 }

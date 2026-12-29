@@ -2,8 +2,9 @@
 
 StyleX + Base UI components for projects without Tailwind, distributed the
 shadcn way: the shadcn registry format and CLI are the distribution foundation.
-`shadcn add @niway/<name>` copies the source into your project, you own it, and
-nothing is imported from an npm library at runtime. Hosted at
+`shadcn add @niway/<name>` copies the source into your project and you own it.
+There is no niway-ui package at runtime; the copied components depend on Base
+UI, StyleX and Lucide. Hosted at
 **https://ui.niway.dev** (namespace `@niway`), MIT licensed. The same host is
 the documentation site: a live demo, usage code, props and accessibility notes
 for every component.
@@ -38,7 +39,9 @@ scripts/stamp-registry.ts     stamps version headers into public/r after shadcn 
 scripts/serve-registry.ts     local static server for public/r
 scripts/check-registry-host.ts  checks that a running host serves public/r as built
 scripts/install-registry-app.ts  shadcn add of every item into an app of this repo
-scripts/docs-pages.test.ts    fails when a component has no documentation page
+scripts/docs-pages.test.ts    fails when a component has no page, or its install commands miss an import
+scripts/docs-guides.test.ts   fails when a guide shows a repository-only note
+scripts/deploy.ts             by-hand deploy that rebuilds before publishing
 scripts/registry.test.ts      URL, manifest, dependency, header and changelog tests
 CHANGELOG.md                  per-item changelog
 docs/adr/                     architecture decision records
@@ -417,7 +420,10 @@ so `@rolldown/plugin-babel` does (`apps/docs/astro.config.mjs`). Keep
 - The guides are not written there. They are cut at build time from this README
   ("Using the registry from a consumer", "Theming", "Updating", "Component
   notes") and from ADR 0001 ("Decision", "Consequences"), by heading
-  (`src/site/guides-loader.ts`). Renaming one of those headings fails the build.
+  (`src/site/guide-sources.ts`). Renaming one of those headings fails the build.
+  Wrap repository-only notes in `<!-- site:omit -->` and `<!-- /site:omit -->`.
+- The install commands on a page are derived from the demo's imports and
+  `registry.json` (`src/site/install.ts`).
 
 ```sh
 bun run registry:serve &      # the docs install from the local registry
@@ -425,6 +431,7 @@ bun run docs:install
 bun run docs:dev              # http://localhost:4321
 bun run docs:build            # type-check, then apps/docs/dist
 bun run docs:e2e              # over wrangler dev; needs the build and Playwright's Chromium
+bun run registry:deploy       # by hand: rebuilds registry and docs, then wrangler deploy
 ```
 
 ## Hosting and deploying
@@ -435,13 +442,14 @@ publishes `apps/docs/dist`; no script runs). Astro copies `public/` into that
 folder byte for byte, so the registry is at `/r/*`:
 [`public/_headers`](public/_headers) sets `Access-Control-Allow-Origin: *`
 there, and Cloudflare serves `.json` files as `application/json` by itself. A
-missing path answers an empty 404: a custom 404 page would also replace the
-answer for a missing registry item, which the shadcn CLI needs to be empty.
-`workers.dev` is disabled.
+missing path answers 404 with the site's `404.html`, a missing registry item
+included: the shadcn CLI still reports "not found", as long as a 404 is never
+labelled JSON. `workers.dev` is disabled.
 
 CI deploys only on a push to `main`, in a `deploy` job that needs the full
 `verify` job to pass (`.github/workflows/ci.yml`), and publishes the site that
-job built and tested. It skips a commit that is no
+job built and tested (the site carries the commit it was built from, and the job
+waits for the live host to show it). It skips a commit that is no
 longer the tip of `main`, and after deploying runs
 `scripts/check-registry-host.ts` against the live host. For it to run, add these
 repository secrets:

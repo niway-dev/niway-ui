@@ -7,52 +7,34 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Loader } from "astro/loaders";
 
-import { section, type SectionSource } from "./markdown-section";
+import { guideSources, readme, stateAdr } from "./guide-sources";
+import { section } from "./markdown-section";
 import { repositoryUrl } from "./registry";
 
-interface Guide {
-  id: string;
-  description: string;
-  parts: SectionSource[];
-}
-
-const readme = "README.md";
-const stateAdr = "docs/adr/0001-state-styling.md";
-
-export const guideSources: Guide[] = [
-  {
-    id: "installation",
-    description: "Set up a Vite and React project without Tailwind and add components.",
-    parts: [
-      {
-        file: readme,
-        heading: "Using the registry from a consumer",
-        exclude: ["Theming", "Updating", "Component notes"],
-      },
-    ],
-  },
-  {
-    id: "theming",
-    description: "Tokens, brand colours, and light, dark and system mode.",
-    parts: [{ file: readme, heading: "Theming" }],
-  },
-  {
-    id: "updating",
-    description: "See what changed upstream and merge it without losing your edits.",
-    parts: [{ file: readme, heading: "Updating" }],
-  },
-  {
-    id: "state-styling",
-    description: "How components style Base UI state, and how to override a style.",
-    parts: [
-      { file: readme, heading: "Component notes", keepHeading: true },
-      { file: stateAdr, heading: "Decision", keepHeading: true },
-      { file: stateAdr, heading: "Consequences", keepHeading: true },
-    ],
-  },
-];
-
 const root = new URL("../../../../", import.meta.url);
+
+/*
+ * A wide table scrolls inside a focusable box instead of widening a phone page.
+ * The box is named after the heading above it, so two tables do not sound alike.
+ */
+function wrapTables(html: string, fallback: string): string {
+  let heading = fallback;
+  const used = new Map<string, number>();
+  return html.replace(
+    /<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>|<table>|<\/table>/g,
+    (match, headingHtml: string | undefined) => {
+      if (headingHtml !== undefined) {
+        heading = headingHtml.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;");
+        return match;
+      }
+      if (match === "</table>") return "</table></div>";
+      const count = (used.get(heading) ?? 0) + 1;
+      used.set(heading, count);
+      const label = `Table: ${heading}${count > 1 ? ` (${count})` : ""}`;
+      return `<div class="table-scroll" role="region" aria-label="${label}" tabindex="0"><table>`;
+    },
+  );
+}
 
 export function repositoryGuides(): Loader {
   return {
@@ -67,13 +49,7 @@ export function repositoryGuides(): Loader {
             )
             .join("\n\n");
           const rendered = await renderMarkdown(markdown);
-          // A wide table scrolls inside a focusable box instead of widening a phone page.
-          rendered.html = rendered.html
-            .replaceAll(
-              "<table>",
-              '<div class="table-scroll" role="region" aria-label="Table" tabindex="0"><table>',
-            )
-            .replaceAll("</table>", "</table></div>");
+          rendered.html = wrapTables(rendered.html, guide.id);
           store.set({
             id: guide.id,
             data: { description: guide.description },

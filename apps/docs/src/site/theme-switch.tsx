@@ -14,10 +14,26 @@ type Mode = (typeof modes)[number];
 /** Also read by the inline script in Base.astro, which applies it before paint. */
 const storageKey = "niway-theme";
 
-function apply(mode: Mode) {
+const isMode = (value: unknown): value is Mode => modes.includes(value as Mode);
+
+/** The stored choice; with storage blocked, whatever the page shows now. */
+function storedMode(): Mode {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    return isMode(stored) ? stored : "system";
+  } catch {
+    const shown = document.documentElement.getAttribute("data-theme");
+    return isMode(shown) ? shown : "system";
+  }
+}
+
+function show(mode: Mode) {
   const root = document.documentElement;
   if (mode === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", mode);
+}
+
+function store(mode: Mode) {
   try {
     localStorage.setItem(storageKey, mode);
   } catch {
@@ -26,11 +42,24 @@ function apply(mode: Mode) {
 }
 
 export default function ThemeSwitch() {
-  const [mode, setMode] = useState<Mode>("system");
+  // Unknown until the script runs: the server cannot know the stored choice, so
+  // no button claims to be pressed before then.
+  const [mode, setMode] = useState<Mode | null>(null);
 
   useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    if (current === "light" || current === "dark") setMode(current);
+    const sync = () => {
+      const stored = storedMode();
+      show(stored);
+      setMode(stored);
+    };
+    sync();
+    // Back from the back/forward cache, and a choice made in another tab.
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   return (
@@ -40,10 +69,11 @@ export default function ThemeSwitch() {
           key={option}
           size="sm"
           variant={mode === option ? "default" : "outline"}
-          aria-pressed={mode === option}
+          aria-pressed={mode === null ? undefined : mode === option}
           onClick={() => {
+            show(option);
+            store(option);
             setMode(option);
-            apply(option);
           }}
         >
           {option[0]?.toUpperCase() + option.slice(1)}

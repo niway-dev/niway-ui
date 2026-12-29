@@ -23,6 +23,9 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
     { name: "description", type: "ReactNode", description: "Second line." },
     { name: "action", type: "{ label, onClick, altText? }", description: "A button that closes the toast, unless onClick calls preventDefault()." },
     { name: "duration", type: "number", description: "Milliseconds before it closes (5000 by default). 0 or Infinity keeps it." },
+    { name: "timeout", type: "number", description: "Base UI's name for duration; wins when both are set." },
+    { name: "onClose", type: "() => void", description: "Called when the toast is closed." },
+    { name: "onRemove", type: "() => void", description: "Called after the exit transition, when the toast leaves the list." },
     { name: "priority", type: '"low" | "high"', description: "high announces urgently." },
     { name: "id", type: "string", description: "Your own id, for dismiss." },
   ]}

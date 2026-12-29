@@ -66,6 +66,17 @@ test("installation and state styling guides", async ({ page }) => {
   await snap(page, "guide-state-styling-light");
 });
 
+test("indexes and the 404 page", async ({ page }) => {
+  await visit(page, "/components/");
+  await snap(page, "index-components-light", true);
+  await visit(page, "/docs/");
+  await snap(page, "index-guides-light");
+  await page.goto("/no-such-page/");
+  await snap(page, "404-light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await snap(page, "404-dark");
+});
+
 test("phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, "/");

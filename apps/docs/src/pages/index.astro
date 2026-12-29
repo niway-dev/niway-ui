@@ -2,15 +2,18 @@
 import { Code } from "astro:components";
 import Base from "@/layouts/Base.astro";
 import { codeThemes } from "@/site/code-themes";
+import buttonDemo from "@/demos/button.tsx?raw";
 import { ComponentIndex } from "@/site/home";
-import { cli, registryUrl, repositoryUrl } from "@/site/registry";
+import { installCommands, quickStartPlan } from "@/site/install";
+import { componentHref, guideHref } from "@/site/nav";
+import { catalog, cli, items, registryUrl, repositoryUrl } from "@/site/registry";
 
 const description =
   "StyleX and Base UI components for projects without Tailwind, distributed the shadcn way.";
 const config = `"registries": {
   "@niway": "${registryUrl}"
 }`;
-const add = `${cli} add @niway/theme @niway/tokens @niway/button`;
+const add = installCommands(cli, quickStartPlan({ items, catalog, source: buttonDemo }));
 ---
 
 <Base title="niway-ui · StyleX + Base UI components" description={description}>
@@ -19,8 +22,8 @@ const add = `${cli} add @niway/theme @niway/tokens @niway/button`;
     <p>{description}</p>
     <p>
       shadcn is the distribution foundation: the registry uses the shadcn registry format, and the
-      shadcn CLI copies each component's source into your project. You own the code, and nothing is
-      imported from a component library at runtime.
+      shadcn CLI copies each component's source into your project. You own the code, and there is no
+      niway-ui package at runtime: the copied components depend on Base UI, StyleX and Lucide.
     </p>
     <ul>
       <li>Accessible behaviour from <a href="https://base-ui.com">Base UI</a>.</li>
@@ -29,22 +32,25 @@ const add = `${cli} add @niway/theme @niway/tokens @niway/button`;
       </li>
       <li>
         Light, dark and system mode from plain CSS custom properties: see{" "}
-        <a href="/docs/theming/">theming</a>.
+        <a href={guideHref("theming")}>theming</a>.
       </li>
       <li>
         A version header on every installed file, so you can see what changed: see{" "}
-        <a href="/docs/updating/">updating</a>.
+        <a href={guideHref("updating")}>updating</a>.
       </li>
       <li>MIT licensed, with the source on <a href={repositoryUrl}>GitHub</a>.</li>
     </ul>
 
     <h2 id="quick-start">Quick start</h2>
     <p>
-      In a project set up as in the <a href="/docs/installation/">installation guide</a>, register
+      In a project set up as in the <a href={guideHref("installation")}>installation guide</a>, register
       the namespace in <code>components.json</code>:
     </p>
     <Code code={config} lang="json" themes={codeThemes} defaultColor={false} />
-    <p>Then add the theme and your first component:</p>
+    <p>
+      Then add the theme and your first component, with everything the example on the{" "}
+      <a href={componentHref("button")}>Button page</a> imports:
+    </p>
     <Code code={add} lang="sh" themes={codeThemes} defaultColor={false} />
 
     <h2 id="components">Components</h2>

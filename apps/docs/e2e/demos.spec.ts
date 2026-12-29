@@ -90,6 +90,7 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("separator")).toHaveCount(3);
   },
   skeleton: async (page) => {
+    await expect(demo(page).getByRole("status")).toHaveText("Loading");
     await demo(page).getByRole("button", { name: "Show content" }).click();
     await expect(demo(page).getByRole("status")).toContainText("Grace Hopper");
   },

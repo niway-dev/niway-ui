@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { demo, pages, visit } from "./helpers";
+import { axeViolations, demo, pages, quickStartCommands, visit } from "./helpers";
 
 test("every internal link and anchor resolves", async ({ page, request }) => {
   const broken: string[] = [];
@@ -26,12 +26,62 @@ test("every internal link and anchor resolves", async ({ page, request }) => {
 test("the home page lists every component", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
-  for (const { path, heading } of pages.filter((entry) => entry.path.startsWith("/components/"))) {
+  const componentPages = pages.filter((entry) => /^\/components\/.+/.test(entry.path));
+  for (const { path, heading } of componentPages) {
     await expect(main.getByRole("link", { name: heading, exact: true })).toHaveAttribute(
       "href",
       path,
     );
   }
+});
+
+test("the home quick start installs what the Button example imports", async ({ page }) => {
+  await page.goto("/");
+  const commands = await page.locator("#quick-start ~ pre.astro-code").nth(1).innerText();
+  expect(commands.trimEnd()).toBe(quickStartCommands());
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`a missing page is a 404 page that leads back, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    const response = await page.goto("/components/no-such-component/");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole("main").getByRole("link", { name: "components" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Components");
+  });
+}
+
+test("no theme button claims to be pressed before the switch hydrates", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("niway-theme", "dark"));
+  await page.route("**/_astro/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const group = page.getByRole("group", { name: "Theme" });
+  await expect(group.getByRole("button")).toHaveCount(3);
+  await expect(group.locator("[aria-pressed]")).toHaveCount(0);
+});
+
+test("a theme chosen in another tab, or before Back, is picked up", async ({ context, page }) => {
+  const other = await context.newPage();
+  await visit(page, "/");
+  await visit(other, "/components/button/");
+  const pressed = (name: string) =>
+    other.getByRole("group", { name: "Theme" }).getByRole("button", { name });
+
+  await page.getByRole("button", { name: "Dark" }).click();
+  await expect(other.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(pressed("Dark")).toHaveAttribute("aria-pressed", "true");
+
+  // Chromium under Playwright has no back/forward cache, so send the event it
+  // would send to a restored page whose stored choice changed meanwhile.
+  await other.evaluate(() => {
+    localStorage.setItem("niway-theme", "light");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await expect(other.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(pressed("Light")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the theme switch sets light, dark and system, and survives a navigation", async ({

@@ -5,18 +5,10 @@
 import rootPackage from "../../../../package.json";
 import manifest from "../../../../registry.json";
 import { REGISTRY_URL } from "../../../../scripts/registry-config";
-
-export interface RegistryItem {
-  name: string;
-  type: string;
-  title: string;
-  description: string;
-  dependencies?: string[];
-  registryDependencies?: string[];
-  files: Array<{ path: string }>;
-}
+import type { RegistryItem } from "./install";
 
 export const items = manifest.items as RegistryItem[];
+export const catalog: Record<string, string> = rootPackage.workspaces.catalog;
 
 /** The items that get a documentation page: every `registry:ui` component. */
 export const components = items
@@ -29,13 +21,6 @@ export function itemByName(name: string): RegistryItem {
   return item;
 }
 
-/** Where `shadcn add` writes an item's files with the documented `components.json`. */
-export const installedPaths = (item: RegistryItem) =>
-  item.files.map((file) => {
-    const fileName = file.path.slice(file.path.lastIndexOf("/") + 1);
-    return item.type === "registry:ui" ? `src/components/ui/${fileName}` : `src/lib/${fileName}`;
-  });
-
-export const cli = `bunx shadcn@${rootPackage.workspaces.catalog.shadcn}`;
+export const cli = `bunx shadcn@${catalog["shadcn"]}`;
 export const registryUrl = `${REGISTRY_URL}/r/{name}.json`;
 export const repositoryUrl = "https://github.com/niway-dev/niway-ui";

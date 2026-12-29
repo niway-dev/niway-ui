@@ -10,6 +10,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// The deploy job looks for its own commit here, so an older site does not pass.
+const build = process.env["GITHUB_SHA"] ?? "local";
 ---
 
 <!doctype html>
@@ -19,6 +21,7 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="niway-build" content={build} />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%23fafafa' stroke-width='3'/%3E%3C/svg%3E"

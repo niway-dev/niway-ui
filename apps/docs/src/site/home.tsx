@@ -1,4 +1,4 @@
-/* The component index on the home page, built from registry.json. */
+/* The component index, built from registry.json. */
 import * as stylex from "@stylexjs/stylex";
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +21,7 @@ const styles = stylex.create({
   link: { color: colors.foreground },
 });
 
-export function ComponentIndex() {
+export function ComponentIndex({ heading: Heading = "h3" }: { heading?: "h2" | "h3" }) {
   return (
     <ul {...stylex.props(styles.grid)}>
       {components.map((item) => (
@@ -29,11 +29,11 @@ export function ComponentIndex() {
           <Card style={styles.card}>
             <CardHeader>
               <CardTitle>
-                <h3 {...stylex.props(styles.heading)}>
+                <Heading {...stylex.props(styles.heading)}>
                   <a href={componentHref(item.name)} {...stylex.props(styles.link)}>
                     {item.title}
                   </a>
-                </h3>
+                </Heading>
               </CardTitle>
               <CardDescription>{item.description}</CardDescription>
             </CardHeader>

@@ -1,6 +1,6 @@
 // Checks that a running host serves the built registry the way a consumer needs
 // it: every `public/r/*.json` answers 200 as JSON with CORS `*` and is byte
-// identical to the committed file, and a missing item answers a plain, empty 404.
+// identical to the committed file, and a missing item is a 404 not labelled JSON.
 // CI runs it against `wrangler dev`, and the deploy job runs it against the live
 // host.
 //
@@ -38,17 +38,15 @@ async function problemWith(fileName: string): Promise<string | null> {
   }
 }
 
-// The shadcn CLI reports "not found" only if the 404 is not labelled or filled as
-// JSON, or as a page.
+// The shadcn CLI reports "not found" for a 404 with any body (the docs' 404
+// page), unless it is labelled JSON: then it fails to parse it instead.
 async function problemWithMissingItem(): Promise<string | null> {
   const url = `${baseUrl}/r/no-such-item.json`;
   try {
     const response = await fetch(url);
     if (response.status !== 404) return `${url}: status ${response.status}, expected 404`;
-    const type = response.headers.get("content-type");
-    if (type !== null) return `${url}: a 404 with content-type "${type}"`;
-    const body = await response.text();
-    if (body !== "") return `${url}: a 404 with a ${body.length} character body`;
+    const type = response.headers.get("content-type") ?? "";
+    if (type.includes("json")) return `${url}: a 404 with content-type "${type}"`;
     return null;
   } catch (error) {
     return `${url}: ${error instanceof Error ? error.message : String(error)}`;

@@ -46,8 +46,9 @@ demo, the install command, the demo's source, props and accessibility notes.
 6. An assets-only Cloudflare Worker serves `apps/docs/dist`, into which Astro copies `public/`;
    `public/_headers` adds CORS. CI deploys the build that `verify` tested, only for the tip of
    `main`. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte
-   and checks that a missing item is an empty 404: CI runs it on `wrangler dev`, the deploy job
-   on the live host.
+   and checks that a missing item is a 404 not labelled JSON: CI runs it on `wrangler dev`, the
+   deploy job on the live host. The deploy job also waits for the live home page to name the
+   commit it built.
 
 ## Decisions
 
@@ -70,7 +71,6 @@ demo, the install command, the demo's source, props and accessibility notes.
   cannot contain its own) and stamping at deploy time (served files would differ from tested
   ones). _Reopen when:_ the CLI offers a three-way update. Detail:
   `docs/adr/0003-distribution-and-update.md`.
-
 - **The docs site is Astro with no documentation theme**, and consumes the registry like any
   project, so every page runs the code a consumer receives. _Rejected:_ Starlight and Fumadocs
   (their own styling system beside StyleX) and importing `registry/ui` directly (would not show
@@ -84,8 +84,9 @@ demo, the install command, the demo's source, props and accessibility notes.
 - Components import no router, i18n or app code; overrides go through `style?: StyleXStyles`.
 - Item dependencies are caret ranges from the tested versions, matching the playground's and
   the docs app's.
-- Every `registry:ui` item has a docs page and demo (`scripts/docs-pages.test.ts`), and every
-  docs page is axe clean in light and dark.
+- Every `registry:ui` item has a docs page and demo, and a page's install commands cover every
+  import of its demo (`scripts/docs-pages.test.ts`). Every docs page is axe clean in light and
+  dark.
 - `public/r/` is committed, with no file for an unlisted item; CI fails when it differs from a fresh `bun run registry:build`, or
   when an installed file lacks its version header. A content change gets a `CHANGELOG.md` line.
 - Accessibility: every text pair and the destructive label clear 4.5:1, and `ring` clears 3:1
@@ -100,11 +101,11 @@ demo, the install command, the demo's source, props and accessibility notes.
 
 - StyleX in Astro: keep `stylex.create` out of `.astro` files (PostCSS cannot read them), and
   `@vitejs/plugin-react` 6 runs no Babel, so the StyleX pass is `@rolldown/plugin-babel`.
-- No `not_found_handling` in `wrangler.jsonc`: a 404 page would replace the empty 404 of a
-  missing registry item.
+- A missing path serves the site's `404.html`, a missing registry item included. The shadcn CLI
+  accepts any 404 body as "not found", provided it is not labelled JSON.
 - Renaming a README or ADR 0001 heading that the guides use fails the docs build.
 - `components.json` needs a stub `tailwind` block, or `shadcn add` runs `init` and exits.
-- Never set `Content-Type` in `_headers`: it labels the empty 404 as JSON and `shadcn add` fails
+- Never set `Content-Type` in `_headers`: it labels the 404 as JSON and `shadcn add` fails
   to parse it instead of saying "not found".
 - `shadcn add` writes the dependency ranges into `package.json`, replacing `catalog:` entries.
 - A brand color override needs the light, `.dark` and system-dark selectors of `tokens.css`.
