@@ -49,7 +49,7 @@ neobrutalism theme. A header switch applies that theme to the whole site.
    with the CLI and compiles it with StyleX: `@rolldown/plugin-babel` for the class names,
    PostCSS for the CSS. Guides are cut from the README and ADR 0001 by heading at build time.
 6. An assets-only Cloudflare Worker serves `apps/docs/dist`, into which Astro copies `public/`;
-   `public/_headers` adds CORS. CI deploys the build that `verify` tested, only for the tip of
+   `public/_headers` adds CORS. CI deploys the build that the `docs` job tested, only for the tip of
    `main`. `scripts/check-registry-host.ts` compares a running host with `public/r` byte for byte
    and checks that a missing item is a 404 not labelled JSON: CI runs it on `wrangler dev`, the
    deploy job on the live host. The deploy job also waits for the live home page to name the

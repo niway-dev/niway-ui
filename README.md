@@ -558,9 +558,9 @@ missing path answers 404 with the site's `404.html`, a missing registry item
 included: the shadcn CLI still reports "not found", as long as a 404 is never
 labelled JSON. `workers.dev` is disabled.
 
-CI deploys only on a push to `main`, in a `deploy` job that needs the full
-`verify` job to pass (`.github/workflows/ci.yml`), and publishes the site that
-job built and tested (the site carries the commit it was built from, and the job
+CI deploys only on a push to `main`, in a `deploy` job that needs both the
+`verify` and `docs` jobs to pass (`.github/workflows/ci.yml`), and publishes the
+site that `docs` built and tested (the site carries the commit it was built from, and the job
 waits for the live host to show it). It skips a commit that is no
 longer the tip of `main`, and after deploying runs
 `scripts/check-registry-host.ts` against the live host. For it to run, add these

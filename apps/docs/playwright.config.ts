@@ -5,6 +5,8 @@ const port = 8788;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Four matches the CI runner's cores; Playwright's default would use half.
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [["list"]],
