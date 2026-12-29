@@ -53,6 +53,11 @@ so installing it never offers to overwrite a brand.
 ## Consequences
 
 - Token names are public API, the optional ones included.
+- A button that sinks into its shadow keeps its hit area where it rested: an
+  `::after` moves the opposite way. CSS cannot negate a `translate` value, so
+  `--button-shift-*` are single lengths, applied down and right.
+- Updating a component without `@niway/tokens` can pass a bundler build and fail
+  only the type check; the README's update steps say so.
 - A theme cannot change markup or layout; `spacing` tokens are shared by every
   component, so per-component padding is not themeable.
 - Known parts of the look no token reaches: the segmented `tabs` list and the

@@ -81,8 +81,9 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   _Rejected:_ pinning 2.15. _Reopen when:_ Recharts 3 renders on the server, or a consumer needs
   charts without JavaScript.
 - **Chart colours are inline custom properties and SVG theming is exported props**, with no
-  injected `<style>`. _Rejected:_ a scoped `<style>` element (needs sanitising and a CSP
-  allowance). _Reopen when:_ a series colour must differ by theme and cannot be a token.
+  injected `<style>`. A server render writes the variables as CSS text, so keys and colours that
+  could start another declaration are skipped. _Rejected:_ a scoped `<style>` element (needs a
+  CSP allowance, and data could close the rule or the element). _Reopen when:_ a series colour must differ by theme and cannot be a token.
 - **`sheet` and `alert-dialog` are built on the `dialog` item**, so backdrop, focus return and
   stacking exist once. _Rejected:_ a copy of the dialog code in each, and moving it to a new
   `lib` item. _Reopen when:_ a sheet needs behaviour Base UI's Dialog lacks (swipe to close).
@@ -177,6 +178,12 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   `var(--new)` would be empty for them.
 - A token that falls back to another colour is not declared in `tokens.css`: `--x: var(--primary)`
   on `:root` would resolve there and ignore a `--primary` override on a subtree.
+- React's server renderer escapes a `style` attribute for HTML, not for CSS: a custom property
+  value with `;` becomes further declarations.
+- Recharts finds `<Cell>`s through `react-is`. An older major (Testing Library pulls in 17) does
+  not recognise a React 19 fragment, hence the `react-is` dependency on `chart`.
+- A control that moves on hover or press must keep its hit area still, or a press near its edge
+  ends outside it and fires nothing (`registry/ui/button.tsx`).
 - In jsdom `ResponsiveContainer` measures 0 x 0 and draws nothing; `chart.test.tsx` stubs
   `clientWidth` and `clientHeight`.
 - Consumer shorthands (`padding: 40`) lose to component longhands (`paddingInline`,

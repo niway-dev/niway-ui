@@ -147,11 +147,13 @@ No existing item changed.
 
 Components now read optional tokens, each with a fallback that keeps the default
 look, so an existing `tokens.css` needs no change. Update `@niway/tokens`
-together with any component below: the component uses constants it adds.
+together with any component below: the component uses constants it adds. Without
+them a build can still pass and only the type check fails.
 
 ### chart
 
 - Initial item: a frame for Recharts 3 with series colours from a config, tooltip, legend and theme props for axes, grid, cursor and marks. The server renders an empty frame.
+- Adds the npm dependencies `recharts@^3.11.3` and `react-is@^19.2.3`, the latter so that Recharts finds elements wrapped in a fragment under React 19.
 
 ### theme-neobrutalism
 
@@ -172,6 +174,7 @@ together with any component below: the component uses constants it adds.
 ### button
 
 - Reads optional tokens for the outline of filled variants, a shadow and press movement per state, weight and link colour. `box-shadow` and `translate` now transition.
+- A button that moves keeps its hit area where it rested, so a click near its edge is not lost. The filled and outline variants are now `position: relative`.
 
 ### badge
 

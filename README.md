@@ -244,8 +244,8 @@ bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @ni
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
 tested against. Each item declares its own npm dependencies (`@base-ui/react`,
-`@stylexjs/stylex`, `lucide-react`, `recharts`) as ranges starting at the tested version,
-and the CLI adds them. It writes those ranges into `package.json`, **replacing
+`@stylexjs/stylex`, `lucide-react`, `recharts`, `react-is`) as ranges starting at the tested version
+(`react-is` at its React major), and the CLI adds them. It writes those ranges into `package.json`, **replacing
 exact versions and `catalog:` entries**: if you manage versions in a workspace
 catalog, restore `catalog:` after each `add`.
 
@@ -319,6 +319,9 @@ properties in your own stylesheet. Every token is a plain custom property on
   change a dark value, edit both. Structural tokens such as `--radius-md` are
   declared in the light block only unless the dark theme overrides them, so a
   `:root` structural override survives dark mode.
+- A length needs its unit, zero included: write `--border-width: 0px`, not `0`.
+  Components compute sizes with `calc()`, where a bare `0` is invalid and
+  breaks the checkbox, badge, switch and button.
 
 A brand color needs three blocks, with the same selectors as `tokens.css`, in a
 stylesheet loaded after it (`src/index.css` qualifies). A lone `:root` block is
@@ -357,7 +360,7 @@ Components also read tokens that `tokens.css` does not declare: the outline of
 filled controls (`--primary-border`, `--filled-border`), the colour of link text
 and check marks (`--primary-text`), button shadows and how far a button moves
 into them (`--button-shadow*`, `--button-shift*` and their `--primary-button-*`
-forms), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
+forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
 `--font-badge`, `--font-weight-button`, `--font-weight-title`, `--overlay-blur`
 and `--chart-stroke-width`. Each one unset gives the default look, so a
 `tokens.css` installed earlier keeps working. The
@@ -403,6 +406,12 @@ diff mode in your project (`shadcn diff` is deprecated in favour of it):
 bunx shadcn@4.24.1 add @niway/dialog --diff
 ```
 
+**A component can need newer tokens than you have.** Components read typed
+constants from `tokens.stylex.ts`. Update one without `@niway/tokens` and a
+constant it uses may be missing: the bundler build can still pass, and the
+component draws without that style. Update `@niway/tokens` together with any
+component, then run your type check, which is what reports the missing constant.
+
 To pull a change, never run `--overwrite` over local edits: it replaces the
 file and drops your fixes. Run the add into a fresh temp folder and merge the
 difference by hand instead. From your project root:
@@ -422,9 +431,9 @@ Compare both folders: an update can also change the shared files an item
 depends on. `Only in` lines for your project are files this update did not
 install; `Only in` lines for the temp folder are new files you need.
 
-- Leave `@niway/theme` out of every update: your `tokens.css` holds your brand
-  values. `@niway/tokens` is the brand-free `var(--*)` contract and updates
-  freely, as do the components.
+- Leave `@niway/theme` and `@niway/theme-neobrutalism` out of every update:
+  `tokens.css` and `neobrutalism.css` hold your brand values. `@niway/tokens` is
+  the brand-free `var(--*)` contract and updates freely, as do the components.
 - `@niway/popup` and `@niway/field-control` arrive automatically through
   `registryDependencies` when an updated component needs them.
 - To tell your edits apart from upstream changes, find the version you copied
@@ -456,7 +465,12 @@ app in one `<TooltipProvider>` so neighbouring tooltips open without a delay.
 server render holds an empty frame of the final size, and the chart needs
 JavaScript. Series colours are inline custom properties (`--color-<key>`), and
 the exported `chartAxisProps`, `chartGridProps`, `chartCursorProps` and
-`chartMarkProps` carry the theme into the SVG, which StyleX cannot reach.
+`chartMarkProps` carry the theme into the SVG, which StyleX cannot reach. A
+config key or colour containing `;`, `{`, `}` or a comment opener (and a key that
+is not letters, digits, `_` or `-`) gets no variable, so data cannot add CSS to
+a server render. Recharts needs `react-is` of React's major, which the item
+declares: with an older one it silently skips elements wrapped in a fragment,
+such as a list of `<Cell>`s.
 
 While a `Combobox` list is open, Base UI hides the rest of the page from screen
 readers, and automated checkers report `aria-hidden-focus` for it. The open
