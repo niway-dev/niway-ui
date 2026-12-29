@@ -1,0 +1,44 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: popover
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/popover.tsx";
+import source from "@/demos/popover.tsx?raw";
+
+<ComponentDoc name="popover" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Popover"
+  extend="Base UI Popover.Root."
+  rows={[
+    { name: "open", type: "boolean", description: "Controlled state, with onOpenChange. Use defaultOpen for uncontrolled." },
+  ]}
+/>
+<Props
+  part="PopoverContent"
+  extend="Renders the portal, the positioner and the popup."
+  rows={[
+    { name: "side", type: '"top" | "right" | "bottom" | "left"', defaultValue: '"bottom"', description: "Which side of the trigger it opens on." },
+    { name: "align", type: '"start" | "center" | "end"', defaultValue: '"center"', description: "Alignment along that side." },
+    { name: "sideOffset", type: "number", defaultValue: "4", description: "Gap to the trigger in px. alignOffset, anchor and collisionPadding are also passed on." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides, for example the width (18rem)." },
+  ]}
+/>
+<Props part="Other parts" extend="PopoverTrigger and PopoverClose take render. PopoverHeader, PopoverTitle and PopoverDescription complete the set." />
+
+## Accessibility
+
+- The popup has `role="dialog"`. Name it with `PopoverTitle` or `aria-label`.
+- Focus moves into it when it opens and returns to the trigger on Escape; an outside click closes it.
+- Opened inside a `Dialog` or `Sheet`, it draws above it.
+- Base UI reference: [Popover](https://base-ui.com/react/components/popover).

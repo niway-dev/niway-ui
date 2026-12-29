@@ -333,6 +333,164 @@
           "target": "@ui/toast.tsx"
         }
       ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On/off control on Base UI Switch with checked, invalid and disabled states styled from data attributes, in two sizes.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Anchored panel on Base UI Popover for forms and pickers, with title and description parts, dialog-aware stacking and an optional portaled container.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens", "@niway/popup"],
+      "files": [
+        {
+          "path": "registry/ui/popover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Short label on hover and keyboard focus on Base UI Tooltip, drawn in inverted theme colours above dialogs and toasts.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/tooltip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Filterable select on Base UI Combobox: single or multiple choice with chips, clear button, groups and an empty state.",
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
+      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/field-control"],
+      "files": [
+        {
+          "path": "registry/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/combobox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Dialog that slides in from a screen edge, built on the Dialog item so both share backdrop, focus handling and stacking.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens", "@niway/dialog"],
+      "files": [
+        {
+          "path": "registry/ui/sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sheet.tsx"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "Confirmation dialog on Base UI AlertDialog: announced as alertdialog, not closed by an outside click, focus starts on the first button (put Cancel first).",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens", "@niway/dialog", "@niway/button"],
+      "files": [
+        {
+          "path": "registry/ui/alert-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/alert-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "In-page message with title, description, action and an optional icon column, in default and destructive variants.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/alert.tsx",
+          "type": "registry:ui",
+          "target": "@ui/alert.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Picture with a text fallback on Base UI Avatar, in three sizes, with a status badge and an overlapping group.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/avatar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Collapsible sections on Base UI Accordion with an animated panel height and a configurable heading level.",
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/accordion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs on Base UI Tabs in segmented and underline styles, horizontal or vertical.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tabs.tsx"
+        }
+      ]
     }
   ]
 }

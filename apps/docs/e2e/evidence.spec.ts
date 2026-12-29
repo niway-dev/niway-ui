@@ -17,6 +17,32 @@ const snap = async (page: Page, name: string, fullPage = false) => {
 };
 
 const open: Record<string, (page: Page) => Promise<void>> = {
+  accordion: async (page) => {
+    await demo(page).getByRole("button", { name: "Do I need Tailwind?" }).click();
+  },
+  alert: async (page) => {
+    await demo(page).getByRole("button", { name: "Retry" }).click();
+  },
+  "alert-dialog": async (page) => {
+    await demo(page).getByRole("button", { name: "Delete project" }).click();
+  },
+  avatar: async () => {},
+  combobox: async (page) => {
+    await demo(page).getByRole("combobox", { name: "Country" }).click();
+    await page.keyboard.press("ArrowDown");
+  },
+  popover: async (page) => {
+    await demo(page).getByRole("button", { name: "Rename view" }).click();
+  },
+  sheet: async (page) => {
+    await demo(page).getByRole("button", { name: "Filters from right" }).click();
+  },
+  switch: async () => {},
+  tabs: async () => {},
+  tooltip: async (page) => {
+    await demo(page).getByRole("button", { name: "Bold" }).hover();
+    await expect(page.locator('[data-slot="tooltip-content"]')).toBeVisible();
+  },
   dialog: async (page) => {
     await demo(page).getByRole("button", { name: "Edit profile" }).click();
   },

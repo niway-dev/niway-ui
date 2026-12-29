@@ -19,8 +19,9 @@ paths:
 `niway-ui` is a shadcn registry (`@niway`) of StyleX + Base UI components for projects without
 Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which then owns it.
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
-`textarea`, `label`, `field`, `checkbox`, `dialog`, `select`, `dropdown-menu`, `toast`, `badge`,
-`card`, `spinner`, `skeleton`, `table`, `separator` and `empty`. It is published for
+`textarea`, `label`, `field`, `checkbox`, `switch`, `select`, `combobox`, `dialog`,
+`alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
+`avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator` and `empty`. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
 serves the documentation site: a home page, four guides and one page per component with a live
@@ -65,7 +66,11 @@ demo, the install command, the demo's source, props and accessibility notes.
 - **The step-02 set is the template-critical subset**, re-checked against `monorepo-template`'s
   app imports: `separator` and `empty` were added because the apps import them; `alert-dialog`,
   `alert`, `accordion`, `MarkdownContent`, `Sheet` and `Popover` are not imported by the
-  template apps, so they stay for step-03 and are dropped from the template instead of ported.
+  template apps, so they are dropped from the template instead of ported. All but
+  `MarkdownContent` were added to the registry afterwards, with the display components.
+- **`sheet` and `alert-dialog` are built on the `dialog` item**, so backdrop, focus return and
+  stacking exist once. _Rejected:_ a copy of the dialog code in each, and moving it to a new
+  `lib` item. _Reopen when:_ a sheet needs behaviour Base UI's Dialog lacks (swipe to close).
 - **Copy-in with a content-hash header**, no npm package and no `--overwrite` over local edits;
   updates are previewed with `add --diff` and merged by hand. _Rejected:_ a git sha (a commit
   cannot contain its own) and stamping at deploy time (served files would differ from tested
@@ -91,11 +96,14 @@ demo, the install command, the demo's source, props and accessibility notes.
   when an installed file lacks its version header. A content change gets a `CHANGELOG.md` line.
 - Accessibility: every text pair and the destructive label clear 4.5:1, and `ring` clears 3:1
   on the surfaces a focused control sits on, in both themes; axe has no serious or critical
-  violations with forms, the open menu and a rich-colour toast in light and dark.
-- Portaled components (`dialog`, `select`, `dropdown-menu`, `toast`) accept `container` so a
-  scoped theme's tokens reach the popup; `dialog`, `select` and `dropdown-menu` share the
-  dialog-aware `DialogLayer` / `usePopupLayer` stacking (60 inside a dialog, 50 elsewhere).
-  `toast` draws at 70 so notifications sit above a dialog.
+  violations with forms, the open menu and a rich-colour toast in light and dark, and none at
+  all in the display and disclosure sections or their open overlays (the `Combobox` exception
+  is under Gotchas).
+- Portaled components (`dialog`, `alert-dialog`, `sheet`, `select`, `combobox`, `popover`,
+  `tooltip`, `dropdown-menu`, `toast`) accept `container` (`toast` through `<Toaster />`) so a
+  scoped theme's tokens reach the popup. `select`, `combobox`, `popover` and `dropdown-menu`
+  take the dialog-aware `usePopupLayer` (60 inside a dialog or sheet, 50 elsewhere); `toast`
+  draws at 70 and `tooltip` at 80, above the things that may hold its trigger.
 
 ## Gotchas
 
@@ -130,7 +138,22 @@ demo, the install command, the demo's source, props and accessibility notes.
   through CSS variables (`--dialog-enter-scale`, `--menu-enter-scale`, `--toast-enter-shift`),
   because a media query on `transform` loses to the higher-layer `[data-starting-style]` rule.
   `Spinner` stops rotating and `Skeleton` stops sweeping under `prefers-reduced-motion: reduce`.
-- A Base UI `Checkbox` names from a `<label>`, `aria-label`/`aria-labelledby` or `Field.Label`.
+- A Base UI `Checkbox` or `Switch` names from a `<label>`, `aria-label`/`aria-labelledby` or
+  `Field.Label`.
+- An open `Combobox` with its input outside the popup makes Base UI `aria-hidden` everything
+  else, the field's own buttons included; axe reports `aria-hidden-focus` and no `h1`. The
+  specs accept that only for nodes outside the open field and its list.
+- On touch, or on a click without a press, Base UI leaves focus on the combobox's open button,
+  which it has just hidden. `ComboboxInput` moves focus to the input on click, at the cost of
+  opening the phone keyboard.
+- Forced colors override backgrounds and remove box-shadows. A state drawn only with them needs
+  its own `@media (forced-colors: active)` rule with system colors (`switch`, `tabs`).
+- Inside a `Field`, Base UI labels the combobox's open button with the field label;
+  `ComboboxInput` clears `aria-labelledby` so `triggerLabel` wins.
+- A `Tooltip` is visual only (no `aria-describedby`): the trigger needs its own name.
+- `AlertDialogAction` does not close the dialog.
+- StyleX types a `transform` with attribute conditions as `unknown`, so passing such a style to
+  another component's `style` prop needs a `StyleXStyles` cast (`registry/ui/sheet.tsx`).
 - The `toast` helper is module-level, so render one `<Toaster />` at the app root. Action clicks
   close the toast unless the handler calls `preventDefault()`; `duration`/`timeout` `Infinity`
   (or `0`) keeps it open. Calls before the first `<Toaster />` mounts are queued client-side and

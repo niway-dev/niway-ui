@@ -1,0 +1,222 @@
+"use client";
+
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ *
+ * Tabs in two looks: a segmented control (`default`) and an underline
+ * (`line`), horizontal or vertical. Arrow keys move between tabs, Enter or
+ * Space selects (`activateOnFocus` on the list selects as focus moves). Forced
+ * colors drop the backgrounds and box-shadows that mark the active tab, so that
+ * mode fills it with `Highlight`.
+ */
+
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import * as stylex from "@stylexjs/stylex";
+import type { StyleXStyles } from "@stylexjs/stylex";
+import * as React from "react";
+
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: {
+      "[data-orientation=vertical]": "row",
+      default: "column",
+    },
+    fontFamily: typography.fontSans,
+    gap: layout.space3,
+  },
+  list: {
+    alignSelf: "flex-start",
+    display: "flex",
+    flexDirection: {
+      "[data-orientation=vertical]": "column",
+      default: "row",
+    },
+    flexShrink: 0,
+    gap: layout.space1,
+    maxWidth: "100%",
+    overflowX: "auto",
+  },
+  tab: {
+    alignItems: "center",
+    borderStyle: "none",
+    boxSizing: "border-box",
+    color: {
+      ":hover": colors.foreground,
+      "[data-active]": colors.foreground,
+      "[data-disabled]": colors.mutedForeground,
+      default: colors.mutedForeground,
+      "@media (forced-colors: active)": {
+        "[data-active]": "HighlightText",
+        "[data-disabled]": "GrayText",
+        default: "CanvasText",
+      },
+    },
+    cursor: {
+      "[data-disabled]": "not-allowed",
+      default: "pointer",
+    },
+    display: "inline-flex",
+    flexShrink: 0,
+    fontFamily: "inherit",
+    fontSize: 13,
+    fontWeight: 500,
+    // Without this, a backplate behind the text would hide HighlightText.
+    forcedColorAdjust: {
+      "[data-active]": "none",
+      default: "auto",
+    },
+    gap: layout.space2,
+    height: 30,
+    justifyContent: {
+      "[data-orientation=vertical]": "flex-start",
+      default: "center",
+    },
+    lineHeight: "20px",
+    opacity: {
+      "[data-disabled]": 0.5,
+      default: 1,
+    },
+    outlineColor: {
+      default: colors.ring,
+      "@media (forced-colors: active)": {
+        "[data-active]": "HighlightText",
+        default: "Highlight",
+      },
+    },
+    outlineOffset: -2,
+    outlineStyle: {
+      ":focus-visible": "solid",
+      default: "none",
+    },
+    outlineWidth: 2,
+    paddingBlock: 0,
+    paddingInline: layout.space3,
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
+    },
+    transitionProperty: "background-color, box-shadow, color",
+    transitionTimingFunction: motion.easeStandard,
+    userSelect: "none",
+    whiteSpace: "nowrap",
+  },
+  panel: {
+    borderRadius: radius.sm,
+    flex: 1,
+    fontSize: 14,
+    lineHeight: "20px",
+    minWidth: 0,
+    outlineColor: colors.ring,
+    outlineOffset: 2,
+    outlineStyle: {
+      ":focus-visible": "solid",
+      default: "none",
+    },
+    outlineWidth: 2,
+  },
+});
+
+const listVariants = stylex.create({
+  default: {
+    backgroundColor: colors.muted,
+    borderRadius: radius.lg,
+    padding: 3,
+  },
+  line: {
+    boxShadow: {
+      "[data-orientation=vertical]": `inset -1px 0 0 ${colors.border}`,
+      default: `inset 0 -1px 0 ${colors.border}`,
+    },
+  },
+});
+
+const tabVariants = stylex.create({
+  default: {
+    backgroundColor: {
+      "[data-active]": colors.background,
+      default: "transparent",
+      "@media (forced-colors: active)": {
+        "[data-active]": "Highlight",
+        default: "transparent",
+      },
+    },
+    borderRadius: radius.md,
+    boxShadow: {
+      "[data-active]": shadows.sm,
+      default: "none",
+    },
+  },
+  line: {
+    backgroundColor: {
+      default: "transparent",
+      "@media (forced-colors: active)": {
+        "[data-active]": "Highlight",
+        default: "transparent",
+      },
+    },
+    boxShadow: {
+      "[data-active]": `inset 0 -2px 0 ${colors.foreground}`,
+      "[data-orientation=vertical][data-active]": `inset -2px 0 0 ${colors.foreground}`,
+      default: "none",
+    },
+  },
+});
+
+export type TabsVariant = keyof typeof listVariants;
+
+const TabsVariantContext = React.createContext<TabsVariant>("default");
+
+export type TabsProps = Omit<TabsPrimitive.Root.Props, "className" | "style"> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+};
+
+const Tabs = ({ style, ...props }: TabsProps) => (
+  <TabsPrimitive.Root data-slot="tabs" {...stylex.props(styles.root, style)} {...props} />
+);
+
+export type TabsListProps = Omit<TabsPrimitive.List.Props, "className" | "style"> & {
+  style?: StyleXStyles;
+  variant?: TabsVariant;
+};
+
+const TabsList = ({ variant = "default", style, ...props }: TabsListProps) => (
+  <TabsVariantContext.Provider value={variant}>
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      data-variant={variant}
+      {...stylex.props(styles.list, listVariants[variant], style)}
+      {...props}
+    />
+  </TabsVariantContext.Provider>
+);
+
+export type TabsTriggerProps = Omit<TabsPrimitive.Tab.Props, "className" | "style"> & {
+  style?: StyleXStyles;
+};
+
+const TabsTrigger = ({ style, ...props }: TabsTriggerProps) => {
+  const variant = React.useContext(TabsVariantContext);
+  return (
+    <TabsPrimitive.Tab
+      data-slot="tabs-trigger"
+      {...stylex.props(styles.tab, tabVariants[variant], style)}
+      {...props}
+    />
+  );
+};
+
+export type TabsContentProps = Omit<TabsPrimitive.Panel.Props, "className" | "style"> & {
+  style?: StyleXStyles;
+};
+
+const TabsContent = ({ style, ...props }: TabsContentProps) => (
+  <TabsPrimitive.Panel data-slot="tabs-content" {...stylex.props(styles.panel, style)} {...props} />
+);
+
+export { Tabs, TabsContent, TabsList, TabsTrigger };

@@ -1,0 +1,52 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: alert-dialog
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/alert-dialog.tsx";
+import source from "@/demos/alert-dialog.tsx?raw";
+
+<ComponentDoc name="alert-dialog" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="AlertDialog"
+  extend="Base UI AlertDialog.Root."
+  rows={[
+    { name: "open", type: "boolean", description: "Controlled state, with onOpenChange. Use defaultOpen for uncontrolled." },
+  ]}
+/>
+<Props
+  part="AlertDialogContent"
+  extend="DialogContent without the close button."
+  rows={[
+    { name: "size", type: '"default" | "sm"', defaultValue: '"default"', description: "Width of the box." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="AlertDialogAction"
+  extend="A Button. It does not close the dialog: close it through open and onOpenChange, after the work is done."
+/>
+<Props
+  part="AlertDialogCancel"
+  extend="Closes the dialog. Takes the Button variant and size."
+  rows={[{ name: "variant", type: "ButtonVariant", defaultValue: '"outline"', description: "Visual style." }]}
+/>
+<Props part="Other parts" extend="AlertDialogTrigger takes render. AlertDialogHeader, AlertDialogMedia, AlertDialogTitle, AlertDialogDescription and AlertDialogFooter." />
+
+## Accessibility
+
+- It has `role="alertdialog"`, named by `AlertDialogTitle` and described by
+  `AlertDialogDescription`. Render both.
+- A click outside does not close it. Escape does, and counts as cancelling.
+- Focus starts on the first button, so put `AlertDialogCancel` before the action.
+- Base UI reference: [Alert Dialog](https://base-ui.com/react/components/alert-dialog).

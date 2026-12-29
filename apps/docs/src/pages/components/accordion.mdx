@@ -1,0 +1,43 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: accordion
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/accordion.tsx";
+import source from "@/demos/accordion.tsx?raw";
+
+<ComponentDoc name="accordion" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Accordion"
+  extend="Takes the props of Base UI Accordion.Root except className."
+  rows={[
+    { name: "value", type: "string[]", description: "Open items, with onValueChange. Use defaultValue for uncontrolled." },
+    { name: "multiple", type: "boolean", defaultValue: "false", description: "Lets several items stay open." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="AccordionTrigger"
+  rows={[
+    { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", defaultValue: "3", description: "The heading around the trigger." },
+    { name: "icon", type: "ReactNode", description: "Replaces the chevron." },
+  ]}
+/>
+<Props part="Other parts" extend="AccordionItem (value, disabled) and AccordionContent." />
+
+## Accessibility
+
+- Each trigger is a button inside a heading, with `aria-expanded`; its panel is a region named by it.
+- Enter and Space toggle the focused section.
+- Set `headingLevel` so the headings follow the page outline.
+- With reduced motion the panel opens without the height animation.
+- Base UI reference: [Accordion](https://base-ui.com/react/components/accordion).

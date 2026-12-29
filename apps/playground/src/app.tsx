@@ -81,6 +81,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Toaster, toast } from "@/components/ui/toast";
 import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
+import { Catalog } from "./catalog";
 import type { OpenState } from "./open-state";
 
 const styles = stylex.create({
@@ -986,6 +987,7 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
             </span>
           </div>
         </section>
+        <Catalog />
       </main>
       <PreMountToastProbe />
       <Toaster richColors timeout={persistentToasts ? Infinity : undefined} />

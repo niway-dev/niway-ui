@@ -9,10 +9,11 @@ UI, StyleX and Lucide. Hosted at
 the documentation site: a live demo, usage code, props and accessibility notes
 for every component.
 
-It currently ships the step-02 template-critical set: `theme`, `tokens`,
-`popup` and `field-control` (lib), plus `button`, `input`, `textarea`, `label`,
-`field`, `checkbox`, `dialog`, `select`, `dropdown-menu`, `toast`, `badge`,
-`card`, `spinner`, `skeleton`, `table`, `separator` and `empty`, proven in a
+It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
+`button`, `input`, `textarea`, `label`, `field`, `checkbox`, `switch`,
+`select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
+`dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
+`tabs`, `spinner`, `skeleton`, `table`, `separator` and `empty`, proven in a
 Vite + React project with **no Tailwind**. The decisions behind it are recorded
 in [ADR 0001 — state styling](docs/adr/0001-state-styling.md),
 [ADR 0002 — tokens](docs/adr/0002-tokens.md) and
@@ -234,7 +235,9 @@ Install the theme **once**, together with the components you want:
 bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @niway/textarea \
   @niway/label @niway/field @niway/checkbox @niway/dialog @niway/select \
   @niway/dropdown-menu @niway/toast @niway/badge @niway/card @niway/spinner \
-  @niway/skeleton @niway/table @niway/separator @niway/empty --yes
+  @niway/skeleton @niway/table @niway/separator @niway/empty @niway/switch \
+  @niway/popover @niway/tooltip @niway/combobox @niway/sheet @niway/alert-dialog \
+  @niway/alert @niway/avatar @niway/accordion @niway/tabs --yes
 ```
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
@@ -283,6 +286,16 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/table`         | `src/components/ui/table.tsx`                                                           |
 | `@niway/separator`     | `src/components/ui/separator.tsx`                                                       |
 | `@niway/empty`         | `src/components/ui/empty.tsx`                                                           |
+| `@niway/switch`        | `src/components/ui/switch.tsx`                                                          |
+| `@niway/popover`       | `src/components/ui/popover.tsx`                                                         |
+| `@niway/tooltip`       | `src/components/ui/tooltip.tsx`                                                         |
+| `@niway/combobox`      | `src/components/ui/combobox.tsx`                                                        |
+| `@niway/sheet`         | `src/components/ui/sheet.tsx`                                                           |
+| `@niway/alert-dialog`  | `src/components/ui/alert-dialog.tsx`                                                    |
+| `@niway/alert`         | `src/components/ui/alert.tsx`                                                           |
+| `@niway/avatar`        | `src/components/ui/avatar.tsx`                                                          |
+| `@niway/accordion`     | `src/components/ui/accordion.tsx`                                                       |
+| `@niway/tabs`          | `src/components/ui/tabs.tsx`                                                            |
 
 ### Theming
 
@@ -391,8 +404,22 @@ handler calls `event.preventDefault()`; `duration`/`timeout` `Infinity` (or
 `0`) keeps a toast open until dismissed. A toast fired after the last `<Toaster />`
 unmounted is dropped.
 
-A Base UI `Checkbox` takes its accessible name from a wrapping or sibling
-`<label>`, `aria-label`, `aria-labelledby` or a `Field.Label` in the same `Field`.
+A Base UI `Checkbox` or `Switch` takes its accessible name from a wrapping or
+sibling `<label>`, `aria-label`, `aria-labelledby` or a `Field.Label` in the
+same `Field`.
+
+`Sheet` and `AlertDialog` are built on the `dialog` item, which the CLI installs
+with them: a change to `dialog.tsx` reaches both. `AlertDialogAction` does not
+close the dialog by itself; control `open` and close it when the work is done.
+
+A `Tooltip` is visual only, so give its trigger an accessible name, and wrap the
+app in one `<TooltipProvider>` so neighbouring tooltips open without a delay.
+
+While a `Combobox` list is open, Base UI hides the rest of the page from screen
+readers, and automated checkers report `aria-hidden-focus` for it. The open
+button of `ComboboxInput` moves focus to the input, so focus does not stay on a
+hidden button (on a phone, that opens the keyboard). A custom `ComboboxTrigger`
+next to an input has to move focus itself.
 
 Every styled part takes `style?: StyleXStyles` instead of `className`. One
 limit to know: **override with the same property the component sets, using

@@ -1,0 +1,75 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: combobox
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/combobox.tsx";
+import source from "@/demos/combobox.tsx?raw";
+
+<ComponentDoc name="combobox" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Combobox"
+  extend="Base UI Combobox.Root."
+  rows={[
+    { name: "items", type: "Item[] | Group[]", description: "What the input filters. Groups are { value, items }." },
+    { name: "value", type: "Item | Item[] | null", description: "Controlled selection, with onValueChange. Use defaultValue for uncontrolled." },
+    { name: "multiple", type: "boolean", defaultValue: "false", description: "Several values, shown as chips." },
+  ]}
+/>
+<Props
+  part="ComboboxInput"
+  extend="The input with its buttons."
+  rows={[
+    { name: "showTrigger", type: "boolean", defaultValue: "true", description: "The button that opens the list." },
+    { name: "showClear", type: "boolean", defaultValue: "false", description: "A button that empties the field while it has a value." },
+    { name: "triggerLabel", type: "string", defaultValue: '"Show options"', description: "Accessible name of the open button." },
+    { name: "clearLabel", type: "string", defaultValue: '"Clear selection"', description: "Accessible name of the clear button." },
+    { name: "style", type: "StyleXStyles", description: "Overrides for the input." },
+    { name: "groupStyle", type: "StyleXStyles", description: "Overrides for the box around the input and buttons, for example its width." },
+  ]}
+/>
+<Props
+  part="ComboboxContent"
+  extend="Renders the portal, the positioner and the popup, as wide as its anchor."
+  rows={[
+    { name: "anchor", type: "ref", description: "What the popup aligns to; pass the useComboboxAnchor ref for chips." },
+    { name: "side", type: '"top" | "right" | "bottom" | "left"', defaultValue: '"bottom"', description: "Preferred side. align, alignOffset and sideOffset are also passed on." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+  ]}
+/>
+<Props
+  part="ComboboxClear"
+  extend="Base UI Combobox.Clear: empties the field, and renders only while there is a value. ComboboxInput adds it with showClear."
+  rows={[
+    { name: "aria-label", type: "string", defaultValue: '"Clear selection"', description: "Accessible name." },
+    { name: "children", type: "ReactNode", description: "The icon; a lucide X by default." },
+    { name: "keepMounted", type: "boolean", defaultValue: "false", description: "Stay in the DOM while there is nothing to clear." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="ComboboxChip"
+  rows={[{ name: "removeLabel", type: "string", defaultValue: '"Remove {children}"', description: "Accessible name of its remove button. Required when the content is not plain text." }]}
+/>
+<Props part="Other parts" extend="ComboboxList, ComboboxItem, ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxCollection and ComboboxSeparator build the list. ComboboxChips, ComboboxChipsInput and ComboboxValue build the multiple choice. ComboboxTrigger is unstyled, for a custom trigger." />
+
+## Accessibility
+
+- The input has `role="combobox"`; name it with a `FieldLabel`, a `label` or `aria-label`.
+- Arrow keys move through the options, Enter selects, Escape closes. Tab leaves the field.
+- While the list is open, Base UI hides the rest of the page from screen readers, the field's own
+  buttons included. Automated checkers report the rest of the page as `aria-hidden-focus`.
+- The open button of `ComboboxInput` moves focus to the input, so focus does not stay on a hidden
+  button. On a phone that opens the keyboard. A custom `ComboboxTrigger` next to an input has to
+  move focus itself.
+- Read-only fields show no clear or chip remove buttons.
+- Base UI reference: [Combobox](https://base-ui.com/react/components/combobox).

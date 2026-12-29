@@ -1,0 +1,34 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: avatar
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/avatar.tsx";
+import source from "@/demos/avatar.tsx?raw";
+
+<ComponentDoc name="avatar" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Avatar"
+  extend="Takes the props of Base UI Avatar.Root except className."
+  rows={[
+    { name: "size", type: '"sm" | "default" | "lg"', defaultValue: '"default"', description: "24, 32 or 40 px." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Other parts" extend="AvatarImage and AvatarFallback are the Base UI parts. AvatarBadge is a status dot. AvatarGroup overlaps its avatars and AvatarGroupCount (size as Avatar) says how many more there are." />
+
+## Accessibility
+
+- Give `AvatarImage` an `alt` with the person's name, or an empty one when the name is next to it.
+- The fallback is read as its text; prefer the full name in `aria-label` when initials are not enough.
+- A badge that means something needs `role="img"` and an `aria-label`.
+- Base UI reference: [Avatar](https://base-ui.com/react/components/avatar).

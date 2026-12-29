@@ -192,16 +192,12 @@ test("invalid styling comes from data-invalid (Field.Root) and aria-invalid", as
 
   // An invalid trigger still shows a visible keyboard focus ring: the focused
   // invalid shadow must differ from the unfocused invalid shadow.
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-  });
-  let reached = false;
-  for (let press = 0; press < 60; press++) {
-    await page.keyboard.press("Tab");
-    reached = await fieldTrigger.evaluate((element) => document.activeElement === element);
-    if (reached) break;
-  }
-  expect(reached).toBe(true);
+  // Step back and forth so the focus arrives from the keyboard.
+  await fieldTrigger.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(fieldTrigger).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(fieldTrigger).toBeFocused();
   // The trigger transitions box-shadow for 120 ms; read the settled value.
   await page.waitForTimeout(200);
   const focusedShadow = await fieldTrigger.evaluate(
