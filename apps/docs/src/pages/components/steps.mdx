@@ -18,7 +18,7 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
 
 <Props
   part="Steps"
-  extend="An <ol>, with its props. Each child is a Step."
+  extend="An <ol>, with its props. Each child is a Step; a fragment counts as one, so pass the steps directly or as an array."
   rows={[
     { name: "value", type: "number", description: "The position of the current step, from 1. One past the last step means everything is done." },
     { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "Side by side, wrapping when they do not fit, or stacked." },

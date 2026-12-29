@@ -122,12 +122,31 @@ const checks: Record<string, Check> = {
     await demo(page).getByRole("button", { name: "Advance" }).click();
     await expect(bar).toHaveAttribute("aria-valuenow", "80");
     await expect(bar).toContainText("80%");
+    // With an outlined track, the edge of the fill goes away when there is no fill.
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("--progress-border-width", "3px"),
+    );
+    const fill = bar.locator('[data-slot="progress-indicator"]');
+    await expect(fill).toHaveCSS("border-inline-end-width", "3px");
+    await demo(page).getByRole("button", { name: "Advance" }).click();
+    await demo(page).getByRole("button", { name: "Start over" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(fill).toHaveCSS("border-inline-end-width", "0px");
   },
   steps: async (page) => {
     const current = demo(page)
       .getByRole("list", { name: "Create a workspace", exact: true })
       .locator('[aria-current="step"]');
     await expect(current).toContainText("Repository");
+    // Forced colors erase an author's background, so every connector needs a system colour.
+    await page.emulateMedia({ forcedColors: "active" });
+    const colors = await demo(page)
+      .locator('[data-slot="step-connector"]')
+      .evaluateAll((lines) => lines.map((line) => getComputedStyle(line).backgroundColor));
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(colors.length).toBeGreaterThan(0);
+    expect(colors).not.toContain(canvas);
+    await page.emulateMedia({ forcedColors: null });
     await demo(page).getByRole("button", { name: "Continue" }).click();
     await expect(current).toContainText("Alerts");
     await demo(page).getByRole("button", { name: "Finish" }).click();

@@ -212,6 +212,8 @@ function Options({ items, label, value, startRef, onPick }: OptionsProps) {
     }[event.key];
     if (target !== undefined) {
       event.preventDefault();
+      // Moving ends the search, so the next space picks instead of adding to it.
+      typed.current = { at: 0, text: "" };
       focus(target);
     } else if (event.key === "Enter" || (event.key === " " && !typing)) {
       event.preventDefault();
@@ -313,6 +315,8 @@ const DrawerSelect = ({
   };
 
   if (mode === "auto" && wide) {
+    // The popup replaces an open drawer, which must not come back on a narrow screen.
+    if (open) setOpen(false);
     return (
       <Select
         disabled={trigger.disabled}
@@ -352,6 +356,11 @@ const DrawerSelect = ({
         aria-controls={open ? `${id}-drawer` : undefined}
         aria-expanded={open}
         data-slot="drawer-select-trigger"
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          setOpen(true);
+        }}
         role="combobox"
         {...stylex.props(fieldControlStyles.control, styles.trigger, style)}
         {...trigger}

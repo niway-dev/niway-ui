@@ -1,3 +1,5 @@
+"use client";
+
 /*
  * Part of niway-ui (MIT): https://github.com/niway-dev/niway-ui
  *
@@ -85,7 +87,12 @@ const styles = stylex.create({
     top: 34,
     width: layout.stepBorderWidth,
   },
-  connectorDone: { backgroundColor: colors.foreground },
+  connectorDone: {
+    backgroundColor: {
+      "@media (forced-colors: active)": "CanvasText",
+      default: colors.foreground,
+    },
+  },
   srOnly: {
     borderWidth: 0,
     clip: "rect(0, 0, 0, 0)",
@@ -201,6 +208,7 @@ const Step = ({ children, style, ...props }: StepProps) => {
       {!last && (
         <span
           aria-hidden="true"
+          data-slot="step-connector"
           {...stylex.props(
             styles.connector,
             vertical && styles.connectorVertical,

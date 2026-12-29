@@ -57,7 +57,7 @@ they need the current `tokens` item: update both.
 
 ### combobox
 
-- The chosen option reads `--option-selected-*` and the chips `--chip-*`; the field in focus or in error reads `--field-shadow-*`.
+- The chosen option reads `--option-selected-*` and the chips `--chip-*`; the field reads `--field-shadow`, `--field-shadow-focus` and `--field-shadow-invalid*`. In `theme-clay`, which sets `--field-shadow`, the chips field gains the inset shadow the other fields have.
 
 ### button
 

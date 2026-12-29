@@ -1,3 +1,5 @@
+"use client";
+
 /*
  * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
  * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).

@@ -148,6 +148,25 @@ describe("DrawerSelect in a drawer", () => {
     await focused("Trial");
   });
 
+  it("picks with space right after an arrow key ends a search", async () => {
+    const { onValueChange, open } = setup();
+    await open();
+    await focused("Free One project.");
+    await userEvent.keyboard("t");
+    await focused("Team");
+    await userEvent.keyboard("{ArrowDown}");
+    await focused("Trial");
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(onValueChange.mock.calls).toEqual([["trial"]]));
+  });
+
+  it.each(["ArrowDown", "ArrowUp"])("opens with %s on the trigger", async (key) => {
+    const { trigger } = setup({ defaultValue: "team" });
+    act(() => trigger.focus());
+    await userEvent.keyboard(`{${key}}`);
+    await focused("Team");
+  });
+
   it("ignores a disabled option", async () => {
     const { onValueChange, open } = setup();
     const option = (await open()).getByRole("option", { name: "Legacy" });

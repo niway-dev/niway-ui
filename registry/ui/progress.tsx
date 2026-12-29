@@ -80,6 +80,8 @@ const styles = stylex.create({
     transitionProperty: "width",
     transitionTimingFunction: motion.easeStandard,
   },
+  // A zero-width box would still draw its border.
+  empty: { borderInlineEndWidth: 0 },
   indeterminate: {
     animationDuration: "1.4s",
     animationIterationCount: "infinite",
@@ -113,7 +115,11 @@ const Progress = ({ children, style, ...props }: ProgressProps) => (
     <ProgressPrimitive.Track data-slot="progress-track" {...stylex.props(styles.track)}>
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        {...stylex.props(styles.indicator, props.value === null && styles.indeterminate)}
+        {...stylex.props(
+          styles.indicator,
+          props.value === (props.min ?? 0) && styles.empty,
+          props.value === null && styles.indeterminate,
+        )}
       />
     </ProgressPrimitive.Track>
   </ProgressPrimitive.Root>

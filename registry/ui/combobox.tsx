@@ -244,7 +244,11 @@ const styles = stylex.create({
   },
   chipRemove: {
     color: {
-      ":hover": colors.accentForeground,
+      ":hover": {
+        // A disabled button keeps the chip's own fill behind it.
+        ":disabled": colors.chipForeground,
+        default: colors.accentForeground,
+      },
       default: colors.chipForeground,
     },
     display: "var(--combobox-chip-remove-display, inline-flex)",
