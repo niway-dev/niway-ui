@@ -52,16 +52,16 @@ export const clay: { light: ThemeTokens; dark: ThemeTokens } = {
     chart3: "#1f9e85",
     chart4: "#d9820f",
     chart5: "#3b86d6",
-    shadowSm: "0 2px 6px rgba(90,60,160,0.16)",
-    shadowMd: "0 10px 24px -8px rgba(90,60,160,0.28)",
-    shadowLg: "0 24px 48px -16px rgba(90,60,160,0.38)",
+    shadowSm: "0 2px 6px rgba(90, 60, 160, 0.16)",
+    shadowMd: "0 10px 24px -8px rgba(90, 60, 160, 0.28)",
+    shadowLg: "0 24px 48px -16px rgba(90, 60, 160, 0.38)",
     shadowCard:
-      "0 18px 36px -18px rgba(90,60,160,0.45), inset 0 -6px 12px rgba(120,90,200,0.10), inset 0 4px 8px rgba(255,255,255,0.9)",
+      "0 18px 36px -18px rgba(90, 60, 160, 0.45), inset 0 -6px 12px rgba(120, 90, 200, 0.1), inset 0 4px 8px rgba(255, 255, 255, 0.9)",
     buttonShadow:
-      "0 6px 12px -6px rgba(90,60,160,0.45), inset 0 -3px 6px rgba(90,60,160,0.16), inset 0 2px 3px rgba(255,255,255,0.7)",
-    buttonShadowActive: "inset 0 3px 8px rgba(90,60,160,0.35)",
+      "0 6px 12px -6px rgba(90, 60, 160, 0.45), inset 0 -3px 6px rgba(90, 60, 160, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.7)",
+    buttonShadowActive: "inset 0 3px 8px rgba(90, 60, 160, 0.35)",
     primaryButtonShadow:
-      "0 8px 16px -6px rgba(107,71,220,0.65), inset 0 -4px 8px rgba(30,10,100,0.35), inset 0 3px 5px rgba(255,255,255,0.4)",
+      "0 8px 16px -6px rgba(107, 71, 220, 0.65), inset 0 -4px 8px rgba(30, 10, 100, 0.35), inset 0 3px 5px rgba(255, 255, 255, 0.4)",
     fieldShadow: "inset 0 3px 8px rgba(90, 60, 160, 0.22)",
   },
   dark: {
@@ -90,15 +90,15 @@ export const clay: { light: ThemeTokens; dark: ThemeTokens } = {
     chart3: "#5fd6bb",
     chart4: "#ffbe5c",
     chart5: "#7ab8ff",
-    shadowSm: "0 2px 6px rgba(0,0,0,0.35)",
-    shadowMd: "0 10px 24px -8px rgba(0,0,0,0.5)",
-    shadowLg: "0 24px 48px -16px rgba(0,0,0,0.65)",
+    shadowSm: "0 2px 6px rgba(0, 0, 0, 0.35)",
+    shadowMd: "0 10px 24px -8px rgba(0, 0, 0, 0.5)",
+    shadowLg: "0 24px 48px -16px rgba(0, 0, 0, 0.65)",
     shadowCard:
-      "0 18px 36px -18px rgba(0,0,0,0.7), inset 0 -6px 12px rgba(0,0,0,0.25), inset 0 2px 4px rgba(255,255,255,0.08)",
-    buttonShadow: "inset 0 -3px 6px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.14)",
-    buttonShadowActive: "inset 0 3px 8px rgba(0,0,0,0.45)",
+      "0 18px 36px -18px rgba(0, 0, 0, 0.7), inset 0 -6px 12px rgba(0, 0, 0, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.08)",
+    buttonShadow: "inset 0 -3px 6px rgba(0, 0, 0, 0.3), inset 0 2px 3px rgba(255, 255, 255, 0.14)",
+    buttonShadowActive: "inset 0 3px 8px rgba(0, 0, 0, 0.45)",
     primaryButtonShadow:
-      "0 8px 18px -8px rgba(178,155,255,0.6), inset 0 -4px 8px rgba(40,10,110,0.35), inset 0 3px 5px rgba(255,255,255,0.5)",
+      "0 8px 18px -8px rgba(178, 155, 255, 0.6), inset 0 -4px 8px rgba(40, 10, 110, 0.35), inset 0 3px 5px rgba(255, 255, 255, 0.5)",
     fieldShadow: "inset 0 3px 8px rgba(0, 0, 0, 0.45)",
   },
 };

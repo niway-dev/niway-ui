@@ -82,7 +82,7 @@ export const laqi: { light: ThemeTokens; dark: ThemeTokens } = {
     shadowMd: "none",
     shadowLg: "none",
     primaryText: "#b07bff",
-    primaryButtonShadow: "0 6px 24px -6px rgba(122,0,255,0.7)",
+    primaryButtonShadow: "0 6px 24px -6px rgba(122, 0, 255, 0.7)",
     backgroundImage:
       "radial-gradient(rgba(234, 231, 242, 0.07) 1px, transparent 1px), radial-gradient(55% 40% at 80% 0%, rgba(122, 0, 255, 0.28), transparent 70%)",
   },
