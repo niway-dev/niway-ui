@@ -16,7 +16,6 @@ const yellow = "#feee03";
 const onYellow = "#060607";
 
 const hard = (offset: number, color: string) => `${offset}px ${offset}px 0 ${color}`;
-const shift = (offset: number) => `${offset}px ${offset}px`;
 
 /** What light and dark share: shape, type and the chart outline. */
 const shape = {
@@ -76,13 +75,13 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     buttonShadow: hard(5, ink),
     buttonShadowHover: hard(3, ink),
     buttonShadowActive: hard(0, ink),
-    buttonShiftHover: shift(2),
-    buttonShiftActive: shift(5),
+    buttonShiftHover: "2px",
+    buttonShiftActive: "5px",
     primaryButtonShadow: hard(5, ink),
     primaryButtonShadowHover: hard(3, ink),
     primaryButtonShadowActive: hard(0, ink),
-    primaryButtonShiftHover: shift(2),
-    primaryButtonShiftActive: shift(5),
+    primaryButtonShiftHover: "2px",
+    primaryButtonShiftActive: "5px",
   },
   dark: {
     ...shape,
@@ -120,12 +119,12 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     buttonShadow: "none",
     buttonShadowHover: "none",
     buttonShadowActive: "none",
-    buttonShiftHover: "none",
-    buttonShiftActive: "none",
+    buttonShiftHover: "0px",
+    buttonShiftActive: "0px",
     primaryButtonShadow: hard(5, yellow),
     primaryButtonShadowHover: hard(3, yellow),
     primaryButtonShadowActive: hard(0, yellow),
-    primaryButtonShiftHover: shift(2),
-    primaryButtonShiftActive: shift(5),
+    primaryButtonShiftHover: "2px",
+    primaryButtonShiftActive: "5px",
   },
 };

@@ -15,14 +15,22 @@ const properties = (block: string) =>
 const selectors = (stylesheet: string) =>
   stylesheet.match(/^\s*(:root|\.light|\.dark|\[data-theme|@media).*$/gm);
 
+/** Every declaration of a stylesheet: what its innermost blocks hold. */
+const declarations = (stylesheet: string) =>
+  [...stylesheet.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\{([^{}]*)\}/g)]
+    .flatMap(([, body = ""]) => body.split(";"))
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => declaration !== "");
+
+const realDeclarations = (stylesheet: string) =>
+  declarations(stylesheet).filter((declaration) => !declaration.startsWith("--"));
+
 describe("neobrutalism theme", () => {
   it("only declares custom properties, on the selectors tokens.css uses", () => {
-    const rules = css.slice(css.indexOf(":root,"));
-    const lines = rules.split("\n").filter((line) => line.trim() !== "");
-    for (const line of lines) {
-      // A selector, a brace, a declaration or a wrapped value.
-      expect(line).toMatch(/[,{}]$|^\s*(--[a-z0-9-]+:|[^;{}]+;$)/);
-    }
+    expect(declarations(css).length).toBeGreaterThan(50);
+    expect(realDeclarations(css)).toEqual([]);
+    expect(realDeclarations(":root {\n  --a: 1;\n  color: red;\n}")).toEqual(["color: red"]);
+    expect(css).not.toContain("@import");
     expect(selectors(css)).toEqual(selectors(generateCss()));
   });
 

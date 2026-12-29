@@ -86,7 +86,7 @@ describe.each(THEMES)("%s theme", (_name, theme) => {
     expect(contrast(theme.mutedForeground, theme[surface])).toBeGreaterThanOrEqual(4.5);
   });
 
-  // Link text and check marks. Unset, it is `primary`, already checked above.
+  // Link text and check marks. Unset, it is `primary`.
   it.each(MUTED_TEXT_SURFACES)("primaryText on %s meets WCAG AA (4.5:1)", (surface) => {
     expect(contrast(theme.primaryText ?? theme.primary, theme[surface])).toBeGreaterThanOrEqual(
       4.5,

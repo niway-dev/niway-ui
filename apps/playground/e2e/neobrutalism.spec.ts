@@ -108,6 +108,70 @@ test("a button sinks into its shadow on hover and on press", async ({ page }) =>
   await page.mouse.up();
 });
 
+/** The button and its hit area move with a transition; wait until both arrive. */
+const settle = (locator: Locator) =>
+  locator.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+
+/** A press as a person makes it: arrive, hold while the button moves, let go. */
+const press = async (page: Page, button: Locator, x: number, y: number) => {
+  await page.mouse.move(0, 0);
+  await settle(button);
+  await page.mouse.move(x, y);
+  await settle(button);
+  await page.mouse.down();
+  await settle(button);
+  await page.mouse.up();
+};
+
+/* Every variant and mode in which the theme moves a button. */
+const moving = {
+  light: ["default", "destructive", "outline", "secondary"],
+  dark: ["default"],
+} as const;
+
+for (const mode of ["light", "dark"] as const) {
+  for (const variant of moving[mode]) {
+    test(`a click near any edge of a ${variant} button lands in ${mode}`, async ({ page }) => {
+      await pickStyle(page, "Neobrutalism");
+      await setTheme(page, mode);
+      const button = page.getByTestId(`press-${variant}`);
+      const count = page.getByTestId(`press-count-${variant}`);
+      await button.scrollIntoViewIfNeeded();
+      await settle(button);
+      const box = await button.boundingBox();
+      if (box === null) throw new Error("the button is not rendered");
+      const middleX = box.x + box.width / 2;
+      const middleY = box.y + box.height / 2;
+      const right = box.x + box.width;
+      const bottom = box.y + box.height;
+
+      const inside = [1, 4].flatMap((inset) => [
+        { edge: `left +${inset}`, x: box.x + inset, y: middleY },
+        { edge: `top +${inset}`, x: middleX, y: box.y + inset },
+        { edge: `right -${inset}`, x: right - inset, y: middleY },
+        { edge: `bottom -${inset}`, x: middleX, y: bottom - inset },
+      ]);
+      let landed = 0;
+      for (const { edge, x, y } of inside) {
+        await press(page, button, x, y);
+        landed += 1;
+        await expect(count, `click at ${edge}`).toHaveText(String(landed), { timeout: 1000 });
+      }
+
+      // The hit area stays still; it does not grow past the resting button.
+      await press(page, button, box.x - 1, middleY);
+      await press(page, button, middleX, box.y - 1);
+      await expect(count).toHaveText(String(landed));
+    });
+  }
+}
+
 test("a disabled button keeps its shadow and does not move", async ({ page }) => {
   await pickStyle(page, "Neobrutalism");
   const disabled = buttons(page).locator('button[data-slot="button"]:disabled').first();
@@ -126,7 +190,7 @@ test("dark has light borders, and only the primary button keeps a shadow", async
   await settledCss(primary(page), "box-shadow", `${YELLOW} 5px 5px 0px 0px`);
   await settledCss(secondary(page), "box-shadow", "none");
   await secondary(page).hover();
-  expect(await css(secondary(page), "translate")).toBe("none");
+  expect(await css(secondary(page), "translate")).toBe("0px");
   expect(await css(card(page), "box-shadow")).toBe("none");
   expect(await css(card(page), "border-top-color")).toBe("rgb(232, 232, 237)");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(6, 6, 7)");

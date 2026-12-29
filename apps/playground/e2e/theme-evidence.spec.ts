@@ -91,6 +91,10 @@ test("hovered and pressed buttons", async ({ page }) => {
   await buttons.getByRole("button", { name: "Default", exact: true }).hover();
   await settle(page);
   await buttons.screenshot({ path: file("button-neobrutalism-light-hover") });
+  await page.mouse.down();
+  await settle(page);
+  await buttons.screenshot({ path: file("button-neobrutalism-light-pressed") });
+  await page.mouse.up();
 });
 
 test("comparison sheet", async ({ page }) => {

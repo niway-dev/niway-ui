@@ -222,7 +222,7 @@ export function generateStylex(): string {
       optional("primaryButtonHover", "primaryButtonShadowHover"),
     ]),
     "",
-    "/* `translate` values: how far a button moves into its shadow. */",
+    "/* How far a button moves down and right into its shadow: one length. */",
     ...constsBlock("shift", [
       optional("buttonActive", "buttonShiftActive"),
       optional("buttonHover", "buttonShiftHover"),

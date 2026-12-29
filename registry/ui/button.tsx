@@ -71,6 +71,41 @@ const styles = stylex.create({
 });
 
 /*
+ * A button that sinks into its shadow. The element moves, so a press near its
+ * left or top edge would end outside it and lose the click. `::after` moves the
+ * opposite way by the same amount and so stays where the button rested.
+ * `--button-offset` is set per variant, in `hovers`.
+ */
+const offset = "var(--button-offset) var(--button-offset)";
+const counterOffset = "calc(-1 * var(--button-offset)) calc(-1 * var(--button-offset))";
+
+const pressable = stylex.create({
+  base: {
+    position: "relative",
+    translate: {
+      default: "none",
+      ":hover": offset,
+      ":active": offset,
+    },
+    "::after": {
+      borderRadius: "inherit",
+      content: '""',
+      inset: `calc(-1 * ${layout.borderWidth})`,
+      position: "absolute",
+      transitionDuration: {
+        "@media (prefers-reduced-motion: reduce)": "0s",
+        default: motion.durationFast,
+      },
+      transitionProperty: "translate",
+      transitionTimingFunction: motion.easeStandard,
+      translate: counterOffset,
+      // Behind the label, so it never covers what is inside the button.
+      zIndex: -1,
+    },
+  },
+});
+
+/*
  * The outline of a filled button, its shadow and how far it moves into the
  * shadow are optional tokens: with none set, a button is flat and still.
  */
@@ -119,6 +154,11 @@ const variants = stylex.create({
  */
 const hovers = stylex.create({
   default: {
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.primaryButtonHover,
+      ":active": shift.primaryButtonActive,
+    },
     backgroundColor: {
       default: colors.primary,
       ":hover": `color-mix(in oklab, ${colors.primary} 90%, transparent)`,
@@ -128,13 +168,13 @@ const hovers = stylex.create({
       ":hover": shadows.primaryButtonHover,
       ":active": shadows.primaryButtonActive,
     },
-    translate: {
-      default: "none",
-      ":hover": shift.primaryButtonHover,
-      ":active": shift.primaryButtonActive,
-    },
   },
   destructive: {
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
+    },
     backgroundColor: {
       default: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
       ":hover": `color-mix(in oklab, ${colors.destructive} 18%, transparent)`,
@@ -144,13 +184,13 @@ const hovers = stylex.create({
       ":hover": shadows.buttonHover,
       ":active": shadows.buttonActive,
     },
-    translate: {
-      default: "none",
+  },
+  outline: {
+    "--button-offset": {
+      default: "0px",
       ":hover": shift.buttonHover,
       ":active": shift.buttonActive,
     },
-  },
-  outline: {
     backgroundColor: {
       default: "transparent",
       ":hover": colors.accent,
@@ -160,13 +200,13 @@ const hovers = stylex.create({
       ":hover": shadows.buttonHover,
       ":active": shadows.buttonActive,
     },
-    translate: {
-      default: "none",
+  },
+  secondary: {
+    "--button-offset": {
+      default: "0px",
       ":hover": shift.buttonHover,
       ":active": shift.buttonActive,
     },
-  },
-  secondary: {
     backgroundColor: {
       default: colors.secondary,
       ":hover": `color-mix(in oklab, ${colors.secondary} 80%, transparent)`,
@@ -175,11 +215,6 @@ const hovers = stylex.create({
       default: shadows.button,
       ":hover": shadows.buttonHover,
       ":active": shadows.buttonActive,
-    },
-    translate: {
-      default: "none",
-      ":hover": shift.buttonHover,
-      ":active": shift.buttonActive,
     },
   },
   ghost: {
@@ -360,6 +395,7 @@ const Button = ({
     variants[variant],
     sizes[size],
     !disabled && hovers[variant],
+    !disabled && variant !== "ghost" && variant !== "link" && pressable.base,
     disabled && styles.disabled,
     variant === "link" && styles.linkBox,
     style,

@@ -62,12 +62,12 @@ export const shadows = stylex.defineConsts({
   sm: "var(--shadow-sm)",
 });
 
-/* `translate` values: how far a button moves into its shadow. */
+/* How far a button moves down and right into its shadow: one length. */
 export const shift = stylex.defineConsts({
-  buttonActive: "var(--button-shift-active, none)",
-  buttonHover: "var(--button-shift-hover, none)",
-  primaryButtonActive: "var(--primary-button-shift-active, var(--button-shift-active, none))",
-  primaryButtonHover: "var(--primary-button-shift-hover, var(--button-shift-hover, none))",
+  buttonActive: "var(--button-shift-active, 0px)",
+  buttonHover: "var(--button-shift-hover, 0px)",
+  primaryButtonActive: "var(--primary-button-shift-active, var(--button-shift-active, 0px))",
+  primaryButtonHover: "var(--primary-button-shift-hover, var(--button-shift-hover, 0px))",
 });
 
 export const layout = stylex.defineConsts({
