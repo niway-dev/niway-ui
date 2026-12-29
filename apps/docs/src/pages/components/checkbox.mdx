@@ -1,0 +1,38 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: checkbox
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/checkbox.tsx";
+import source from "@/demos/checkbox.tsx?raw";
+
+<ComponentDoc name="checkbox" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Checkbox"
+  extend="Takes the props of Base UI Checkbox.Root except className."
+  rows={[
+    { name: "checked", type: "boolean", description: "Controlled state. Use defaultChecked for uncontrolled." },
+    { name: "onCheckedChange", type: "(checked: boolean, details) => void", description: "Called when the state changes." },
+    { name: "indeterminate", type: "boolean", defaultValue: "false", description: "The mixed state, for a parent of partly selected items." },
+    { name: "indicatorIcon", type: "ReactNode", description: "Replaces the check mark." },
+    { name: "indeterminateIcon", type: "ReactNode", description: "Replaces the minus mark." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+
+## Accessibility
+
+- It has `role="checkbox"` with `aria-checked` set to `true`, `false` or `mixed`. Space toggles it.
+- Name it with a wrapping or sibling `label`, a `FieldLabel` in the same `Field`, `aria-label` or
+  `aria-labelledby`.
+- The 16px box has a larger invisible hit area around it.
+- Base UI reference: [Checkbox](https://base-ui.com/react/components/checkbox).

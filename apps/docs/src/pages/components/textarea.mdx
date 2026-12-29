@@ -1,0 +1,33 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: textarea
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/textarea.tsx";
+import source from "@/demos/textarea.tsx?raw";
+
+<ComponentDoc name="textarea" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Textarea"
+  extend="Takes every native textarea attribute except className. Built on Base UI Field.Control."
+  rows={[
+    { name: "style", type: "StyleXStyles", description: "Overrides for the field box." },
+    { name: "aria-invalid", type: "boolean", description: "Draws the invalid border and halo. A wrapping Field with invalid sets it for you." },
+  ]}
+/>
+
+## Accessibility
+
+- Name it with a `FieldLabel` inside a `Field`, a `Label` with `htmlFor`, or `aria-label`.
+- Inside a `Field`, `FieldDescription` and `FieldError` are announced with the control.
+- A character counter in the description is read when the field gets focus, not on every keystroke.
+- Base UI reference: [Field](https://base-ui.com/react/components/field).

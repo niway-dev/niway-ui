@@ -1,0 +1,33 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: spinner
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/spinner.tsx";
+import source from "@/demos/spinner.tsx?raw";
+
+<ComponentDoc name="spinner" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Spinner"
+  extend="An SVG; takes its attributes except className, color and children."
+  rows={[
+    { name: "size", type: "number", defaultValue: "16", description: "Edge length in px." },
+    { name: "label", type: "string", defaultValue: '"Loading"', description: 'Accessible name, announced with role="status". Pass "" to make it decorative.' },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+
+## Accessibility
+
+- With a label it has `role="status"`; with `label=""` it is hidden from assistive tech.
+- It takes the text colour around it.
+- Rotation stops under `prefers-reduced-motion: reduce`.

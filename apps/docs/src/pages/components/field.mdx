@@ -1,0 +1,47 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: field
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/field.tsx";
+import source from "@/demos/field.tsx?raw";
+
+<ComponentDoc name="field" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Field"
+  extend="Takes the props of Base UI Field.Root except className."
+  rows={[
+    { name: "orientation", type: '"vertical" | "horizontal" | "responsive"', defaultValue: '"vertical"', description: "responsive is a column that becomes a row from 768px." },
+    { name: "invalid", type: "boolean", description: "Marks the label and the control inside as invalid." },
+    { name: "disabled", type: "boolean", description: "Disables the control inside." },
+  ]}
+/>
+<Props
+  part="FieldError"
+  rows={[
+    { name: "errors", type: "Array<string | { message?: string } | undefined>", description: "Errors from a form library. Repeated messages show once; several render as a list." },
+    { name: "children", type: "ReactNode", description: "Takes precedence over errors. With neither, nothing renders." },
+  ]}
+/>
+<Props
+  part="FieldLegend"
+  rows={[{ name: "variant", type: '"legend" | "label"', defaultValue: '"legend"', description: "label uses the smaller label size." }]}
+/>
+<Props part="Other parts" extend="FieldLabel, FieldDescription, FieldGroup, FieldSet, FieldContent, FieldTitle and FieldSeparator take their element's props plus style." />
+
+## Accessibility
+
+- `FieldLabel` names the control in the same `Field`.
+- `FieldDescription` and `FieldError` are linked to the control with `aria-describedby`.
+- `FieldError` has `role="alert"`, so an error that appears after submit is announced.
+- Group related fields in a `FieldSet` with a `FieldLegend`.
+- Base UI reference: [Field](https://base-ui.com/react/components/field).

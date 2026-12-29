@@ -1,5 +1,5 @@
 # Cloudflare Workers static-asset headers. The registry is public and read-only:
 # any origin may fetch it. No Content-Type here: the rule would also label the
-# empty 404 of a missing item as JSON, and the shadcn CLI would fail to parse it.
+# 404 of a missing item as JSON, and the shadcn CLI would fail to parse it.
 /r/*
   Access-Control-Allow-Origin: *

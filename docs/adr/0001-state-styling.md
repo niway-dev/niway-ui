@@ -151,10 +151,14 @@ Components spread the full `stylex.props(...)` result (`className` and
 `style`) onto the Base UI part, so dynamic StyleX rules and consumer `style`
 overrides go through the normal StyleX merge.
 
+<!-- site:omit -->
+
 Mixing rule, recorded so a future component does not drift: if a future state
 truly has no Base UI data attribute, use `render(props, state)` and spread the
 full `stylex.props(...)`; never a `className` callback that drops `.style`.
 No such state exists in Button, Dialog or Select.
+
+<!-- /site:omit -->
 
 ### Motion
 
@@ -163,8 +167,8 @@ Base UI's `[data-starting-style]` and `[data-ending-style]` attributes, with
 duration and easing read from the `motion` token constants. The Select popup
 fades only (`opacity`), because Base UI measures an aligned popup (the default
 overlaps the trigger) and owns its transform origin; the Dialog backdrop fades
-and the Dialog popup fades with a small scale. Step-02 applied the same pattern
-to DropdownMenu (fade plus scale through `--menu-enter-scale`) and Toast (fade
+and the Dialog popup fades with a small scale. DropdownMenu follows the same
+pattern (fade plus scale through `--menu-enter-scale`), and so does Toast (fade
 plus shift through `--toast-enter-shift`); under `prefers-reduced-motion:
 reduce` those variables become no-ops and the transition duration drops to
 `durationFast`. Spinner drops its keyframe animation and Skeleton its sweep
@@ -194,12 +198,12 @@ under the same media query.
 ## Consequences
 
 - Components read the documented Base UI data attributes directly. If Base UI
-  renames one, the rule stops applying silently. The Playwright suite catches a
+  renames one, the rule stops applying silently. <!-- site:omit -->The Playwright suite catches a
   rename only of the attributes it reads: `data-highlighted`, `data-selected`,
   `data-disabled`, `data-popup-open`, `data-invalid`, `aria-invalid`,
   `data-checked`, `data-indeterminate`, `data-type`, and the
   starting/ending-style attributes the motion specs force. A rename of an
-  attribute no test asserts would not be caught.
+  attribute no test asserts would not be caught.<!-- /site:omit -->
 - Attribute rules land in `priority5`–`priority7` depending on the selector.
   Components must not rely on a data-attribute rule to beat a consumer's
   `style`: `stylex.props` merge order already gives the consumer the last word

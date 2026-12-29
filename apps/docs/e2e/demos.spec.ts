@@ -1,0 +1,178 @@
+import { expect, test, type Page } from "@playwright/test";
+import { axeViolations, components, demo, visit, watchErrors } from "./helpers";
+
+type Check = (page: Page) => Promise<void>;
+
+// One interaction per component. A registry component without an entry fails.
+const checks: Record<string, Check> = {
+  badge: async (page) => {
+    await demo(page).getByRole("link", { name: "See props" }).click();
+    await expect(page).toHaveURL(/#props$/);
+  },
+  button: async (page) => {
+    await demo(page).getByRole("button", { name: "Default" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Default button clicked 1 times");
+    await expect(demo(page).getByRole("button", { name: "Disabled" })).toBeDisabled();
+  },
+  card: async (page) => {
+    await demo(page).getByRole("button", { name: "Follow" }).click();
+    await expect(demo(page).getByRole("button", { name: "Following" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  },
+  checkbox: async (page) => {
+    const all = demo(page).getByRole("checkbox", { name: "All notifications" });
+    await expect(all).toHaveAttribute("aria-checked", "mixed");
+    await all.focus();
+    await page.keyboard.press("Space");
+    await expect(demo(page).getByRole("checkbox", { name: "SMS" })).toBeChecked();
+    await expect(all).toHaveAttribute("aria-checked", "true");
+  },
+  dialog: async (page) => {
+    const trigger = demo(page).getByRole("button", { name: "Edit profile" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    await dialog.getByRole("textbox", { name: "Display name" }).fill("Grace");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(demo(page).getByRole("status")).toHaveText("Display name: Grace");
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  },
+  "dropdown-menu": async (page) => {
+    const trigger = demo(page).getByRole("button", { name: "Project actions" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.getByRole("menuitemcheckbox", { name: "Show grid" }).click();
+    await expect(demo(page).getByRole("status")).toContainText("grid off");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.getByRole("menuitem", { name: "Share" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("menuitem", { name: "Invite" }).click();
+    await expect(demo(page).getByRole("status")).toContainText("Last action: invite");
+  },
+  empty: async (page) => {
+    await demo(page).getByRole("button", { name: "Create project" }).click();
+    await expect(demo(page)).toContainText("1 created");
+  },
+  field: async (page) => {
+    await demo(page).getByRole("button", { name: "Create" }).click();
+    const name = demo(page).getByRole("textbox", { name: "Workspace name" });
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAccessibleDescription(/Enter a workspace name\./);
+    await name.fill("Acme");
+    await demo(page).getByRole("button", { name: "Create" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Created “Acme”.");
+    await expect(name).not.toHaveAttribute("aria-invalid", "true");
+  },
+  input: async (page) => {
+    await demo(page).getByRole("textbox", { name: "Name" }).fill("Grace");
+    await expect(demo(page)).toContainText("Hello, Grace.");
+    await expect(demo(page).getByRole("textbox", { name: "Referral code" })).toBeDisabled();
+  },
+  label: async (page) => {
+    await demo(page).getByText("Remember this device").click();
+    await expect(demo(page).getByRole("checkbox", { name: "Remember this device" })).toBeChecked();
+  },
+  select: async (page) => {
+    const trigger = demo(page).getByRole("combobox", { name: "Stack" });
+    await trigger.click();
+    await page.getByRole("option", { name: "Bun" }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Selected: bun");
+    await expect(trigger).toContainText("Bun");
+  },
+  separator: async (page) => {
+    await expect(demo(page).getByRole("separator")).toHaveCount(3);
+  },
+  skeleton: async (page) => {
+    await expect(demo(page).getByRole("status")).toHaveText("Loading");
+    await demo(page).getByRole("button", { name: "Show content" }).click();
+    await expect(demo(page).getByRole("status")).toContainText("Grace Hopper");
+  },
+  spinner: async (page) => {
+    await expect(demo(page).getByRole("status", { name: "Loading projects" })).toBeVisible();
+    const save = demo(page).getByRole("button", { name: "Save" });
+    await save.click();
+    await expect(demo(page).getByRole("button", { name: /Saving/ })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  },
+  table: async (page) => {
+    await demo(page).getByRole("checkbox", { name: "Select INV-002" }).click();
+    await expect(demo(page).getByRole("table")).toContainText("1 selected");
+    await expect(demo(page).locator('tr[data-state="selected"]')).toHaveCount(1);
+  },
+  textarea: async (page) => {
+    await demo(page).getByRole("textbox", { name: "Release note" }).fill("Fixed a bug");
+    await expect(demo(page)).toContainText("11 of 120 characters");
+    await expect(demo(page).getByRole("textbox", { name: "Archived note" })).toBeDisabled();
+  },
+  toast: async (page) => {
+    await demo(page).getByRole("button", { name: "Error with action" }).click();
+    const toast = page.locator('[data-slot="toast"]');
+    await expect(toast).toContainText("Could not save");
+    await page.keyboard.press("F6");
+    await expect(page.getByRole("region", { name: "Notifications" })).toBeFocused();
+    await toast.getByRole("button", { name: "Retry" }).click();
+    await expect(toast.filter({ hasText: "Changes saved" })).toBeVisible();
+    await demo(page).getByRole("button", { name: "Promise" }).click();
+    await expect(toast.filter({ hasText: "Published" })).toBeVisible();
+  },
+};
+
+for (const { name, title } of components) {
+  test(`${title}: the demo responds`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await visit(page, `/components/${name}/`);
+    const check = checks[name];
+    expect(check, `demos.spec.ts has no interaction for ${name}`).toBeDefined();
+    await check?.(page);
+    expect(errors).toEqual([]);
+  });
+}
+
+// The states a plain page load does not show.
+const openStates: Record<string, Check> = {
+  dialog: async (page) => {
+    await demo(page).getByRole("button", { name: "Edit profile" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  select: async (page) => {
+    await demo(page).getByRole("combobox", { name: "Stack" }).click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+  },
+  "dropdown-menu": async (page) => {
+    await demo(page).getByRole("button", { name: "Project actions" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+  },
+  toast: async (page) => {
+    await demo(page).getByRole("button", { name: "Success" }).click();
+    await demo(page).getByRole("button", { name: "Error with action" }).click();
+    await expect(page.locator('[data-slot="toast"]')).toHaveCount(2);
+    await page.locator('[data-slot="toast"]').first().hover();
+  },
+  field: async (page) => {
+    await demo(page).getByRole("button", { name: "Create" }).click();
+    await expect(demo(page).getByRole("alert")).toBeVisible();
+  },
+};
+
+for (const [name, open] of Object.entries(openStates)) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`${name} open state is axe clean, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await visit(page, `/components/${name}/`);
+      await open(page);
+      // Base UI portals popups to <body>, outside <main>, by design; `region` is an
+      // axe best practice about that, not a WCAG criterion. Every other rule applies.
+      expect(await axeViolations(page, ["region"])).toEqual([]);
+    });
+  }
+}

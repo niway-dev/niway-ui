@@ -1,0 +1,52 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: toast
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/toast.tsx";
+import source from "@/demos/toast.tsx?raw";
+
+<ComponentDoc name="toast" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="toast()"
+  extend="toast(title, options), with toast.success, .error, .warning, .info and .message. Also toast.dismiss(id) and toast.promise(promise, { loading, success, error })."
+  rows={[
+    { name: "description", type: "ReactNode", description: "Second line." },
+    { name: "action", type: "{ label, onClick, altText? }", description: "A button that closes the toast, unless onClick calls preventDefault()." },
+    { name: "duration", type: "number", description: "Milliseconds before it closes (5000 by default). 0 or Infinity keeps it." },
+    { name: "timeout", type: "number", description: "Base UI's name for duration; wins when both are set." },
+    { name: "onClose", type: "() => void", description: "Called when the toast is closed." },
+    { name: "onRemove", type: "() => void", description: "Called after the exit transition, when the toast leaves the list." },
+    { name: "priority", type: '"low" | "high"', description: "high announces urgently." },
+    { name: "id", type: "string", description: "Your own id, for dismiss." },
+  ]}
+/>
+<Props
+  part="Toaster"
+  extend="Render one at the root of the app."
+  rows={[
+    { name: "richColors", type: "boolean", defaultValue: "false", description: "Tint each toast with its tone colour." },
+    { name: "timeout", type: "number", defaultValue: "5000", description: "Default duration in ms." },
+    { name: "limit", type: "number", defaultValue: "3", description: "Visible toasts; older ones are hidden." },
+    { name: "label", type: "string", defaultValue: '"Notifications"', description: "Name of the notification region." },
+    { name: "closeLabel", type: "string", defaultValue: '"Close"', description: "Name of each close button." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts." },
+  ]}
+/>
+
+## Accessibility
+
+- Toasts are announced from a named region. F6 moves focus into it.
+- Escape on a focused toast closes that toast only, not a dialog behind it.
+- The close button is hidden from assistive tech until the region is hovered or focused.
+- Do not put the only way to do something in a toast that closes by itself.
+- Base UI reference: [Toast](https://base-ui.com/react/components/toast).

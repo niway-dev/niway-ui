@@ -1,0 +1,34 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: table
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/table.tsx";
+import source from "@/demos/table.tsx?raw";
+
+<ComponentDoc name="table" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Table and its parts"
+  extend="Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell and TableCaption take their element's attributes except className."
+  rows={[
+    { name: "style", type: "StyleXStyles", description: "Overrides, on every part." },
+    { name: "data-state", type: '"selected"', description: "On a TableRow, draws the selected background." },
+  ]}
+/>
+
+## Accessibility
+
+- These are native table elements. `TableCaption` names the table.
+- `Table` wraps itself in a box that scrolls sideways. That box is not focusable on its own, so a
+  table wider than the screen with nothing focusable inside cannot be scrolled with the keyboard in
+  every browser.
+- Name row checkboxes after their row, as in the demo.

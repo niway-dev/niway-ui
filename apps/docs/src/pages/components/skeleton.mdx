@@ -1,0 +1,29 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: skeleton
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/skeleton.tsx";
+import source from "@/demos/skeleton.tsx?raw";
+
+<ComponentDoc name="skeleton" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Skeleton"
+  extend="A div; takes its attributes except className."
+  rows={[{ name: "style", type: "StyleXStyles", description: "Set the size and shape of the placeholder." }]}
+/>
+
+## Accessibility
+
+- It is `aria-hidden`. Announce loading yourself, for example with visually hidden text in a
+  status region, as in the demo.
+- The sweep stops under `prefers-reduced-motion: reduce`.

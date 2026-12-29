@@ -1,0 +1,29 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: empty
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/empty.tsx";
+import source from "@/demos/empty.tsx?raw";
+
+<ComponentDoc name="empty" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="EmptyMedia"
+  rows={[{ name: "variant", type: '"default" | "icon"', defaultValue: '"default"', description: "icon draws a 32px muted square behind the icon." }]}
+/>
+<Props part="Other parts" extend="Empty, EmptyHeader, EmptyTitle, EmptyDescription and EmptyContent are divs that take their attributes plus style." />
+
+## Accessibility
+
+- The parts are plain `div`s. If the empty state needs a heading, put a heading element inside
+  `EmptyTitle` and reset its margin and font.
+- Hide a decorative icon with `aria-hidden`.

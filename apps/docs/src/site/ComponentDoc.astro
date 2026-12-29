@@ -1,0 +1,46 @@
+---
+/*
+ * The top of a component page: the live demo (the slot), the install commands and
+ * the demo's own source, so the code shown is the code that runs. The commands
+ * are derived from that source's imports (see install.ts).
+ */
+import { Code } from "astro:components";
+import { DemoFrame } from "./demo-frame";
+import { closure, installCommands, installedPaths, installPlan } from "./install";
+import { guideHref } from "./nav";
+import { catalog, cli, items } from "./registry";
+import { codeThemes } from "./code-themes";
+
+interface Props {
+  name: string;
+  source: string;
+}
+
+const { name, source } = Astro.props;
+const plan = installPlan({ items, catalog, name, source });
+const files = closure(items, plan.items).flatMap(installedPaths);
+---
+
+<DemoFrame>
+  <slot />
+</DemoFrame>
+
+<h2 id="installation">Installation</h2>
+<p>Everything the example below imports:</p>
+<Code code={installCommands(cli, plan)} lang="sh" themes={codeThemes} defaultColor={false} />
+<p>
+  First time? Follow the <a href={guideHref("installation")}>installation guide</a>. The command
+  writes{" "}
+  {
+    files.map((path, index) => (
+      <>
+        {index > 0 && ", "}
+        <code>{path}</code>
+      </>
+    ))
+  }.
+</p>
+
+<h2 id="usage">Usage</h2>
+<p>This is the source of the demo above.</p>
+<Code code={source.trimEnd()} lang="tsx" themes={codeThemes} defaultColor={false} />

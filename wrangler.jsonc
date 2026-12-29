@@ -1,11 +1,15 @@
 {
-  // Assets-only Worker: no script runs, `public/_headers` sets the /r/* headers.
+  // Assets-only Worker: no script runs. The assets are the built docs site, into which Astro copies
+  // `public/` (the registry under r/ and `_headers`, which sets the /r/* headers).
+  // A missing path serves 404.html. A missing registry item gets it too, which is fine for the
+  // shadcn CLI as long as the 404 is never labelled JSON (see public/_headers).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "niway-ui",
   "compatibility_date": "2026-07-11",
   "workers_dev": false,
   "assets": {
-    "directory": "./public",
+    "directory": "./apps/docs/dist",
+    "not_found_handling": "404-page",
   },
   "routes": [
     {

@@ -1,7 +1,8 @@
 // Checks that a running host serves the built registry the way a consumer needs
 // it: every `public/r/*.json` answers 200 as JSON with CORS `*` and is byte
-// identical to the committed file. CI runs it against `wrangler dev`, and the
-// deploy job runs it against the live host.
+// identical to the committed file, and a missing item is a 404 not labelled JSON.
+// CI runs it against `wrangler dev`, and the deploy job runs it against the live
+// host.
 //
 //   bun scripts/check-registry-host.ts <base-url>
 import { readdirSync, readFileSync } from "node:fs";
@@ -37,9 +38,25 @@ async function problemWith(fileName: string): Promise<string | null> {
   }
 }
 
+// The shadcn CLI reports "not found" for a 404 with any body (the docs' 404
+// page), unless it is labelled JSON: then it fails to parse it instead.
+async function problemWithMissingItem(): Promise<string | null> {
+  const url = `${baseUrl}/r/no-such-item.json`;
+  try {
+    const response = await fetch(url);
+    if (response.status !== 404) return `${url}: status ${response.status}, expected 404`;
+    const type = response.headers.get("content-type") ?? "";
+    if (type.includes("json")) return `${url}: a 404 with content-type "${type}"`;
+    return null;
+  } catch (error) {
+    return `${url}: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
 let problems: string[] = [];
 for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
-  problems = (await Promise.all(fileNames.map(problemWith))).filter((problem) => problem !== null);
+  const checks = [...fileNames.map(problemWith), problemWithMissingItem()];
+  problems = (await Promise.all(checks)).filter((problem) => problem !== null);
   if (problems.length === 0) break;
   if (attempt < ATTEMPTS) await Bun.sleep(DELAY_MS);
 }
@@ -48,4 +65,6 @@ if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${baseUrl} serves all ${fileNames.length} registry files as built.`);
+console.log(
+  `${baseUrl} serves all ${fileNames.length} registry files as built, and 404s a missing item.`,
+);
