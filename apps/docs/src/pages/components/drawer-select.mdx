@@ -1,0 +1,48 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: drawer-select
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/drawer-select.tsx";
+import source from "@/demos/drawer-select.tsx?raw";
+
+<ComponentDoc name="drawer-select" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="DrawerSelect"
+  rows={[
+    { name: "items", type: "{ value, label, description?, disabled? }[]", description: "The options. The description is a second line under the label." },
+    { name: "title", type: "string", description: "The heading of the drawer." },
+    { name: "description", type: "string", description: "A line under the heading of the drawer." },
+    { name: "value", type: "string | null", description: "The chosen value, with onValueChange. Use defaultValue for uncontrolled." },
+    { name: "mode", type: '"auto" | "drawer"', defaultValue: '"auto"', description: "auto opens the drawer below 640px and the Select popup above; drawer always opens the drawer." },
+    { name: "placeholder", type: "string", defaultValue: '"Choose one"', description: "The trigger's text while nothing is chosen." },
+    { name: "name", type: "string", description: "Submits the value with the form." },
+    { name: "disabled", type: "boolean", defaultValue: "false", description: "Blocks the trigger." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides for the trigger." },
+  ]}
+/>
+
+For groups, several choices or your own rows, compose [Select](/components/select/) or
+[Combobox](/components/combobox/).
+
+## Accessibility
+
+- The trigger is a combobox in both modes. Name it with a `Label` and `id`, with `aria-label` or
+  with `aria-labelledby`.
+- In the drawer, focus starts on the chosen option. Arrows, Home, End and typing move between
+  options; Enter or Space picks one; Escape closes without changing it.
+- An option is read with both of its lines, so keep the second one short.
+- The server renders the Select trigger, because it cannot measure the screen. Both triggers look
+  the same.
+- Base UI references: [Drawer](https://base-ui.com/react/components/drawer) and
+  [Select](https://base-ui.com/react/components/select).

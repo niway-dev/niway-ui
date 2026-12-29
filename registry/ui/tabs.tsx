@@ -19,6 +19,12 @@ import * as React from "react";
 
 import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
+const activeTextInForcedColors = {
+  "[data-active]": "HighlightText",
+  "[data-disabled]": "GrayText",
+  default: "CanvasText",
+} as const;
+
 const styles = stylex.create({
   root: {
     display: "flex",
@@ -30,14 +36,13 @@ const styles = stylex.create({
     gap: layout.space3,
   },
   list: {
-    alignSelf: "flex-start",
     display: "flex",
     flexDirection: {
       "[data-orientation=vertical]": "column",
       default: "row",
     },
     flexShrink: 0,
-    gap: layout.space1,
+    gap: layout.tabsGap,
     maxWidth: "100%",
     overflowX: "auto",
   },
@@ -50,11 +55,7 @@ const styles = stylex.create({
       "[data-active]": colors.foreground,
       "[data-disabled]": colors.mutedForeground,
       default: colors.mutedForeground,
-      "@media (forced-colors: active)": {
-        "[data-active]": "HighlightText",
-        "[data-disabled]": "GrayText",
-        default: "CanvasText",
-      },
+      "@media (forced-colors: active)": activeTextInForcedColors,
     },
     cursor: {
       "[data-disabled]": "not-allowed",
@@ -63,8 +64,8 @@ const styles = stylex.create({
     display: "inline-flex",
     flexShrink: 0,
     fontFamily: "inherit",
-    fontSize: 13,
-    fontWeight: 500,
+    fontSize: typography.sizeControl,
+    fontWeight: typography.weightTab,
     fontVariantCaps: typography.labelCaps,
     letterSpacing: typography.labelLetterSpacing,
     textTransform: typography.labelTransform,
@@ -74,7 +75,7 @@ const styles = stylex.create({
       default: "auto",
     },
     gap: layout.space2,
-    height: 30,
+    height: layout.tabsHeight,
     justifyContent: {
       "[data-orientation=vertical]": "flex-start",
       default: "center",
@@ -126,14 +127,22 @@ const styles = stylex.create({
 
 const listVariants = stylex.create({
   default: {
-    backgroundColor: colors.muted,
+    alignSelf: "flex-start",
+    backgroundColor: colors.tabsListBackground,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: 3,
+    borderStyle: "solid",
+    borderWidth: layout.tabsListBorderWidth,
+    boxShadow: shadows.tabsList,
+    boxSizing: "border-box",
+    padding: layout.tabsListPadding,
   },
+  // The rule runs the whole width of the panel, past the last tab.
   line: {
+    alignSelf: "stretch",
     boxShadow: {
-      "[data-orientation=vertical]": `inset -1px 0 0 ${colors.border}`,
-      default: `inset 0 -1px 0 ${colors.border}`,
+      "[data-orientation=vertical]": `inset calc(-1 * ${layout.tabsLineWidth}) 0 0 ${colors.border}`,
+      default: `inset 0 calc(-1 * ${layout.tabsLineWidth}) 0 ${colors.border}`,
     },
   },
 });
@@ -141,21 +150,44 @@ const listVariants = stylex.create({
 const tabVariants = stylex.create({
   default: {
     backgroundColor: {
-      "[data-active]": colors.background,
+      "[data-active]": colors.tabsActiveBackground,
       default: "transparent",
       "@media (forced-colors: active)": {
         "[data-active]": "Highlight",
         default: "transparent",
       },
     },
-    borderRadius: radius.md,
+    // The rule between two cells, on the side of the next tab; a theme gives it a width.
+    borderBlockEndWidth: {
+      ":last-child": 0,
+      "[data-orientation=vertical]": { ":last-child": 0, default: layout.tabsDividerWidth },
+      default: 0,
+    },
+    borderColor: colors.border,
+    borderInlineEndWidth: {
+      ":last-child": 0,
+      "[data-orientation=vertical]": 0,
+      default: layout.tabsDividerWidth,
+    },
+    borderInlineStartWidth: 0,
+    borderBlockStartWidth: 0,
+    borderRadius: radius.tabs,
+    borderStyle: "solid",
     boxShadow: {
-      "[data-active]": shadows.sm,
+      "[data-active]": shadows.tabsActive,
       default: "none",
+    },
+    color: {
+      ":hover": colors.foreground,
+      "[data-active]": colors.tabsActiveForeground,
+      "[data-disabled]": colors.tabsForeground,
+      default: colors.tabsForeground,
+      "@media (forced-colors: active)": activeTextInForcedColors,
     },
   },
   line: {
     backgroundColor: {
+      "[data-active]": colors.tabsLineActiveBackground,
       default: "transparent",
       "@media (forced-colors: active)": {
         "[data-active]": "Highlight",
@@ -163,8 +195,8 @@ const tabVariants = stylex.create({
       },
     },
     boxShadow: {
-      "[data-active]": `inset 0 -2px 0 ${colors.foreground}`,
-      "[data-orientation=vertical][data-active]": `inset -2px 0 0 ${colors.foreground}`,
+      "[data-active]": `inset 0 calc(-1 * ${layout.tabsLineIndicatorWidth}) 0 ${colors.tabsLineIndicator}`,
+      "[data-orientation=vertical][data-active]": `inset calc(-1 * ${layout.tabsLineIndicatorWidth}) 0 0 ${colors.tabsLineIndicator}`,
       default: "none",
     },
   },

@@ -124,10 +124,10 @@ const variants = stylex.create({
     color: colors.primaryForeground,
   },
   destructive: {
-    backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
+    backgroundColor: colors.destructiveFill,
     borderColor: colors.filledBorder,
     boxShadow: shadows.button,
-    color: colors.destructive,
+    color: colors.destructiveFillForeground,
   },
   outline: {
     backgroundColor: "transparent",
@@ -183,8 +183,8 @@ const hovers = stylex.create({
       ":active": shift.buttonActive,
     },
     backgroundColor: {
-      default: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
-      ":hover": `color-mix(in oklab, ${colors.destructive} 18%, transparent)`,
+      default: colors.destructiveFill,
+      ":hover": colors.destructiveFillHover,
     },
     boxShadow: {
       default: shadows.button,
@@ -244,7 +244,7 @@ const hovers = stylex.create({
 
 const sizes = stylex.create({
   default: {
-    fontSize: 13,
+    fontSize: typography.sizeControl,
     gap: layout.space2,
     height: layout.controlHeight,
     paddingBlock: 0,
@@ -267,9 +267,9 @@ const sizes = stylex.create({
     paddingInline: layout.space2,
   },
   lg: {
-    fontSize: 14,
+    fontSize: `max(14px, ${typography.sizeControl})`,
     gap: layout.space2,
-    height: 36,
+    height: `calc(${layout.controlHeight} + 4px)`,
     paddingBlock: 0,
     paddingInline: layout.space4,
   },
@@ -294,10 +294,10 @@ const sizes = stylex.create({
     width: 28,
   },
   "icon-lg": {
-    height: 36,
+    height: `calc(${layout.controlHeight} + 4px)`,
     paddingBlock: 0,
     paddingInline: 0,
-    width: 36,
+    width: `calc(${layout.controlHeight} + 4px)`,
   },
 });
 

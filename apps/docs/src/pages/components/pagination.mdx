@@ -1,0 +1,35 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: pagination
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/pagination.tsx";
+import source from "@/demos/pagination.tsx?raw";
+
+<ComponentDoc name="pagination" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="PaginationPage"
+  extend="A Button, with its props."
+  rows={[
+    { name: "current", type: "boolean", defaultValue: "false", description: "The page being shown." },
+    { name: "render", type: "ReactElement", description: "Pass a link when the page has its own address." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="PaginationPrevious and PaginationNext" extend="A Button with a chevron. Pass aria-label in another language, and disabled at the ends." />
+<Props part="Other parts" extend="Pagination, PaginationContent, PaginationItem and PaginationEllipsis." />
+
+## Accessibility
+
+- It is a navigation landmark named "Pagination"; pass `aria-label` when a screen has more than one.
+- The current page has `aria-current="page"`.
+- A bare number says little out of context, so give each page an `aria-label` such as "Page 3".

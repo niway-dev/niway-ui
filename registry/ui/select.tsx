@@ -17,6 +17,11 @@ import { popupStyles, usePopupLayer } from "@/lib/popup";
 
 const styles = stylex.create({
   trigger: {
+    // The chevron is a child, so the open state reaches it through a variable.
+    "--select-icon-turn": {
+      "[data-popup-open]": "180deg",
+      default: "0deg",
+    },
     alignItems: "center",
     backgroundColor: colors.fieldBackground,
     // Invalid comes from Base UI's `[data-invalid]` (set by <Field.Root invalid>)
@@ -40,12 +45,12 @@ const styles = stylex.create({
     // visible keyboard focus ring: focused invalid states use a stronger
     // destructive halo than the resting invalid shadow.
     boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
+      ":focus-visible": shadows.fieldFocus,
       default: shadows.field,
-      "[data-invalid][data-invalid]": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      '[aria-invalid="true"][aria-invalid="true"]': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      "[data-invalid][data-invalid]:focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
-      '[aria-invalid="true"][aria-invalid="true"]:focus-visible': `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
+      "[data-invalid][data-invalid]": shadows.fieldInvalid,
+      '[aria-invalid="true"][aria-invalid="true"]': shadows.fieldInvalid,
+      "[data-invalid][data-invalid]:focus-visible": shadows.fieldInvalidFocus,
+      '[aria-invalid="true"][aria-invalid="true"]:focus-visible': shadows.fieldInvalidFocus,
     },
     color: colors.foreground,
     cursor: {
@@ -55,7 +60,7 @@ const styles = stylex.create({
     },
     display: "flex",
     fontFamily: typography.fontSans,
-    fontSize: 13,
+    fontSize: typography.sizeControl,
     gap: 6,
     justifyContent: "space-between",
     lineHeight: "20px",
@@ -92,6 +97,13 @@ const styles = stylex.create({
     flexShrink: 0,
     justifyContent: "center",
     pointerEvents: "none",
+    transform: "rotate(var(--select-icon-turn, 0deg))",
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
+    },
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeStandard,
   },
   value: {
     display: "flex",
@@ -159,7 +171,7 @@ const styles = stylex.create({
   },
   itemIndicator: {
     alignItems: "center",
-    color: colors.primaryText,
+    color: colors.optionIndicator,
     display: "flex",
     height: 16,
     justifyContent: "center",

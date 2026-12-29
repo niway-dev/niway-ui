@@ -60,8 +60,8 @@ so installing it never offers to overwrite a brand.
   only the type check; the README's update steps say so.
 - A theme cannot change markup or layout; `spacing` tokens are shared by every
   component, so per-component padding is not themeable.
-- Known parts of the look no token reaches: the segmented `tabs` list and the
-  toast action button have no border to colour.
+- Known part of the look no token reaches: the toast action button has no border
+  to colour.
 - A new theme adds a source file, a line in the generator and a registry item.
 
 ## Amendment (2026-12-29): more themes

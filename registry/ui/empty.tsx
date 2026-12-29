@@ -15,9 +15,10 @@ import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
 const styles = stylex.create({
   empty: {
     alignItems: "center",
+    backgroundColor: colors.emptyBackground,
     borderColor: colors.border,
     borderRadius: radius.lg,
-    borderStyle: "dashed",
+    borderStyle: layout.emptyBorderStyle,
     borderWidth: layout.borderWidth,
     boxSizing: "border-box",
     color: colors.foreground,

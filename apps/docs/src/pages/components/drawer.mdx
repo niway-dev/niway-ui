@@ -1,0 +1,48 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: drawer
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/drawer.tsx";
+import source from "@/demos/drawer.tsx?raw";
+
+<ComponentDoc name="drawer" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Drawer"
+  extend="The Base UI Drawer root. It always closes downwards."
+  rows={[
+    { name: "open", type: "boolean", description: "Controlled state, with onOpenChange. Use defaultOpen for uncontrolled." },
+    { name: "snapPoints", type: "(number | string)[]", description: "Heights it stops at while it is dragged. By default it is open or closed." },
+  ]}
+/>
+<Props
+  part="DrawerContent"
+  extend="The Base UI Drawer popup, with the backdrop, the handle and the scrolling body."
+  rows={[
+    { name: "showCloseButton", type: "boolean", defaultValue: "true", description: "The close button in the corner. Without it, render a DrawerClose for people who cannot drag." },
+    { name: "closeLabel", type: "string", defaultValue: '"Close"', description: "Its accessible name." },
+    { name: "initialFocus", type: "ref | () => element", description: "What takes focus when it opens." },
+    { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
+    { name: "style", type: "StyleXStyles", description: "Overrides, for example the maximum width." },
+  ]}
+/>
+<Props part="Other parts" extend="DrawerTrigger, DrawerClose, DrawerHeader, DrawerFooter, DrawerTitle and DrawerDescription." />
+
+For a panel on the left, right or top, without the drag, use [Sheet](/components/sheet/).
+
+## Accessibility
+
+- It is a modal dialog: focus moves in, stays in and returns to the trigger. Always render a
+  `DrawerTitle`.
+- Dragging is never the only way out: Escape, the backdrop and the close button also close it.
+- With reduced motion it fades without sliding.
+- Base UI reference: [Drawer](https://base-ui.com/react/components/drawer).

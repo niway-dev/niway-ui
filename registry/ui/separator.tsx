@@ -14,19 +14,19 @@ import { colors, layout } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   root: {
-    backgroundColor: colors.border,
+    backgroundColor: colors.dividerColor,
     borderStyle: "none",
     flexShrink: 0,
     margin: 0,
   },
   horizontal: {
-    height: layout.borderWidth,
+    height: layout.dividerWidth,
     width: "100%",
   },
   vertical: {
     alignSelf: "stretch",
     height: "auto",
-    width: layout.borderWidth,
+    width: layout.dividerWidth,
   },
 });
 

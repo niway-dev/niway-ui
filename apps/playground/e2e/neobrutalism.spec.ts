@@ -8,7 +8,7 @@ import { dialogContent, setTheme } from "./helpers";
  */
 
 const INK = "rgb(14, 14, 16)";
-const YELLOW = "rgb(254, 238, 3)";
+const YELLOW = "rgb(255, 230, 0)";
 
 const pickStyle = async (page: Page, name: "Default theme" | "Neobrutalism") => {
   const button = page.getByRole("button", { name, exact: true });
@@ -64,19 +64,19 @@ test("thick ink borders, small radii and hard shadows in light", async ({ page }
   await pickStyle(page, "Neobrutalism");
 
   await settledCss(primary(page), "background-color", YELLOW);
-  expect(await css(primary(page), "border-top-width")).toBe("3px");
+  expect(await css(primary(page), "border-top-width")).toBe("2px");
   expect(await css(primary(page), "border-top-color")).toBe("rgb(6, 6, 7)");
   expect(await css(primary(page), "border-top-left-radius")).toBe("4px");
-  expect(await css(primary(page), "font-weight")).toBe("700");
+  expect(await css(primary(page), "font-weight")).toBe("800");
   await settledCss(primary(page), "box-shadow", `${INK} 5px 5px 0px 0px`);
   expect(await css(secondary(page), "border-top-color")).toBe(INK);
 
-  expect(await css(card(page), "border-top-width")).toBe("3px");
-  expect(await css(card(page), "border-top-left-radius")).toBe("6px");
+  expect(await css(card(page), "border-top-width")).toBe("2px");
+  expect(await css(card(page), "border-top-left-radius")).toBe("4px");
   expect(await css(card(page), "box-shadow")).toBe(`${INK} 5px 5px 0px 0px`);
 
-  expect(await css(badge(page), "border-top-left-radius")).toBe("4px");
-  expect(await css(badge(page), "height")).toBe("24px");
+  expect(await css(badge(page), "border-top-left-radius")).toBe("3px");
+  expect(await css(badge(page), "height")).toBe("23px");
   // Switches stay pills; only badges go square.
   const toggle = page.getByRole("switch").first();
   expect(await css(toggle, "border-top-left-radius")).toBe("9999px");
@@ -84,9 +84,9 @@ test("thick ink borders, small radii and hard shadows in light", async ({ page }
   await page.getByRole("button", { name: "Open dialog" }).click();
   const dialog = dialogContent(page);
   await expect(dialog).toBeVisible();
-  expect(await css(dialog, "border-top-width")).toBe("3px");
+  expect(await css(dialog, "border-top-width")).toBe("2px");
   expect(await css(dialog, "border-top-color")).toBe(INK);
-  expect(await css(dialog, "box-shadow")).toBe(`${INK} 8px 8px 0px 0px`);
+  expect(await css(dialog, "box-shadow")).toBe(`${INK} 10px 10px 0px 0px`);
   expect(await css(page.locator('[data-slot="dialog-overlay"]'), "backdrop-filter")).toBe(
     "blur(0px)",
   );
@@ -198,7 +198,7 @@ test("dark has light borders, and only the primary button keeps a shadow", async
 
 test("picking the default theme again restores it", async ({ page }) => {
   await pickStyle(page, "Neobrutalism");
-  await settledCss(primary(page), "border-top-width", "3px");
+  await settledCss(primary(page), "border-top-width", "2px");
   await pickStyle(page, "Default theme");
   await settledCss(primary(page), "border-top-width", "1px");
   await settledCss(primary(page), "box-shadow", "none");

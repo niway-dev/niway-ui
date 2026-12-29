@@ -21,8 +21,9 @@ Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which 
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
 `textarea`, `label`, `field`, `checkbox`, `switch`, `select`, `combobox`, `dialog`,
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
-`avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty` and
-`chart`, plus a second theme, `theme-neobrutalism`. It is published for
+`avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`,
+`chart`, `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and
+`pagination`, plus nine themes. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
 serves the documentation site: a home page, four guides, one page per component with a live
@@ -86,7 +87,15 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   CSP allowance, and data could close the rule or the element). _Reopen when:_ a series colour must differ by theme and cannot be a token.
 - **`sheet` and `alert-dialog` are built on the `dialog` item**, so backdrop, focus return and
   stacking exist once. _Rejected:_ a copy of the dialog code in each, and moving it to a new
-  `lib` item. _Reopen when:_ a sheet needs behaviour Base UI's Dialog lacks (swipe to close).
+  `lib` item. _Reopen when:_ one of them needs a dialog behaviour the other must not have.
+- **`drawer` is its own item on Base UI's Drawer, bottom edge only**, because Dialog has no swipe
+  to close. It takes the backdrop styles and focus return from `dialog`. _Rejected:_ moving
+  `sheet` to Drawer, which would change a side panel its consumers already have. _Reopen when:_ a
+  side sheet needs to close by dragging.
+- **`drawer-select` is one component with two surfaces**, a drawer below 640px and the Select
+  popup above, so a form writes its options once. _Rejected:_ a `drawer` mode inside `select`,
+  which would make every select install the drawer. _Reopen when:_ it needs search or several
+  choices.
 - **Copy-in with a content-hash header**, no npm package and no `--overwrite` over local edits;
   updates are previewed with `add --diff` and merged by hand. _Rejected:_ a git sha (a commit
   cannot contain its own) and stamping at deploy time (served files would differ from tested
@@ -115,7 +124,7 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   violations with forms, the open menu and a rich-colour toast in light and dark, and none at
   all in the display and disclosure sections or their open overlays (the `Combobox` exception
   is under Gotchas).
-- Portaled components (`dialog`, `alert-dialog`, `sheet`, `select`, `combobox`, `popover`,
+- Portaled components (`dialog`, `alert-dialog`, `sheet`, `drawer`, `drawer-select`, `select`, `combobox`, `popover`,
   `tooltip`, `dropdown-menu`, `toast`) accept `container` (`toast` through `<Toaster />`) so a
   scoped theme's tokens reach the popup. `select`, `combobox`, `popover` and `dropdown-menu`
   take the dialog-aware `usePopupLayer` (60 inside a dialog or sheet, 50 elsewhere); `toast`
@@ -175,6 +184,10 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   close the toast unless the handler calls `preventDefault()`; `duration`/`timeout` `Infinity`
   (or `0`) keeps it open. Calls before the first `<Toaster />` mounts are queued client-side and
   replayed once (later calls with none mounted are dropped).
+- StyleX emits nothing for the `background` shorthand and reports no error: write
+  `backgroundColor` and `backgroundImage`.
+- A theme's light block sits on `:root`, so an optional token set only there also applies in
+  dark. Set it in both.
 - Read a new token with a fallback: a consumer's `tokens.css` is never updated, so a bare
   `var(--new)` would be empty for them.
 - A token that falls back to another colour is not declared in `tokens.css`: `--x: var(--primary)`

@@ -185,7 +185,7 @@ const chartAxisProps = {
 
 /** Spread on `CartesianGrid` or `PolarGrid`. */
 const chartGridProps = {
-  stroke: colors.border,
+  stroke: colors.dividerColor,
 } as const;
 
 /** Pass as the tooltip's `cursor`, the highlight behind the hovered category. */

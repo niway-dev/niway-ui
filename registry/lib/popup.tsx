@@ -35,7 +35,7 @@ const popupStyles = stylex.create({
   layerPopover: { zIndex: zIndex.popover },
 
   menuShape: { borderRadius: radius.lg },
-  dialogShape: { borderRadius: radius.xl },
+  dialogShape: { borderRadius: radius.xl, boxShadow: shadows.dialog },
 
   surface: {
     backdropFilter: layout.surfaceFilter,
@@ -75,12 +75,16 @@ const popupStyles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       "[data-highlighted]": colors.accent,
+      "[data-selected]": colors.optionSelectedBackground,
+      "[data-selected][data-highlighted]": colors.optionSelectedHighlight,
       default: "transparent",
     },
     borderRadius: radius.sm,
     boxSizing: "border-box",
     color: {
       "[data-highlighted]": colors.accentForeground,
+      "[data-selected]": colors.optionSelectedForeground,
+      "[data-selected][data-highlighted]": colors.optionSelectedHighlightForeground,
       default: colors.popoverForeground,
     },
     cursor: {
@@ -89,10 +93,10 @@ const popupStyles = stylex.create({
     },
     display: "flex",
     fontFamily: typography.fontSans,
-    fontSize: 13,
+    fontSize: typography.sizeControl,
     gap: layout.space2,
     lineHeight: "20px",
-    minHeight: 30,
+    minHeight: `calc(${layout.controlHeight} - 2px)`,
     opacity: {
       "[data-disabled]": 0.5,
       default: 1,
@@ -118,7 +122,7 @@ const popupStyles = stylex.create({
   },
 
   separator: {
-    backgroundColor: colors.border,
+    backgroundColor: colors.dividerColor,
     height: 1,
     marginBlock: layout.space1,
     // Inside a list padded by space1 the line runs the full width of the popup.

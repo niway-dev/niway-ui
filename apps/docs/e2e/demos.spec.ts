@@ -14,6 +14,10 @@ const checks: Record<string, Check> = {
     await expect(demo(page)).toContainText("No. Styles are StyleX.");
   },
   alert: async (page) => {
+    // The caller's icon takes the tone and the text does not.
+    const success = demo(page).getByRole("note").filter({ hasText: "Backup finished" });
+    await expect(success.locator("svg")).toHaveCSS("color", "rgb(22, 163, 74)");
+    await expect(success.locator('[data-slot="alert-title"]')).toHaveCSS("color", "rgb(9, 9, 11)");
     await demo(page).getByRole("button", { name: "Retry" }).click();
     await expect(demo(page).getByRole("alert")).toHaveText("Retry 1 queued.");
   },
@@ -33,6 +37,14 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("img", { name: "Online" })).toBeVisible();
     await expect(demo(page)).toContainText("+3");
   },
+  breadcrumb: async (page) => {
+    await expect(demo(page).getByText("Breadcrumb", { exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await demo(page).getByRole("link", { name: "Components" }).click();
+    await expect(page).toHaveURL(/\/components\/$/);
+  },
   chart: async (page) => {
     const bars = demo(page).locator(".recharts-bar-rectangle path");
     await expect(bars).toHaveCount(12);
@@ -48,6 +60,97 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("status")).toHaveText("Country: Peru");
     await demo(page).getByRole("button", { name: "Remove bug" }).click();
     await expect(demo(page).getByRole("button", { name: "Remove bug" })).toHaveCount(0);
+  },
+  drawer: async (page) => {
+    const trigger = demo(page).getByRole("button", { name: "Notifications" });
+    const drawer = page.getByRole("dialog", { name: "Notifications" });
+    await trigger.click();
+    await drawer.getByRole("switch", { name: "Mute this project" }).click();
+    await drawer.getByRole("button", { name: "Done" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(demo(page).getByRole("status")).toHaveText("Notifications are muted");
+
+    // Dragging the handle down closes it too. With a mouse, text in the drawer selects instead.
+    await trigger.click();
+    const handle = await drawer.locator('[data-slot="drawer-handle"]').boundingBox();
+    if (handle === null) throw new Error("the drawer is not rendered");
+    const x = handle.x + handle.width / 2;
+    await page.mouse.move(x, handle.y + 1);
+    await page.mouse.down();
+    await page.mouse.move(x, handle.y + 400, { steps: 12 });
+    await page.mouse.up();
+    await expect(drawer).toBeHidden();
+  },
+  "drawer-select": async (page) => {
+    const plan = demo(page).getByRole("combobox", { name: "Plan" });
+    const drawer = page.getByRole("dialog", { name: "Choose a plan" });
+    await plan.click();
+    await expect(drawer.getByRole("option", { name: "Team" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(drawer).toBeHidden();
+    await expect(plan).toBeFocused();
+    await expect(plan).toHaveText("Business");
+    await expect(demo(page).getByRole("status")).toHaveText("Plan: business");
+
+    // The other one is a popup here and a drawer on a phone.
+    const region = demo(page).getByRole("combobox", { name: /Region/ });
+    await region.click();
+    await page.getByRole("option", { name: "Santiago" }).click();
+    await expect(region).toHaveText("Santiago");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await region.click();
+    await page
+      .getByRole("dialog", { name: "Choose a region" })
+      .getByRole("option", { name: "Virginia" })
+      .click();
+    await expect(region).toHaveText("Virginia");
+  },
+  pagination: async (page) => {
+    await expect(demo(page).getByRole("button", { name: "Page 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await demo(page).getByRole("button", { name: /next/i }).click();
+    await expect(demo(page).getByRole("status")).toHaveText("Page 3 of 12");
+    await demo(page).getByRole("button", { name: "Page 12" }).click();
+    await expect(demo(page).getByRole("button", { name: /next/i })).toBeDisabled();
+  },
+  progress: async (page) => {
+    const bar = demo(page).getByRole("progressbar", { name: "Uploading report" });
+    await demo(page).getByRole("button", { name: "Advance" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", "80");
+    await expect(bar).toContainText("80%");
+    // With an outlined track, the edge of the fill goes away when there is no fill.
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("--progress-border-width", "3px"),
+    );
+    const fill = bar.locator('[data-slot="progress-indicator"]');
+    await expect(fill).toHaveCSS("border-inline-end-width", "3px");
+    await demo(page).getByRole("button", { name: "Advance" }).click();
+    await demo(page).getByRole("button", { name: "Start over" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(fill).toHaveCSS("border-inline-end-width", "0px");
+  },
+  steps: async (page) => {
+    const current = demo(page)
+      .getByRole("list", { name: "Create a workspace", exact: true })
+      .locator('[aria-current="step"]');
+    await expect(current).toContainText("Repository");
+    // Forced colors erase an author's background, so every connector needs a system colour.
+    await page.emulateMedia({ forcedColors: "active" });
+    const colors = await demo(page)
+      .locator('[data-slot="step-connector"]')
+      .evaluateAll((lines) => lines.map((line) => getComputedStyle(line).backgroundColor));
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(colors.length).toBeGreaterThan(0);
+    expect(colors).not.toContain(canvas);
+    await page.emulateMedia({ forcedColors: null });
+    await demo(page).getByRole("button", { name: "Continue" }).click();
+    await expect(current).toContainText("Alerts");
+    await demo(page).getByRole("button", { name: "Finish" }).click();
+    await expect(current).toHaveCount(0);
   },
   popover: async (page) => {
     await demo(page).getByRole("button", { name: "Rename view" }).click();
@@ -245,6 +348,14 @@ const openStates: Record<string, Check> = {
     await demo(page).getByRole("combobox", { name: "Country" }).click();
     await expect(page.getByRole("listbox")).toBeVisible();
     await page.keyboard.press("ArrowDown");
+  },
+  drawer: async (page) => {
+    await demo(page).getByRole("button", { name: "Notifications" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  "drawer-select": async (page) => {
+    await demo(page).getByRole("combobox", { name: "Plan" }).click();
+    await expect(page.getByRole("listbox")).toBeVisible();
   },
   popover: async (page) => {
     await demo(page).getByRole("button", { name: "Rename view" }).click();

@@ -549,7 +549,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "In-page message with title, description, action and an optional icon column, in default and destructive variants.",
+      "description": "In-page message with title, description, action and an optional icon column, in default, info, success, warning and destructive variants.",
       "dependencies": ["@stylexjs/stylex@^0.19.2"],
       "registryDependencies": ["@niway/tokens"],
       "files": [
@@ -621,6 +621,110 @@
           "path": "registry/ui/chart.tsx",
           "type": "registry:ui",
           "target": "@ui/chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Panel that rises from the bottom edge and is dragged down to dismiss, on Base UI Drawer with the Dialog parts.",
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
+      "registryDependencies": ["@niway/tokens", "@niway/popup", "@niway/button", "@niway/dialog"],
+      "files": [
+        {
+          "path": "registry/ui/drawer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "drawer-select",
+      "type": "registry:ui",
+      "title": "Drawer Select",
+      "description": "Single choice that opens in a drawer on a phone and in the Select popup on a wider screen, with a description per option.",
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@stylexjs/stylex@^0.19.2",
+        "lucide-react@^1.96.0"
+      ],
+      "registryDependencies": [
+        "@niway/tokens",
+        "@niway/popup",
+        "@niway/field-control",
+        "@niway/drawer",
+        "@niway/select"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/drawer-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/drawer-select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Progress bar on Base UI with an optional label and value, and an indeterminate state.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/progress.tsx",
+          "type": "registry:ui",
+          "target": "@ui/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Links to the parents of a page, with the page itself as a chip.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/breadcrumb.tsx",
+          "type": "registry:ui",
+          "target": "@ui/breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Numbered sequence that shows done, current and upcoming steps, horizontal or vertical.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2", "lucide-react@^1.96.0"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/steps.tsx",
+          "type": "registry:ui",
+          "target": "@ui/steps.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Previous, next and page controls made of Button, as buttons or links.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2", "lucide-react@^1.96.0"],
+      "registryDependencies": ["@niway/tokens", "@niway/button"],
+      "files": [
+        {
+          "path": "registry/ui/pagination.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pagination.tsx"
         }
       ]
     }

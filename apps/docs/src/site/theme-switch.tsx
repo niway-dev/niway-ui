@@ -1,11 +1,71 @@
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { layout } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
-  group: { display: "flex", gap: layout.space1 },
+  // The look of segmented tabs; the buttons stay buttons, because they switch no panel.
+  group: {
+    backgroundColor: colors.tabsListBackground,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderStyle: "solid",
+    borderWidth: layout.tabsListBorderWidth,
+    boxShadow: shadows.tabsList,
+    boxSizing: "border-box",
+    display: "flex",
+    gap: layout.tabsGap,
+    padding: layout.tabsListPadding,
+  },
+  option: {
+    backgroundColor: {
+      '[aria-pressed="true"]': colors.tabsActiveBackground,
+      default: "transparent",
+      "@media (forced-colors: active)": {
+        '[aria-pressed="true"]': "Highlight",
+        default: "transparent",
+      },
+    },
+    borderColor: colors.border,
+    borderInlineEndWidth: { ":last-child": 0, default: layout.tabsDividerWidth },
+    borderBlockWidth: 0,
+    borderInlineStartWidth: 0,
+    borderRadius: radius.tabs,
+    borderStyle: "solid",
+    boxShadow: { '[aria-pressed="true"]': shadows.tabsActive, default: "none" },
+    boxSizing: "border-box",
+    color: {
+      ":hover": colors.foreground,
+      '[aria-pressed="true"]': colors.tabsActiveForeground,
+      default: colors.tabsForeground,
+      "@media (forced-colors: active)": {
+        '[aria-pressed="true"]': "HighlightText",
+        default: "CanvasText",
+      },
+    },
+    cursor: "pointer",
+    fontFamily: typography.fontSans,
+    fontSize: 13,
+    fontVariantCaps: typography.labelCaps,
+    fontWeight: typography.weightTab,
+    forcedColorAdjust: { '[aria-pressed="true"]': "none", default: "auto" },
+    height: `calc(${layout.tabsHeight} - 4px)`,
+    letterSpacing: typography.labelLetterSpacing,
+    lineHeight: "20px",
+    outlineColor: colors.ring,
+    outlineOffset: -2,
+    outlineStyle: { ":focus-visible": "solid", default: "none" },
+    outlineWidth: 2,
+    paddingBlock: 0,
+    paddingInline: layout.space3,
+    textTransform: typography.labelTransform,
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
+    },
+    transitionProperty: "background-color, box-shadow, color",
+    transitionTimingFunction: motion.easeStandard,
+  },
 });
 
 const modes = ["light", "dark", "system"] as const;
@@ -65,19 +125,19 @@ export default function ThemeSwitch() {
   return (
     <div role="group" aria-label="Theme" data-js-only="" {...stylex.props(styles.group)}>
       {modes.map((option) => (
-        <Button
+        <button
           key={option}
-          size="sm"
-          variant={mode === option ? "default" : "outline"}
+          type="button"
           aria-pressed={mode === null ? undefined : mode === option}
           onClick={() => {
             show(option);
             store(option);
             setMode(option);
           }}
+          {...stylex.props(styles.option)}
         >
           {option[0]?.toUpperCase() + option.slice(1)}
-        </Button>
+        </button>
       ))}
     </div>
   );

@@ -10,6 +10,114 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
+## 2026-12-29 — drawer, five more components and a closer neobrutalism
+
+Six new items, and new optional tokens that let `theme-neobrutalism` draw tabs,
+fields, chosen options, tables, chips, alerts and toasts the way its design
+system does. A component reads those tokens only after its file is updated, and
+they need the current `tokens` item: update both.
+
+### drawer
+
+- Initial item: a panel from the bottom edge, on Base UI's Drawer. It closes by dragging it down, with its close button, with Escape or by pressing outside.
+
+### drawer-select
+
+- Initial item: one choice from a list, in a drawer below 640px and in the Select popup above. Options can carry a second line; `mode="drawer"` always opens the drawer.
+
+### progress
+
+- Initial item: a bar with a label and a value, or indeterminate with `value={null}`.
+
+### breadcrumb
+
+- Initial item: the path to the current page; links take `render` for a router link.
+
+### steps
+
+- Initial item: a numbered sequence with done, current and upcoming steps, horizontal or vertical.
+
+### pagination
+
+- Initial item: previous, next, numbered pages and an ellipsis.
+
+### tabs
+
+- The segmented list and its tabs read `--tabs-*` tokens: border, padding, dividers, height, and the active fill and text.
+- The rule under underlined tabs now spans the full width of the panel instead of ending with the last tab. In `theme-neobrutalism` the active tab is a yellow bar on it.
+
+### alert
+
+- New variants `info`, `success` and `warning`.
+
+### select
+
+- The chevron turns while the list is open.
+- The chosen option reads `--option-selected-*`.
+
+### combobox
+
+- The chosen option reads `--option-selected-*` and the chips `--chip-*`; the field reads `--field-shadow`, `--field-shadow-focus` and `--field-shadow-invalid*`. In `theme-clay`, which sets `--field-shadow`, the chips field gains the inset shadow the other fields have.
+
+### button
+
+- `lg` and `icon-lg` are 4px taller than the default size instead of a fixed 36px. That is the same 36px with the default tokens, and 44px in `theme-clay`, where `lg` was shorter than the default button.
+- The destructive fill reads `--destructive-fill*`, the font size `--font-size-control`.
+
+### popup
+
+- An option row is 2px shorter than `--control-height`: still 30px with the default tokens, 38px in `theme-clay`.
+- Dialogs read `--shadow-dialog`; dividers read `--divider-color`.
+
+### field-control
+
+- Focus and error rings read `--field-shadow-focus` and `--field-shadow-invalid*`, the font size `--font-size-control`.
+
+### dialog
+
+- Exports `useDialogFocus`, which `drawer` uses. Nothing changes on screen.
+
+### toast
+
+- The surface and icons read `--toast-*`; rich toasts read `--info`, `--success` and `--warning`, which fall back to the chart colours used before.
+
+### table
+
+- The outer border, shadow and header read `--table-*`, the row lines `--divider-*`.
+
+### switch
+
+- The thumb and shadow read `--switch-thumb` and `--switch-shadow`.
+
+### badge
+
+- Weight reads `--font-weight-badge`, the destructive fill `--destructive-fill`.
+
+### avatar
+
+- The outline reads `--avatar-border-width`.
+
+### empty
+
+- The fill and border style read `--empty-*`.
+
+### accordion, card, separator, chart
+
+- Inner lines read `--divider-color` and `--divider-width`.
+
+### theme-neobrutalism
+
+- Yellow is `#ffe600`, borders are 2.5px, controls are 40px tall, and red and green follow the design system. Yellow now marks what is chosen: the active tab, the selected option, the chips.
+- Fields, tables, tabs, switches, dialogs and toasts have a hard shadow in light; in dark the fields and toasts keep a yellow one.
+
+### theme
+
+- The comment lists the new optional tokens. No value changed: keep your `tokens.css`.
+
+### tokens
+
+- New optional tokens in the groups `--field-shadow-*`, `--tabs-*`, `--option-*`, `--destructive-fill*`, `--info`, `--success`, `--warning`, `--alert-*`, `--divider-*`, `--table-*`, `--empty-*`, `--chip-*`, `--toast-*`, `--progress-*` and `--step-*`, plus `--avatar-border-width`, `--switch-shadow`, `--switch-thumb`, `--shadow-dialog`, `--font-size-control`, `--font-weight-badge` and `--font-weight-tab`. Unset, each gives the earlier look.
+
 ## 2026-12-29 — success and error toasts look different
 
 The toast paints success with `--chart-2`. In five themes that colour was the

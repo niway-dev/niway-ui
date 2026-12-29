@@ -20,7 +20,7 @@ import type { StyleXStyles } from "@stylexjs/stylex";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
-import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@/lib/tokens.stylex";
 import { fieldControlStyles } from "@/lib/field-control";
 import { popupStyles, usePopupLayer } from "@/lib/popup";
 
@@ -128,7 +128,7 @@ const styles = stylex.create({
   },
   itemIndicator: {
     alignItems: "center",
-    color: colors.primaryText,
+    color: colors.optionIndicator,
     display: "flex",
     height: 16,
     insetInlineEnd: layout.space2,
@@ -178,16 +178,16 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: layout.fieldBorderWidth,
     boxShadow: {
-      ":focus-within": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
+      ":focus-within": shadows.fieldFocus,
       ":has([data-invalid])": {
-        ":focus-within": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
-        default: `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
+        ":focus-within": shadows.fieldInvalidFocus,
+        default: shadows.fieldInvalid,
       },
       ':has([aria-invalid="true"])': {
-        ":focus-within": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 55%, transparent)`,
-        default: `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
+        ":focus-within": shadows.fieldInvalidFocus,
+        default: shadows.fieldInvalid,
       },
-      default: "none",
+      default: shadows.field,
     },
     boxSizing: "border-box",
     cursor: {
@@ -213,9 +213,12 @@ const styles = stylex.create({
       default: "inline-flex",
     },
     alignItems: "center",
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.chipBackground,
+    borderColor: colors.border,
     borderRadius: radius.sm,
-    color: colors.secondaryForeground,
+    borderStyle: "solid",
+    borderWidth: layout.chipBorderWidth,
+    color: colors.chipForeground,
     display: "inline-flex",
     fontFamily: typography.fontSans,
     fontSize: 12,
@@ -240,6 +243,14 @@ const styles = stylex.create({
     paddingInlineStart: layout.space2,
   },
   chipRemove: {
+    color: {
+      ":hover": {
+        // A disabled button keeps the chip's own fill behind it.
+        ":disabled": colors.chipForeground,
+        default: colors.accentForeground,
+      },
+      default: colors.chipForeground,
+    },
     display: "var(--combobox-chip-remove-display, inline-flex)",
     height: 20,
     // A disabled box is already faded; fading the button again would hide it.

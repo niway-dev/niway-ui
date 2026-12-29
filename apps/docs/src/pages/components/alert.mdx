@@ -20,7 +20,7 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
   part="Alert"
   extend="Takes the attributes of a div except className."
   rows={[
-    { name: "variant", type: '"default" | "destructive"', defaultValue: '"default"', description: "Visual style." },
+    { name: "variant", type: '"default" | "info" | "success" | "warning" | "destructive"', defaultValue: '"default"', description: "Visual style." },
     { name: "role", type: "string", defaultValue: '"alert"', description: 'Use "note" or "status" for a message that does not need to interrupt.' },
     { name: "style", type: "StyleXStyles", description: "Overrides." },
   ]}

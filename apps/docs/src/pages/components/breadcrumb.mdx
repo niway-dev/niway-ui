@@ -1,0 +1,39 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: breadcrumb
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/breadcrumb.tsx";
+import source from "@/demos/breadcrumb.tsx?raw";
+
+<ComponentDoc name="breadcrumb" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="BreadcrumbLink"
+  extend="An <a>, with its props."
+  rows={[
+    { name: "render", type: "ReactElement", description: "A router link to render instead of <a>." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="BreadcrumbSeparator"
+  rows={[
+    { name: "children", type: "ReactNode", defaultValue: '"/"', description: "The mark between two items." },
+  ]}
+/>
+<Props part="Other parts" extend="Breadcrumb, BreadcrumbList, BreadcrumbItem and BreadcrumbPage." />
+
+## Accessibility
+
+- It is a navigation landmark named "Breadcrumb"; pass `aria-label` in another language.
+- `BreadcrumbPage` has `aria-current="page"` and is not a link.
+- Screen readers skip the separators.

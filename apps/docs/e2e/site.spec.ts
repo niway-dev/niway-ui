@@ -158,7 +158,8 @@ const select = (page: Page, name = "Style") => page.getByRole("combobox", { name
 
 async function pick(page: Page, theme: string, name?: string) {
   await select(page, name).click();
-  await page.getByRole("option", { name: theme, exact: true }).click();
+  // The option's name goes on with the theme's summary.
+  await page.getByRole("option", { name: new RegExp(`^${theme} `) }).click();
 }
 
 const token = (page: Page, name: string) =>
@@ -178,17 +179,43 @@ test.describe("themes", () => {
     await expect.poll(() => token(page, "--border-width")).toBe("1px");
 
     await pick(page, "Neobrutalism");
-    await expect.poll(() => token(page, "--border-width")).toBe("3px");
+    await expect.poll(() => token(page, "--border-width")).toBe("2.5px");
     await visit(page, "/components/button/");
-    await expect.poll(() => token(page, "--border-width")).toBe("3px");
+    await expect.poll(() => token(page, "--border-width")).toBe("2.5px");
     await expect(select(page)).toHaveText("Neobrutalism");
     await expect(demo(page).getByRole("button", { name: "Default" })).toHaveCSS(
       "border-top-width",
-      "3px",
+      "2px",
     );
 
     await pick(page, "Default");
     await expect.poll(() => token(page, "--border-width")).toBe("1px");
+  });
+
+  test("on a phone the header's picker opens a drawer", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visit(page, "/");
+    await select(page).click();
+    const drawer = page.getByRole("dialog", { name: "Choose a theme" });
+    await expect(drawer.getByRole("option", { name: "Default" })).toBeFocused();
+    await drawer.getByRole("option", { name: "Neobrutalism" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(select(page)).toHaveText("Neobrutalism");
+    await expect.poll(() => token(page, "--border-width")).toBe("2.5px");
+  });
+
+  test("a drawer left open by a wider screen does not come back", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visit(page, "/");
+    await select(page).click();
+    const drawer = page.getByRole("dialog", { name: "Choose a theme" });
+    await expect(drawer).toBeVisible();
+    await page.setViewportSize({ width: 1000, height: 844 });
+    await expect(select(page)).toHaveAttribute("aria-haspopup", "listbox");
+    await expect(drawer).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(select(page)).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(drawer).toHaveCount(0);
   });
 
   test("the select on a theme page stays in step with the header's", async ({ page }) => {
