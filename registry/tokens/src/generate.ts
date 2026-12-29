@@ -74,8 +74,8 @@ export function resolveTheme(theme: ThemeTokens): TokenSet {
 
 const declaration = (name: TokenName | OptionalTokenName, value: string, indent = "  ") => {
   const line = `${indent}${cssVarName(name)}: ${value};`;
-  // oxfmt wraps a declaration that passes the print width onto a continuation
-  // line. Mirror it so the generated file is oxfmt-stable and the drift test
+  // The formatter wraps a declaration that passes the print width onto a continuation
+  // line. Mirror it so the generated file is format-stable and the drift test
   // does not flap after a format run.
   return line.length <= 100 ? line : `${indent}${cssVarName(name)}:\n${indent}  ${value};`;
 };
