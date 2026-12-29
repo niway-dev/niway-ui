@@ -19,7 +19,7 @@ const styles = stylex.create({
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: layout.borderWidth,
-    boxShadow: shadows.sm,
+    boxShadow: shadows.card,
     boxSizing: "border-box",
     color: colors.cardForeground,
     display: "flex",
@@ -41,7 +41,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: 600,
+    fontWeight: typography.weightTitle,
     gridColumnStart: 1,
     lineHeight: "24px",
     margin: 0,

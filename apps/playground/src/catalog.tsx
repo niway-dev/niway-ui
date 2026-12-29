@@ -5,6 +5,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { BookmarkIcon, CircleAlertIcon, InfoIcon, Share2Icon, TrashIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
 import {
   Accordion,
@@ -34,6 +35,18 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  chartAxisProps,
+  chartCursorProps,
+  chartGridProps,
+  chartMarkProps,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import {
   Combobox,
   ComboboxChip,
@@ -101,6 +114,7 @@ const styles = stylex.create({
   row: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: layout.space3 },
   column: { display: "flex", flexDirection: "column", gap: layout.space3, maxWidth: 360 },
   text: { fontSize: 13, lineHeight: "20px", margin: 0 },
+  shortChart: { aspectRatio: "auto", height: 160 },
 });
 
 // An inline picture, so the page makes no image request.
@@ -553,6 +567,46 @@ function TabsSection() {
   );
 }
 
+const visits = [
+  { month: "Jan", desktop: 186, mobile: 80 },
+  { month: "Feb", desktop: 305, mobile: 200 },
+  { month: "Mar", desktop: 237, mobile: 120 },
+  { month: "Apr", desktop: 73, mobile: 190 },
+  { month: "May", desktop: 209, mobile: 130 },
+  { month: "Jun", desktop: 264, mobile: 140 },
+];
+
+const visitsConfig: ChartConfig = {
+  desktop: { label: "Desktop", color: "var(--chart-1)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
+};
+
+function ChartSection() {
+  return (
+    <Section id="chart" title="Chart">
+      <ChartContainer config={visitsConfig}>
+        <BarChart data={visits} title="Visits per month">
+          <CartesianGrid vertical={false} {...chartGridProps} />
+          <XAxis dataKey="month" {...chartAxisProps} />
+          <YAxis width={40} {...chartAxisProps} />
+          <ChartTooltip content={<ChartTooltipContent />} cursor={chartCursorProps} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} {...chartMarkProps} />
+          <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} {...chartMarkProps} />
+        </BarChart>
+      </ChartContainer>
+      <ChartContainer config={visitsConfig} style={styles.shortChart}>
+        <LineChart data={visits} margin={{ left: 12, right: 12 }} title="Mobile visits per month">
+          <CartesianGrid vertical={false} {...chartGridProps} />
+          <XAxis dataKey="month" {...chartAxisProps} />
+          <ChartTooltip content={<ChartTooltipContent hideLabel />} cursor={chartCursorProps} />
+          <Line dataKey="mobile" stroke="var(--color-mobile)" strokeWidth={2} />
+        </LineChart>
+      </ChartContainer>
+    </Section>
+  );
+}
+
 export function Catalog() {
   return (
     <>
@@ -566,6 +620,7 @@ export function Catalog() {
       <AvatarSection />
       <AccordionSection />
       <TabsSection />
+      <ChartSection />
     </>
   );
 }

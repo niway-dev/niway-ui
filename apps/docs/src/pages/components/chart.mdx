@@ -1,0 +1,83 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: chart
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/chart.tsx";
+import source from "@/demos/chart.tsx?raw";
+
+<ComponentDoc name="chart" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## How it works
+
+`Chart` is a frame for [Recharts 3](https://recharts.org): you write the chart with Recharts
+parts, and the frame gives it a size, series colours, a tooltip and a legend that read one
+config.
+
+- **Colours.** Each `color` in the config becomes `var(--color-<key>)` inside the container, set
+  in its `style` attribute, so no `<style>` element is injected. Use a token such as
+  `var(--chart-1)` for a colour that changes with light, dark or the theme. Use keys that are
+  valid in a CSS variable name.
+- **Server rendering.** Recharts 3 draws after mount. The server renders an empty frame at the
+  final size, so the page does not shift, but the chart itself needs JavaScript.
+- **Size.** The container is 16:9 and as wide as its parent. For a fixed height pass
+  `style={{ aspectRatio: "auto", height: 240 }}`.
+- **Theme colours.** StyleX cannot style the SVG inside Recharts, so spread the exported props on
+  the parts that need them.
+
+## Props
+
+<Props
+  part="ChartContainer"
+  extend="Takes the attributes of a div except className."
+  rows={[
+    { name: "config", type: "ChartConfig", description: "label, icon and color for each series, keyed by dataKey." },
+    { name: "children", type: "ReactElement", description: "One Recharts chart." },
+    { name: "initialDimension", type: "{ width, height }", defaultValue: "{ width: 320, height: 180 }", description: "The size assumed until the container is measured." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="ChartTooltipContent"
+  extend="Pass it as content to ChartTooltip, which is the Recharts Tooltip."
+  rows={[
+    { name: "hideLabel", type: "boolean", defaultValue: "false", description: "Drop the heading." },
+    { name: "hideIndicator", type: "boolean", defaultValue: "false", description: "Drop the colour squares." },
+    { name: "nameKey", type: "string", description: "The data field that names each entry, for a pie." },
+    { name: "labelKey", type: "string", description: "The data field that names the heading." },
+    { name: "labelFormatter", type: "function", description: "Format the heading." },
+    { name: "formatter", type: "function", description: "Replace the row of an entry." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="ChartLegendContent"
+  extend="Pass it as content to ChartLegend, which is the Recharts Legend."
+  rows={[
+    { name: "hideIcon", type: "boolean", defaultValue: "false", description: "Use colour squares instead of config icons." },
+    { name: "nameKey", type: "string", description: "The data field that names each entry." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props
+  part="Theme props"
+  rows={[
+    { name: "chartAxisProps", type: "XAxis, YAxis", description: "Muted tick text, no axis or tick lines." },
+    { name: "chartGridProps", type: "CartesianGrid, PolarGrid", description: "Grid lines in the border colour." },
+    { name: "chartCursorProps", type: "Tooltip cursor", description: "The highlight behind the hovered category." },
+    { name: "chartMarkProps", type: "Bar, Area, Pie", description: "An outline as wide as --chart-stroke-width, which is 0 unless a theme sets it." },
+  ]}
+/>
+
+## Accessibility
+
+- Give the chart a name with the Recharts `title` prop (and `desc` for more detail).
+- Recharts' accessibility layer is on: the chart can be focused, and the arrow keys move the
+  tooltip along the data.
+- Colour is often the only thing that tells series apart. When that matters, label the marks or
+  show the same numbers in a `Table`.
+- Recharts turns its animations off under `prefers-reduced-motion`.

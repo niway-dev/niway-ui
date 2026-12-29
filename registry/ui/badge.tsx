@@ -11,23 +11,24 @@ import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
-import { colors, layout, motion, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   base: {
     alignItems: "center",
     borderColor: "transparent",
-    borderRadius: 9999,
+    borderRadius: radius.badge,
     borderStyle: "solid",
     borderWidth: layout.borderWidth,
     boxSizing: "border-box",
     display: "inline-flex",
     flexShrink: 0,
-    fontFamily: typography.fontSans,
+    fontFamily: typography.fontBadge,
     fontSize: 12,
     fontWeight: 500,
     gap: layout.space1,
-    height: 20,
+    // Grows with the border width, so a thick-bordered theme keeps the text inside.
+    height: `calc(18px + 2 * ${layout.borderWidth})`,
     justifyContent: "center",
     lineHeight: "16px",
     outlineColor: colors.ring,
@@ -52,13 +53,16 @@ const styles = stylex.create({
   },
   default: {
     backgroundColor: colors.primary,
+    borderColor: colors.primaryBorder,
     color: colors.primaryForeground,
   },
   secondary: {
+    borderColor: colors.filledBorder,
     backgroundColor: colors.secondary,
     color: colors.secondaryForeground,
   },
   destructive: {
+    borderColor: colors.filledBorder,
     backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
     color: colors.destructive,
   },
@@ -78,7 +82,7 @@ const styles = stylex.create({
   },
   link: {
     backgroundColor: "transparent",
-    color: colors.primary,
+    color: colors.primaryText,
     textDecorationLine: {
       ":hover": "underline",
       default: "none",

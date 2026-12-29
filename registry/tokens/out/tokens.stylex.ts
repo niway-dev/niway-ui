@@ -19,6 +19,7 @@ export const colors = stylex.defineConsts({
   chart4: "var(--chart-4)",
   chart5: "var(--chart-5)",
   destructive: "var(--destructive)",
+  filledBorder: "var(--filled-border, transparent)",
   foreground: "var(--foreground)",
   input: "var(--input)",
   muted: "var(--muted)",
@@ -27,13 +28,19 @@ export const colors = stylex.defineConsts({
   popover: "var(--popover)",
   popoverForeground: "var(--popover-foreground)",
   primary: "var(--primary)",
+  primaryBorder: "var(--primary-border, transparent)",
   primaryForeground: "var(--primary-foreground)",
+  primaryOutline: "var(--primary-border, var(--primary))",
+  primaryText: "var(--primary-text, var(--primary))",
   ring: "var(--ring)",
   secondary: "var(--secondary)",
   secondaryForeground: "var(--secondary-foreground)",
+  switchTrack: "var(--switch-track, var(--input))",
 });
 
 export const radius = stylex.defineConsts({
+  badge: "var(--radius-badge, var(--radius-full, 9999px))",
+  full: "var(--radius-full, 9999px)",
   lg: "var(--radius-lg)",
   md: "var(--radius-md)",
   sm: "var(--radius-sm)",
@@ -41,13 +48,32 @@ export const radius = stylex.defineConsts({
 });
 
 export const shadows = stylex.defineConsts({
+  button: "var(--button-shadow, none)",
+  buttonActive: "var(--button-shadow-active, var(--button-shadow, none))",
+  buttonHover: "var(--button-shadow-hover, var(--button-shadow, none))",
+  card: "var(--shadow-card, var(--shadow-sm))",
   lg: "var(--shadow-lg)",
   md: "var(--shadow-md)",
+  primaryButton: "var(--primary-button-shadow, var(--button-shadow, none))",
+  primaryButtonActive:
+    "var(--primary-button-shadow-active, var(--primary-button-shadow, var(--button-shadow-active, var(--button-shadow, none))))",
+  primaryButtonHover:
+    "var(--primary-button-shadow-hover, var(--primary-button-shadow, var(--button-shadow-hover, var(--button-shadow, none))))",
   sm: "var(--shadow-sm)",
+});
+
+/* `translate` values: how far a button moves into its shadow. */
+export const shift = stylex.defineConsts({
+  buttonActive: "var(--button-shift-active, none)",
+  buttonHover: "var(--button-shift-hover, none)",
+  primaryButtonActive: "var(--primary-button-shift-active, var(--button-shift-active, none))",
+  primaryButtonHover: "var(--primary-button-shift-hover, var(--button-shift-hover, none))",
 });
 
 export const layout = stylex.defineConsts({
   borderWidth: "var(--border-width)",
+  chartStrokeWidth: "var(--chart-stroke-width, 0px)",
+  overlayBlur: "var(--overlay-blur, 4px)",
   space1: "var(--space-1)",
   space2: "var(--space-2)",
   space3: "var(--space-3)",
@@ -59,8 +85,11 @@ export const layout = stylex.defineConsts({
 });
 
 export const typography = stylex.defineConsts({
+  fontBadge: "var(--font-badge, var(--font-sans))",
   fontMono: "var(--font-mono)",
   fontSans: "var(--font-sans)",
+  weightButton: "var(--font-weight-button, 500)",
+  weightTitle: "var(--font-weight-title, 600)",
 });
 
 export const motion = stylex.defineConsts({

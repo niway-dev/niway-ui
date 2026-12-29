@@ -1,5 +1,7 @@
 ---
+import neobrutalismCss from "@/lib/neobrutalism.css?raw";
 import { Shell } from "@/site/shell";
+import StyleSwitch from "@/site/style-switch";
 import ThemeSwitch from "@/site/theme-switch";
 import "@/lib/tokens.css";
 import "@/styles/global.css";
@@ -44,8 +46,19 @@ const build = process.env["GITHUB_SHA"] ?? "local";
     </noscript>
   </head>
   <body>
+    {/* In <body> so it follows every stylesheet, tokens.css included. */}
+    <style is:inline id="niway-neobrutalism" media="not all" set:html={neobrutalismCss}></style>
+    <script is:inline>
+      // Apply a stored style before the first paint.
+      try {
+        if (localStorage.getItem("niway-style") === "neobrutalism") {
+          document.getElementById("niway-neobrutalism").media = "all";
+        }
+      } catch {}
+    </script>
     <Shell path={Astro.url.pathname}>
       <ThemeSwitch slot="themeSwitch" client:load />
+      <StyleSwitch slot="styleSwitch" client:load />
       <slot />
     </Shell>
   </body>

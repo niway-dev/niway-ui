@@ -73,7 +73,7 @@ const styles = stylex.create({
   },
   indicator: {
     alignItems: "center",
-    color: colors.primary,
+    color: colors.primaryText,
     display: "flex",
     height: 16,
     insetInlineStart: layout.space2,

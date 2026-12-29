@@ -82,6 +82,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Toaster, toast } from "@/components/ui/toast";
 import { colors, layout, radius, typography } from "@/lib/tokens.stylex";
 import { Catalog } from "./catalog";
+// The second theme as installed by `shadcn add`, applied only while picked.
+import neobrutalismCss from "./lib/neobrutalism.css?inline";
 import type { OpenState } from "./open-state";
 
 const styles = stylex.create({
@@ -227,6 +229,12 @@ const styles = stylex.create({
 const themeModes = ["light", "dark", "system"] as const;
 type ThemeMode = (typeof themeModes)[number];
 
+const brands = [
+  { value: "default", label: "Default theme" },
+  { value: "neobrutalism", label: "Neobrutalism" },
+] as const;
+type Brand = (typeof brands)[number]["value"];
+
 const fruits = [
   { label: "Apple", value: "apple" },
   { label: "Banana", value: "banana" },
@@ -277,6 +285,7 @@ function PreMountToastProbe() {
 
 export function Playground({ open }: { open?: Partial<OpenState> }) {
   const [mode, setMode] = useState<ThemeMode>("light");
+  const [brand, setBrand] = useState<Brand>("default");
   const [disabledLinkClicks, setDisabledLinkClicks] = useState(0);
   const [formSubmits, setFormSubmits] = useState(0);
   const [menuAction, setMenuAction] = useState("none");
@@ -298,9 +307,24 @@ export function Playground({ open }: { open?: Partial<OpenState> }) {
 
   return (
     <>
+      {/* In <body>, so it comes after tokens.css and wins at equal specificity. */}
+      {brand === "neobrutalism" && <style>{neobrutalismCss}</style>}
       <main {...stylex.props(styles.page)}>
         <header {...stylex.props(styles.header)}>
           <h1 {...stylex.props(styles.title)}>niway-ui playground</h1>
+          <div {...stylex.props(styles.row)} role="group" aria-label="Style">
+            {brands.map((option) => (
+              <Button
+                key={option.value}
+                size="sm"
+                variant={brand === option.value ? "default" : "outline"}
+                aria-pressed={brand === option.value}
+                onClick={() => setBrand(option.value)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
           <div {...stylex.props(styles.row)} role="group" aria-label="Theme">
             {themeModes.map((option) => (
               <Button

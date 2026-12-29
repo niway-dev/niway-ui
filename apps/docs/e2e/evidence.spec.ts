@@ -27,6 +27,9 @@ const open: Record<string, (page: Page) => Promise<void>> = {
     await demo(page).getByRole("button", { name: "Delete project" }).click();
   },
   avatar: async () => {},
+  chart: async (page) => {
+    await demo(page).locator(".recharts-bar-rectangle path").nth(2).hover();
+  },
   combobox: async (page) => {
     await demo(page).getByRole("combobox", { name: "Country" }).click();
     await page.keyboard.press("ArrowDown");
@@ -82,6 +85,23 @@ for (const colorScheme of ["light", "dark"] as const) {
       await interact(page);
       await snap(page, `component-${name}-open-${colorScheme}`);
     }
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`neobrutalism theme pages, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await visit(page, "/themes/neobrutalism/");
+    await page
+      .getByRole("group", { name: "Try it on this site" })
+      .getByRole("button", { name: "Neobrutalism" })
+      .click();
+    await snap(page, `theme-page-neobrutalism-${colorScheme}`, true);
+    await visit(page, "/");
+    await snap(page, `home-neobrutalism-${colorScheme}`);
+    await visit(page, "/components/chart/");
+    await expect(demo(page).locator(".recharts-bar-rectangle path")).toHaveCount(12);
+    await snap(page, `component-chart-neobrutalism-${colorScheme}`);
   });
 }
 

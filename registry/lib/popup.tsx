@@ -51,7 +51,7 @@ const popupStyles = stylex.create({
 
   overlay: {
     // StyleX emits the -webkit- prefix for backdropFilter itself.
-    backdropFilter: "blur(4px)",
+    backdropFilter: `blur(${layout.overlayBlur})`,
     backgroundColor: colors.overlay,
     inset: 0,
     isolation: "isolate",

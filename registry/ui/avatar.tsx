@@ -15,11 +15,11 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import type * as React from "react";
 
-import { colors, typography } from "@/lib/tokens.stylex";
+import { colors, radius, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   root: {
-    borderRadius: 9999,
+    borderRadius: radius.full,
     boxShadow: "var(--avatar-ring, none)",
     display: "inline-flex",
     flexShrink: 0,
@@ -30,7 +30,7 @@ const styles = stylex.create({
     verticalAlign: "middle",
   },
   image: {
-    borderRadius: 9999,
+    borderRadius: radius.full,
     height: "100%",
     objectFit: "cover",
     width: "100%",
@@ -38,7 +38,7 @@ const styles = stylex.create({
   fallback: {
     alignItems: "center",
     backgroundColor: colors.muted,
-    borderRadius: 9999,
+    borderRadius: radius.full,
     color: colors.mutedForeground,
     display: "flex",
     fontWeight: 500,
@@ -47,8 +47,8 @@ const styles = stylex.create({
     width: "100%",
   },
   badge: {
-    backgroundColor: colors.primary,
-    borderRadius: 9999,
+    backgroundColor: colors.primaryText,
+    borderRadius: radius.full,
     bottom: 0,
     boxShadow: `0 0 0 2px ${colors.background}`,
     height: "28%",

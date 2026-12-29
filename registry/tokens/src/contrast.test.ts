@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
+import { neobrutalism } from "./themes/neobrutalism";
 import type { ThemeTokenName, ThemeTokens } from "./types";
 
 /** WCAG relative luminance from a #rrggbb hex. */
@@ -68,6 +69,8 @@ const RING_SURFACES = [
 const THEMES: readonly (readonly [string, ThemeTokens])[] = [
   ["light", light],
   ["dark", dark],
+  ["neobrutalism light", neobrutalism.light],
+  ["neobrutalism dark", neobrutalism.dark],
 ];
 
 describe.each(THEMES)("%s theme", (_name, theme) => {
@@ -81,6 +84,13 @@ describe.each(THEMES)("%s theme", (_name, theme) => {
 
   it.each(MUTED_TEXT_SURFACES)("mutedForeground on %s meets WCAG AA (4.5:1)", (surface) => {
     expect(contrast(theme.mutedForeground, theme[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Link text and check marks. Unset, it is `primary`, already checked above.
+  it.each(MUTED_TEXT_SURFACES)("primaryText on %s meets WCAG AA (4.5:1)", (surface) => {
+    expect(contrast(theme.primaryText ?? theme.primary, theme[surface])).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it.each(RING_SURFACES)("ring on %s meets WCAG non-text contrast (3:1)", (surface) => {

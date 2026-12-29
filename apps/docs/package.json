@@ -14,7 +14,8 @@
     "@stylexjs/stylex": "^0.19.2",
     "lucide-react": "^1.96.0",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",

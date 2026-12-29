@@ -45,7 +45,7 @@ const styles = stylex.create({
     width: "100%",
   },
   title: {
-    fontWeight: 600,
+    fontWeight: typography.weightTitle,
     gridColumnStart: "var(--alert-text-column)",
   },
   description: {

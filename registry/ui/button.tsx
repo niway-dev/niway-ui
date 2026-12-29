@@ -13,7 +13,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import * as React from "react";
 
-import { colors, layout, motion, radius, typography } from "@/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, shift, typography } from "@/lib/tokens.stylex";
 
 const styles = stylex.create({
   base: {
@@ -30,7 +30,7 @@ const styles = stylex.create({
     display: "inline-flex",
     flexShrink: 0,
     fontFamily: typography.fontSans,
-    fontWeight: 500,
+    fontWeight: typography.weightButton,
     justifyContent: "center",
     lineHeight: "20px",
     opacity: {
@@ -52,7 +52,7 @@ const styles = stylex.create({
       "@media (prefers-reduced-motion: reduce)": "0s",
       default: motion.durationFast,
     },
-    transitionProperty: "background-color, border-color, color, opacity",
+    transitionProperty: "background-color, border-color, box-shadow, color, opacity, translate",
     transitionTimingFunction: motion.easeStandard,
     userSelect: "none",
     whiteSpace: "nowrap",
@@ -70,22 +70,33 @@ const styles = stylex.create({
   },
 });
 
+/*
+ * The outline of a filled button, its shadow and how far it moves into the
+ * shadow are optional tokens: with none set, a button is flat and still.
+ */
 const variants = stylex.create({
   default: {
     backgroundColor: colors.primary,
+    borderColor: colors.primaryBorder,
+    boxShadow: shadows.primaryButton,
     color: colors.primaryForeground,
   },
   destructive: {
     backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
+    borderColor: colors.filledBorder,
+    boxShadow: shadows.button,
     color: colors.destructive,
   },
   outline: {
     backgroundColor: "transparent",
     borderColor: colors.border,
+    boxShadow: shadows.button,
     color: colors.foreground,
   },
   secondary: {
     backgroundColor: colors.secondary,
+    borderColor: colors.filledBorder,
+    boxShadow: shadows.button,
     color: colors.secondaryForeground,
   },
   ghost: {
@@ -94,7 +105,7 @@ const variants = stylex.create({
   },
   link: {
     backgroundColor: "transparent",
-    color: colors.primary,
+    color: colors.primaryText,
     textDecorationLine: "none",
   },
 });
@@ -112,11 +123,31 @@ const hovers = stylex.create({
       default: colors.primary,
       ":hover": `color-mix(in oklab, ${colors.primary} 90%, transparent)`,
     },
+    boxShadow: {
+      default: shadows.primaryButton,
+      ":hover": shadows.primaryButtonHover,
+      ":active": shadows.primaryButtonActive,
+    },
+    translate: {
+      default: "none",
+      ":hover": shift.primaryButtonHover,
+      ":active": shift.primaryButtonActive,
+    },
   },
   destructive: {
     backgroundColor: {
       default: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
       ":hover": `color-mix(in oklab, ${colors.destructive} 18%, transparent)`,
+    },
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
+    },
+    translate: {
+      default: "none",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
     },
   },
   outline: {
@@ -124,11 +155,31 @@ const hovers = stylex.create({
       default: "transparent",
       ":hover": colors.accent,
     },
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
+    },
+    translate: {
+      default: "none",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
+    },
   },
   secondary: {
     backgroundColor: {
       default: colors.secondary,
       ":hover": `color-mix(in oklab, ${colors.secondary} 80%, transparent)`,
+    },
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
+    },
+    translate: {
+      default: "none",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
     },
   },
   ghost: {

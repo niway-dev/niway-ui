@@ -1,20 +1,35 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { base } from "./base";
+import { optionalFallbacks } from "./optional";
 import { dark } from "./themes/dark";
 import { light } from "./themes/light";
+import { neobrutalism } from "./themes/neobrutalism";
 import {
   BASE_TOKEN_NAMES,
   COLOR_TOKEN_NAMES,
+  OPTIONAL_TOKEN_NAMES,
   THEME_TOKEN_NAMES,
   TOKEN_NAMES,
   type BaseTokenName,
+  type OptionalTokenName,
   type ThemeTokens,
   type TokenName,
   type TokenSet,
 } from "./types";
 
-const CSS_HEADER = `/*
+/** `a, b, c` as comment lines no wider than the file's print width. */
+function wrapComment(words: readonly string[]): string {
+  const lines = [" *  "];
+  words.forEach((word, index) => {
+    const entry = ` ${word}${index < words.length - 1 ? "," : "."}`;
+    if ((lines.at(-1) as string).length + entry.length > 78) lines.push(" *  ");
+    lines[lines.length - 1] += entry;
+  });
+  return lines.join("\n");
+}
+
+const cssHeader = () => `/*
  * @niway/theme — the default light and dark values for niway-ui.
  *
  * This file is yours: edit the values below to brand your app. Component
@@ -27,6 +42,10 @@ const CSS_HEADER = `/*
  * Dark values live in TWO blocks: \`.dark\` / [data-theme="dark"] and the
  * \`prefers-color-scheme: dark\` media block. When you change a dark value,
  * edit both.
+ *
+ * Components also read optional tokens that are not declared here. Each has a
+ * fallback that gives the default look, so declare one only to change it:
+${wrapComment(OPTIONAL_TOKEN_NAMES.map(cssVarName))}
  */`;
 
 const STYLEX_HEADER = `/*
@@ -36,12 +55,12 @@ const STYLEX_HEADER = `/*
  */`;
 
 /** `cardForeground` -> `card-foreground`, `space4` -> `space-4`, `chart1` -> `chart-1`. */
-export function kebabName(name: TokenName): string {
+export function kebabName(name: TokenName | OptionalTokenName): string {
   return name.replace(/([a-z])([A-Z0-9])/g, "$1-$2").toLowerCase();
 }
 
 /** The CSS custom property that carries a token. */
-export function cssVarName(name: TokenName): string {
+export function cssVarName(name: TokenName | OptionalTokenName): string {
   return `--${kebabName(name)}`;
 }
 
@@ -53,7 +72,7 @@ export function resolveTheme(theme: ThemeTokens): TokenSet {
   return { ...base, ...theme };
 }
 
-const declaration = (name: TokenName, value: string, indent = "  ") => {
+const declaration = (name: TokenName | OptionalTokenName, value: string, indent = "  ") => {
   const line = `${indent}${cssVarName(name)}: ${value};`;
   // oxfmt wraps a declaration that passes the print width onto a continuation
   // line. Mirror it so the generated file is oxfmt-stable and the drift test
@@ -115,28 +134,36 @@ export function generateCss(
     "}",
   ];
 
-  return [CSS_HEADER, "", ...lightBlock, "", ...darkBlock, "", ...systemDark, ""].join("\n");
+  return [cssHeader(), "", ...lightBlock, "", ...darkBlock, "", ...systemDark, ""].join("\n");
 }
 
 const quote = (value: string) =>
   value.includes('"') && !value.includes("'") ? `'${value}'` : JSON.stringify(value);
 
-function constsBlock(
-  exportName: string,
-  entries: readonly (readonly [string, TokenName])[],
-): string[] {
+type ConstsEntry = readonly [key: string, value: string];
+
+/** The `var()` for a token a theme block declares. */
+const required = (key: string, token: TokenName): ConstsEntry => [key, `var(${cssVarName(token)})`];
+
+/** The `var()` for an optional token, with what it means when unset. */
+const optional = (
+  key: string,
+  token: OptionalTokenName,
+  fallback: string = optionalFallbacks[token],
+): ConstsEntry => [key, `var(${cssVarName(token)}, ${fallback})`];
+
+function constsBlock(exportName: string, entries: readonly ConstsEntry[]): string[] {
   const lines = entries
     .toSorted(([a], [b]) => a.localeCompare(b))
-    .map(([key, token]) => {
-      const value = quote(`var(${cssVarName(token)})`);
-      const one = `  ${key}: ${value},`;
-      return one.length <= 100 ? one : `  ${key}:\n    ${value},`;
+    .map(([key, value]) => {
+      const one = `  ${key}: ${quote(value)},`;
+      return one.length <= 100 ? one : `  ${key}:\n    ${quote(value)},`;
     });
   return [`export const ${exportName} = stylex.defineConsts({`, ...lines, "});"];
 }
 
-const named = (names: readonly TokenName[]): (readonly [string, TokenName])[] =>
-  names.map((name) => [name, name] as const);
+const named = (names: readonly TokenName[]): ConstsEntry[] =>
+  names.map((name) => required(name, name));
 
 const SPACE_NAMES: readonly BaseTokenName[] = [
   "space1",
@@ -151,10 +178,11 @@ const SPACE_NAMES: readonly BaseTokenName[] = [
 
 /**
  * Render the typed StyleX layer: one `defineConsts` group per family, each
- * value a CSS `var()` pointing at the custom property `tokens.css` declares.
- * Constants are inlined at the use site, so the compiled atomic CSS reads
- * `var(--primary)` directly: a theme class on `<html>` or an inline override on
- * any subtree reaches every component, portaled or not.
+ * value a CSS `var()` pointing at the custom property `tokens.css` declares, or
+ * at an optional one with its fallback. Constants are inlined at the use site,
+ * so the compiled atomic CSS reads `var(--primary)` directly: a theme class on
+ * `<html>` or an inline override on any subtree reaches every component,
+ * portaled or not.
  */
 export function generateStylex(): string {
   return [
@@ -162,24 +190,58 @@ export function generateStylex(): string {
     "",
     'import * as stylex from "@stylexjs/stylex";',
     "",
-    ...constsBlock("colors", named(COLOR_TOKEN_NAMES)),
+    ...constsBlock("colors", [
+      ...named(COLOR_TOKEN_NAMES),
+      optional("filledBorder", "filledBorder"),
+      optional("primaryBorder", "primaryBorder"),
+      // The same property for a control whose checked border is the fill colour.
+      optional("primaryOutline", "primaryBorder", "var(--primary)"),
+      optional("primaryText", "primaryText"),
+      optional("switchTrack", "switchTrack"),
+    ]),
     "",
     ...constsBlock("radius", [
-      ["sm", "radiusSm"],
-      ["md", "radiusMd"],
-      ["lg", "radiusLg"],
-      ["xl", "radiusXl"],
+      required("sm", "radiusSm"),
+      required("md", "radiusMd"),
+      required("lg", "radiusLg"),
+      required("xl", "radiusXl"),
+      optional("badge", "radiusBadge"),
+      optional("full", "radiusFull"),
     ]),
     "",
     ...constsBlock("shadows", [
-      ["sm", "shadowSm"],
-      ["md", "shadowMd"],
-      ["lg", "shadowLg"],
+      required("sm", "shadowSm"),
+      required("md", "shadowMd"),
+      required("lg", "shadowLg"),
+      optional("card", "shadowCard"),
+      optional("button", "buttonShadow"),
+      optional("buttonActive", "buttonShadowActive"),
+      optional("buttonHover", "buttonShadowHover"),
+      optional("primaryButton", "primaryButtonShadow"),
+      optional("primaryButtonActive", "primaryButtonShadowActive"),
+      optional("primaryButtonHover", "primaryButtonShadowHover"),
     ]),
     "",
-    ...constsBlock("layout", named(["borderWidth", ...SPACE_NAMES])),
+    "/* `translate` values: how far a button moves into its shadow. */",
+    ...constsBlock("shift", [
+      optional("buttonActive", "buttonShiftActive"),
+      optional("buttonHover", "buttonShiftHover"),
+      optional("primaryButtonActive", "primaryButtonShiftActive"),
+      optional("primaryButtonHover", "primaryButtonShiftHover"),
+    ]),
     "",
-    ...constsBlock("typography", named(["fontSans", "fontMono"])),
+    ...constsBlock("layout", [
+      ...named(["borderWidth", ...SPACE_NAMES]),
+      optional("chartStrokeWidth", "chartStrokeWidth"),
+      optional("overlayBlur", "overlayBlur"),
+    ]),
+    "",
+    ...constsBlock("typography", [
+      ...named(["fontSans", "fontMono"]),
+      optional("fontBadge", "fontBadge"),
+      optional("weightButton", "fontWeightButton"),
+      optional("weightTitle", "fontWeightTitle"),
+    ]),
     "",
     ...constsBlock(
       "motion",
@@ -189,10 +251,66 @@ export function generateStylex(): string {
   ].join("\n");
 }
 
+const themeHeader = (name: string) => `/*
+ * @niway/theme-${name} — the ${name} token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/${name}.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */`;
+
+/**
+ * Render a second theme as overrides of `tokens.css`, with the same selectors.
+ * Every block sets all colours and shadows, so neither file's light values can
+ * show through in dark; structural and optional tokens appear only where the
+ * theme sets them.
+ */
+export function generateThemeCss(
+  name: string,
+  sources: { light: ThemeTokens; dark: ThemeTokens },
+): string {
+  const block = (theme: ThemeTokens, indent: string) =>
+    [...TOKEN_NAMES, ...OPTIONAL_TOKEN_NAMES].flatMap((token) => {
+      const value = theme[token];
+      return value === undefined ? [] : [declaration(token, value, indent)];
+    });
+  return [
+    themeHeader(name),
+    "",
+    ":root,",
+    ".light,",
+    '[data-theme="light"] {',
+    ...block(sources.light, "  "),
+    "}",
+    "",
+    ".dark,",
+    '[data-theme="dark"] {',
+    ...block(sources.dark, "  "),
+    "}",
+    "",
+    "@media (prefers-color-scheme: dark) {",
+    '  :root:not(.light):not([data-theme="light"]) {',
+    ...block(sources.dark, "    "),
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+}
+
 if (import.meta.main) {
   const outDir = fileURLToPath(new URL("../out/", import.meta.url));
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}tokens.css`, generateCss());
   writeFileSync(`${outDir}tokens.stylex.ts`, generateStylex());
-  console.log("Wrote registry/tokens/out/tokens.css and registry/tokens/out/tokens.stylex.ts");
+  const themeDir = fileURLToPath(new URL("../../themes/", import.meta.url));
+  mkdirSync(themeDir, { recursive: true });
+  writeFileSync(`${themeDir}neobrutalism.css`, generateThemeCss("neobrutalism", neobrutalism));
+  console.log(
+    "Wrote registry/tokens/out/{tokens.css,tokens.stylex.ts} and registry/themes/neobrutalism.css",
+  );
 }

@@ -185,7 +185,7 @@ const styles = stylex.create({
   title: {
     fontFamily: typography.fontSans,
     fontSize: 16,
-    fontWeight: 600,
+    fontWeight: typography.weightTitle,
     lineHeight: "24px",
     margin: 0,
   },

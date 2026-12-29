@@ -59,7 +59,7 @@ const styles = stylex.create({
   },
   title: {
     fontSize: 14,
-    fontWeight: 600,
+    fontWeight: typography.weightTitle,
     lineHeight: "20px",
     margin: 0,
   },

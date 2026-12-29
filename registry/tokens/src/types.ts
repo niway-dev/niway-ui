@@ -68,19 +68,52 @@ export const BASE_TOKEN_NAMES = [
 /** Every token a theme block in `tokens.css` declares. */
 export const TOKEN_NAMES = [...THEME_TOKEN_NAMES, ...BASE_TOKEN_NAMES] as const;
 
+/**
+ * Component tokens that no theme has to define. `tokens.css` does not declare
+ * them: each is read with a fallback (see `optional.ts`), so a component looks
+ * the same when the token is unset, including in a project whose `tokens.css`
+ * predates the token. A theme sets the ones its look needs.
+ */
+export const OPTIONAL_TOKEN_NAMES = [
+  "primaryBorder",
+  "filledBorder",
+  "primaryText",
+  "switchTrack",
+  "shadowCard",
+  "buttonShadow",
+  "buttonShadowHover",
+  "buttonShadowActive",
+  "buttonShiftHover",
+  "buttonShiftActive",
+  "primaryButtonShadow",
+  "primaryButtonShadowHover",
+  "primaryButtonShadowActive",
+  "primaryButtonShiftHover",
+  "primaryButtonShiftActive",
+  "radiusFull",
+  "radiusBadge",
+  "fontBadge",
+  "fontWeightButton",
+  "fontWeightTitle",
+  "overlayBlur",
+  "chartStrokeWidth",
+] as const;
+
 export type ColorTokenName = (typeof COLOR_TOKEN_NAMES)[number];
 export type ThemeTokenName = (typeof THEME_TOKEN_NAMES)[number];
 export type BaseTokenName = (typeof BASE_TOKEN_NAMES)[number];
 export type TokenName = (typeof TOKEN_NAMES)[number];
+export type OptionalTokenName = (typeof OPTIONAL_TOKEN_NAMES)[number];
 
 export type BaseTokens = Record<BaseTokenName, string>;
 
 /**
  * The shape a theme file must satisfy: every colour and shadow is required, and
- * any structural token (radius, border width, space, font, motion, ...) may be
- * overridden for that theme.
+ * any structural token (radius, border width, space, font, motion, ...) or
+ * optional component token may be set for that theme.
  */
-export type ThemeTokens = Record<ThemeTokenName, string> & Partial<Record<BaseTokenName, string>>;
+export type ThemeTokens = Record<ThemeTokenName, string> &
+  Partial<Record<BaseTokenName | OptionalTokenName, string>>;
 
 /** A resolved theme: every token, whether from `base.ts` or the theme's override. */
 export type TokenSet = Record<TokenName, string>;

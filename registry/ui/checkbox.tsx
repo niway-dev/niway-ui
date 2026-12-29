@@ -44,8 +44,8 @@ const styles = stylex.create({
       default: colors.background,
     },
     borderColor: {
-      "[data-checked]": colors.primary,
-      "[data-indeterminate]": colors.primary,
+      "[data-checked]": colors.primaryOutline,
+      "[data-indeterminate]": colors.primaryOutline,
       "[data-invalid][data-invalid]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"]': colors.destructive,
       default: colors.input,
@@ -74,7 +74,8 @@ const styles = stylex.create({
     },
     display: "flex",
     flexShrink: 0,
-    height: 16,
+    // Grows with the border width, so a thick-bordered theme keeps room for the mark.
+    height: `calc(14px + 2 * ${layout.borderWidth})`,
     justifyContent: "center",
     opacity: {
       "[data-disabled]": 0.5,
@@ -90,7 +91,7 @@ const styles = stylex.create({
     },
     transitionProperty: "background-color, border-color, box-shadow, color",
     transitionTimingFunction: motion.easeStandard,
-    width: 16,
+    width: `calc(14px + 2 * ${layout.borderWidth})`,
   },
   indicator: {
     alignItems: "center",

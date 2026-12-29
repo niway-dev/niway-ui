@@ -33,6 +33,14 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("img", { name: "Online" })).toBeVisible();
     await expect(demo(page)).toContainText("+3");
   },
+  chart: async (page) => {
+    const bars = demo(page).locator(".recharts-bar-rectangle path");
+    await expect(bars).toHaveCount(12);
+    await bars.nth(1).hover();
+    await expect(demo(page).locator('[data-slot="chart-tooltip"]')).toHaveText(
+      "FebDesktop305Mobile200",
+    );
+  },
   combobox: async (page) => {
     const country = demo(page).getByRole("combobox", { name: "Country" });
     await country.fill("per");
