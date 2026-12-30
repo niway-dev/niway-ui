@@ -38,7 +38,10 @@ const fieldControlStyles = stylex.create({
     },
     borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.fieldBorderWidth,
+    borderWidth: {
+      default: layout.fieldBorderWidth,
+      "@media (forced-colors: active)": layout.forcedFieldBorderWidth,
+    },
     boxShadow: {
       ":focus-visible": shadows.fieldFocus,
       default: shadows.field,
@@ -65,6 +68,15 @@ const fieldControlStyles = stylex.create({
       default: 1,
     },
     outline: "none",
+    // Forced colors removes the shadow that shows focus. The width is 0 unless a theme sets it.
+    // Only that mode gets longhands, so a consumer's `outline` override still applies elsewhere.
+    outlineColor: { default: null, "@media (forced-colors: active)": "Highlight" },
+    outlineOffset: { default: null, "@media (forced-colors: active)": 2 },
+    outlineStyle: {
+      default: null,
+      "@media (forced-colors: active)": { ":focus-visible": "solid", default: null },
+    },
+    outlineWidth: { default: null, "@media (forced-colors: active)": layout.forcedFocusWidth },
     transitionDuration: {
       "@media (prefers-reduced-motion: reduce)": "0s",
       default: motion.durationFast,

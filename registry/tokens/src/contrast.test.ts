@@ -36,13 +36,16 @@ function luminance(rgb: Rgba): number {
  * WCAG contrast of `text` on `surface`. A translucent surface is painted over
  * the page background, and translucent text over that.
  */
-function contrast(theme: ThemeTokens, text: string, surface: ThemeTokenName): number {
-  const under = over(parse(theme[surface]), parse(theme.background));
+function ratio(theme: ThemeTokens, text: string, surface: string): number {
+  const under = over(parse(surface), parse(theme.background));
   const [hi, lo] = [luminance(over(parse(text), under)), luminance(under)].toSorted(
     (x, y) => y - x,
   ) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
+
+const contrast = (theme: ThemeTokens, text: string, surface: ThemeTokenName) =>
+  ratio(theme, text, theme[surface]);
 
 /** Every `x` / `xForeground` pair the palette defines. */
 const FOREGROUND_PAIRS = [
@@ -147,5 +150,45 @@ describe.each(
     const apart = Math.min(Math.abs(success - failure), 360 - Math.abs(success - failure));
     // A near-neutral ink reads as different from a red at any hue.
     if (Math.min(successChroma, failureChroma) >= 40) expect(apart).toBeGreaterThanOrEqual(30);
+  });
+});
+
+/*
+ * The thumb says where a switch is, so it is held to non-text contrast on its
+ * track. Each value is read the way the component falls back.
+ */
+const SWITCH_STATES = [
+  [
+    "off",
+    (theme: ThemeTokens) => theme.switchThumb ?? theme.mutedForeground,
+    (theme: ThemeTokens) => theme.switchTrack ?? theme.input,
+  ],
+  [
+    "on",
+    (theme: ThemeTokens) => theme.switchThumbChecked ?? theme.primaryForeground,
+    (theme: ThemeTokens) => theme.switchTrackChecked ?? theme.primary,
+  ],
+  [
+    "on and invalid",
+    (theme: ThemeTokens) => theme.switchThumbChecked ?? theme.primaryForeground,
+    (theme: ThemeTokens) => theme.destructive,
+  ],
+] as const;
+
+// Older than this rule and left as they are: their off thumb is faint on the track.
+const FAINT_OFF_SWITCH = new Set([
+  "terminal light",
+  "terminal dark",
+  "editorial light",
+  "editorial dark",
+]);
+// Older too: its invalid red is 2.8:1 against the dark thumb.
+const FAINT_INVALID_SWITCH = new Set(["kaipu dark"]);
+
+describe.each(THEMES)("%s theme switch", (name, theme) => {
+  it.each(SWITCH_STATES)("thumb on track, %s, meets 3:1", (state, thumb, track) => {
+    if (state === "off" && FAINT_OFF_SWITCH.has(name)) return;
+    if (state === "on and invalid" && FAINT_INVALID_SWITCH.has(name)) return;
+    expect(ratio(theme, thumb(theme), track(theme))).toBeGreaterThanOrEqual(3);
   });
 });

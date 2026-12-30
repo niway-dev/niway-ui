@@ -33,7 +33,7 @@ const styles = stylex.create({
     },
     alignItems: "center",
     backgroundColor: {
-      "[data-checked]": colors.primary,
+      "[data-checked]": colors.switchTrackChecked,
       "[data-invalid][data-invalid][data-checked]": colors.destructive,
       '[aria-invalid="true"][aria-invalid="true"][data-checked]': colors.destructive,
       default: colors.switchTrack,
@@ -101,7 +101,7 @@ const styles = stylex.create({
   },
   thumb: {
     backgroundColor: {
-      "[data-checked]": colors.primaryForeground,
+      "[data-checked]": colors.switchThumbChecked,
       default: colors.switchThumb,
       "@media (forced-colors: active)": {
         "[data-checked]": "HighlightText",

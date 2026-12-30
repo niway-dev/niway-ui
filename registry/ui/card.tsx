@@ -19,7 +19,10 @@ const styles = stylex.create({
     borderRadius: radius.xl,
     backdropFilter: layout.surfaceFilter,
     borderStyle: layout.cardBorderStyle,
-    borderWidth: layout.cardBorderWidth,
+    borderWidth: {
+      default: layout.cardBorderWidth,
+      "@media (forced-colors: active)": layout.forcedCardBorderWidth,
+    },
     boxShadow: shadows.card,
     boxSizing: "border-box",
     color: colors.cardForeground,

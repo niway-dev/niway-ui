@@ -1,7 +1,7 @@
 ---
 title: niway-ui registry
 description: StyleX + Base UI components copied into a project by the shadcn CLI
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 paths:
   - registry.json
   - registry
@@ -23,12 +23,12 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `b
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
 `avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`,
 `chart`, `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and
-`pagination`, plus nine themes. It is published for
+`pagination`, plus sixteen themes. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
 serves the documentation site: a home page, four guides, one page per component with a live
-demo, the install command, the demo's source, props and accessibility notes, and a page for the
-neobrutalism theme. A header switch applies that theme to the whole site.
+demo, the install command, the demo's source, props and accessibility notes, and a page per
+theme. A header select applies any of them to the whole site.
 
 ## How it works
 
@@ -76,6 +76,17 @@ neobrutalism theme. A header switch applies that theme to the whole site.
 - **A second theme is token values only**; what the default tokens could not express became
   optional tokens with a fallback. _Rejected:_ forked components per theme. _Reopen when:_ a look
   needs different markup. Detail: `docs/adr/0004-optional-tokens-and-themes.md`.
+- **The illustrated themes are token values only**; what they could not express became optional
+  tokens: `--button-border-style` for stitched buttons, and `--switch-track-checked` and
+  `--switch-thumb-checked` for a theme whose primary is hollow. _Rejected:_ theme CSS that
+  targets component slots, which breaks when a consumer edits their copy. _Reopen when:_ a look
+  needs a shape or a layer that no token value can draw.
+- **A theme with borderless fields or cards sets `--forced-colors-border-width`**, read only under
+  `forced-colors: active`, as the border of fields and cards and the width of the field focus
+  outline; a token test requires it. Unset, borders keep their width and the outline is 0px.
+  _Rejected:_ a system outline on every field, which would change what Default and the earlier
+  themes draw. _Reopen when:_ forced-colors focus on fields that have a border (now a 1px colour
+  change) needs to be stronger.
 - **`chart` is on Recharts 3, which draws after mount.** Checked with 3.11.3: `renderToString`
   returns an empty wrapper, with or without `ResponsiveContainer`. 2.15 does draw on the server,
   but npm marks the 2.x branch deprecated. The frame is sized in CSS so nothing shifts.
@@ -203,7 +214,8 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   which it has just hidden. `ComboboxInput` moves focus to the input on click, at the cost of
   opening the phone keyboard.
 - Forced colors override backgrounds and remove box-shadows. A state drawn only with them needs
-  its own `@media (forced-colors: active)` rule with system colors (`switch`, `tabs`).
+  its own `@media (forced-colors: active)` rule with system colors (`switch`, `tabs`). An edge
+  drawn only with them needs `--forced-colors-border-width` in the theme.
 - Inside a `Field`, Base UI labels the combobox's open button with the field label;
   `ComboboxInput` clears `aria-labelledby` so `triggerLabel` wins.
 - A `Tooltip` is visual only (no `aria-describedby`): the trigger needs its own name.

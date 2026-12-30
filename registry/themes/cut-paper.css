@@ -1,0 +1,224 @@
+/*
+ * @niway/theme-cut-paper — the cut-paper token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/cut-paper.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #f3e3c6;
+  --foreground: #17393d;
+  --card: #fffaf0;
+  --card-foreground: #17393d;
+  --popover: #fffaf0;
+  --popover-foreground: #17393d;
+  --primary: #126a6b;
+  --primary-foreground: #fffaf0;
+  --secondary: #f5bd4f;
+  --secondary-foreground: #17393d;
+  --muted: #e4d0a8;
+  --muted-foreground: #40565a;
+  --accent: #fbe2ae;
+  --accent-foreground: #17393d;
+  --destructive: #962614;
+  --border: #d9c39c;
+  --input: #b89f73;
+  --ring: #126a6b;
+  --overlay: rgba(23, 57, 61, 0.5);
+  --chart-1: #126a6b;
+  --chart-2: #4c8a3a;
+  --chart-3: #e9a21f;
+  --chart-4: #e2603f;
+  --chart-5: #6fb3b0;
+  --shadow-sm: 0 1px 1px rgba(70, 45, 10, 0.22), 0 3px 5px rgba(70, 45, 10, 0.16);
+  --shadow-md: 0 2px 2px rgba(70, 45, 10, 0.2), 0 8px 14px rgba(70, 45, 10, 0.22);
+  --shadow-lg: 0 3px 3px rgba(70, 45, 10, 0.2), 0 18px 28px rgba(70, 45, 10, 0.28);
+  --radius-sm: 5px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --font-sans: "Fredoka Variable", "Fredoka", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --switch-track: #b89f73;
+  --shadow-card:
+    inset 0 1px 0 #ffffff, 0 2px 4px rgba(70, 45, 10, 0.3), 7px 7px 0 #e2603f, 8px 11px 8px rgba(70, 45, 10, 0.3);
+  --button-shadow: 0 1px 1px rgba(70, 45, 10, 0.3), 0 4px 6px rgba(70, 45, 10, 0.26);
+  --button-shadow-active: 0 1px 1px rgba(70, 45, 10, 0.35);
+  --button-shift-active: 2px;
+  --primary-button-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(70, 45, 10, 0.32), 4px 4px 0 #f5bd4f, 5px 8px 8px rgba(70, 45, 10, 0.32);
+  --primary-button-shadow-active:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(70, 45, 10, 0.32), 2px 2px 0 #f5bd4f, 3px 6px 8px rgba(70, 45, 10, 0.32);
+  --radius-badge: 8px;
+  --font-weight-button: 600;
+  --font-weight-title: 600;
+  --control-height: 40px;
+  --card-border-width: 0px;
+  --field-border-width: 0px;
+  --forced-colors-border-width: 2px;
+  --field-background: #efe0c3;
+  --field-shadow: inset 0 3px 5px rgba(70, 45, 10, 0.34), inset 0 0 0 1px rgba(70, 45, 10, 0.14);
+  --field-shadow-focus: 0 0 0 2.5px var(--ring);
+  --field-shadow-invalid: 0 0 0 2px var(--destructive);
+  --field-shadow-invalid-focus: 0 0 0 4px var(--destructive);
+  --font-size-control: 15px;
+  --tabs-list-background: #e8d5b0;
+  --tabs-active-background: #fffaf0;
+  --switch-thumb: #17393d;
+  --chip-background: #f5bd4f;
+  --chip-foreground: #17393d;
+  --shadow-dialog:
+    inset 0 1px 0 #ffffff, 0 2px 4px rgba(70, 45, 10, 0.4), 9px 9px 0 #f5bd4f, 10px 13px 8px rgba(70, 45, 10, 0.4);
+  --progress-track: #e8d5b0;
+  --progress-height: 14px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0f2d31;
+  --foreground: #fbf0da;
+  --card: #1a4247;
+  --card-foreground: #fbf0da;
+  --popover: #1a4247;
+  --popover-foreground: #fbf0da;
+  --primary: #f5bd4f;
+  --primary-foreground: #17292b;
+  --secondary: #27575c;
+  --secondary-foreground: #fbf0da;
+  --muted: #225055;
+  --muted-foreground: #bdd2d0;
+  --accent: #2f656a;
+  --accent-foreground: #fbf0da;
+  --destructive: #ffb09c;
+  --border: #37696e;
+  --input: #6d9a9d;
+  --ring: #f5bd4f;
+  --overlay: rgba(4, 16, 18, 0.7);
+  --chart-1: #f5bd4f;
+  --chart-2: #9bd07c;
+  --chart-3: #ff9a5c;
+  --chart-4: #f0785a;
+  --chart-5: #7cc7c4;
+  --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 5px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 2px rgba(0, 0, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 3px 3px rgba(0, 0, 0, 0.35), 0 18px 28px rgba(0, 0, 0, 0.5);
+  --radius-sm: 5px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --font-sans: "Fredoka Variable", "Fredoka", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --switch-track: #3f7277;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.45), 7px 7px 0 #c9502f, 8px 11px 8px rgba(0, 0, 0, 0.45);
+  --button-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.35);
+  --button-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.5);
+  --button-shift-active: 2px;
+  --primary-button-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), 4px 4px 0 #c9502f, 5px 8px 8px rgba(0, 0, 0, 0.4);
+  --primary-button-shadow-active:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), 2px 2px 0 #c9502f, 3px 6px 8px rgba(0, 0, 0, 0.4);
+  --radius-badge: 8px;
+  --font-weight-button: 600;
+  --font-weight-title: 600;
+  --control-height: 40px;
+  --card-border-width: 0px;
+  --field-border-width: 0px;
+  --forced-colors-border-width: 2px;
+  --field-background: #0f2d31;
+  --field-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --field-shadow-focus: 0 0 0 2.5px var(--ring);
+  --field-shadow-invalid: 0 0 0 2px var(--destructive);
+  --field-shadow-invalid-focus: 0 0 0 4px var(--destructive);
+  --font-size-control: 15px;
+  --tabs-list-background: #123539;
+  --tabs-active-background: #2f656a;
+  --switch-thumb: #fbf0da;
+  --chip-background: #2f656a;
+  --chip-foreground: #fbf0da;
+  --shadow-dialog:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.5), 9px 9px 0 #f5bd4f, 10px 13px 8px rgba(0, 0, 0, 0.5);
+  --progress-track: #123539;
+  --progress-height: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0f2d31;
+    --foreground: #fbf0da;
+    --card: #1a4247;
+    --card-foreground: #fbf0da;
+    --popover: #1a4247;
+    --popover-foreground: #fbf0da;
+    --primary: #f5bd4f;
+    --primary-foreground: #17292b;
+    --secondary: #27575c;
+    --secondary-foreground: #fbf0da;
+    --muted: #225055;
+    --muted-foreground: #bdd2d0;
+    --accent: #2f656a;
+    --accent-foreground: #fbf0da;
+    --destructive: #ffb09c;
+    --border: #37696e;
+    --input: #6d9a9d;
+    --ring: #f5bd4f;
+    --overlay: rgba(4, 16, 18, 0.7);
+    --chart-1: #f5bd4f;
+    --chart-2: #9bd07c;
+    --chart-3: #ff9a5c;
+    --chart-4: #f0785a;
+    --chart-5: #7cc7c4;
+    --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 5px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 2px 2px rgba(0, 0, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 3px 3px rgba(0, 0, 0, 0.35), 0 18px 28px rgba(0, 0, 0, 0.5);
+    --radius-sm: 5px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --font-sans: "Fredoka Variable", "Fredoka", ui-rounded, system-ui, sans-serif;
+    --duration-fast: 140ms;
+    --duration-base: 240ms;
+    --switch-track: #3f7277;
+    --shadow-card:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.45), 7px 7px 0 #c9502f, 8px 11px 8px rgba(0, 0, 0, 0.45);
+    --button-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.35);
+    --button-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.5);
+    --button-shift-active: 2px;
+    --primary-button-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), 4px 4px 0 #c9502f, 5px 8px 8px rgba(0, 0, 0, 0.4);
+    --primary-button-shadow-active:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), 2px 2px 0 #c9502f, 3px 6px 8px rgba(0, 0, 0, 0.4);
+    --radius-badge: 8px;
+    --font-weight-button: 600;
+    --font-weight-title: 600;
+    --control-height: 40px;
+    --card-border-width: 0px;
+    --field-border-width: 0px;
+    --forced-colors-border-width: 2px;
+    --field-background: #0f2d31;
+    --field-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --field-shadow-focus: 0 0 0 2.5px var(--ring);
+    --field-shadow-invalid: 0 0 0 2px var(--destructive);
+    --field-shadow-invalid-focus: 0 0 0 4px var(--destructive);
+    --font-size-control: 15px;
+    --tabs-list-background: #123539;
+    --tabs-active-background: #2f656a;
+    --switch-thumb: #fbf0da;
+    --chip-background: #2f656a;
+    --chip-foreground: #fbf0da;
+    --shadow-dialog:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.5), 9px 9px 0 #f5bd4f, 10px 13px 8px rgba(0, 0, 0, 0.5);
+    --progress-track: #123539;
+    --progress-height: 14px;
+  }
+}

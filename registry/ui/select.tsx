@@ -40,7 +40,10 @@ const styles = stylex.create({
     },
     borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.fieldBorderWidth,
+    borderWidth: {
+      default: layout.fieldBorderWidth,
+      "@media (forced-colors: active)": layout.forcedFieldBorderWidth,
+    },
     // An invalid trigger keeps its destructive border but must still show a
     // visible keyboard focus ring: focused invalid states use a stronger
     // destructive halo than the resting invalid shadow.
@@ -70,6 +73,15 @@ const styles = stylex.create({
       default: 1,
     },
     outline: "none",
+    // Forced colors removes the shadow that shows focus. The width is 0 unless a theme sets it.
+    // Only that mode gets longhands, so a consumer's `outline` override still applies elsewhere.
+    outlineColor: { default: null, "@media (forced-colors: active)": "Highlight" },
+    outlineOffset: { default: null, "@media (forced-colors: active)": 2 },
+    outlineStyle: {
+      default: null,
+      "@media (forced-colors: active)": { ":focus-visible": "solid", default: null },
+    },
+    outlineWidth: { default: null, "@media (forced-colors: active)": layout.forcedFocusWidth },
     paddingBlock: 0,
     paddingInline: layout.space3,
     transitionDuration: {

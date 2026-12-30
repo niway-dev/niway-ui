@@ -67,6 +67,54 @@ export const themes = [
     summary: "Soft pastel volume: round shapes, inner shadows, tall controls and bouncy motion.",
     fonts: "Nunito",
   },
+  {
+    id: "anime",
+    name: "Anime",
+    summary:
+      "Cel shading: ink outlines, flat bright colour with one hard band of shade, and speed lines behind the page.",
+    fonts: "Nunito",
+  },
+  {
+    id: "blueprint",
+    name: "Blueprint",
+    summary:
+      "A technical drawing: white lines on Prussian blue in dark, blue on pale paper in light, double frames and a grid.",
+    fonts: "JetBrains Mono",
+  },
+  {
+    id: "risograph",
+    name: "Risograph",
+    summary:
+      "A two-ink print: navy and orange on uncoated paper, halftone dots and the second ink out of register.",
+    fonts: "Archivo and JetBrains Mono",
+  },
+  {
+    id: "cut-paper",
+    name: "Cut paper",
+    summary:
+      "Layers of coloured paper: no outlines, a second sheet under each card and button, and fields cut out of the sheet.",
+    fonts: "Fredoka",
+  },
+  {
+    id: "pixel-art",
+    name: "Pixel art",
+    summary:
+      "An 8-bit game menu: stepped corners, bevelled buttons, pixel titles and motion that moves in steps.",
+    fonts: "Pixelify Sans and JetBrains Mono",
+  },
+  {
+    id: "embroidery",
+    name: "Embroidery",
+    summary:
+      "Felt patches sewn on linen: running-stitch borders, satin-stitch bars and a woven page.",
+    fonts: "Nunito and Source Serif 4",
+  },
+  {
+    id: "outline",
+    name: "Outline",
+    summary: "Line drawing: one ink, one line weight, hollow buttons, no fills and no shadows.",
+    fonts: "Geist and Geist Mono",
+  },
 ] as const;
 
 export type ThemeId = (typeof themes)[number]["id"];

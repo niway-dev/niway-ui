@@ -134,6 +134,97 @@
       ]
     },
     {
+      "name": "theme-anime",
+      "type": "registry:file",
+      "title": "Anime theme",
+      "description": "Cel shading: ink outlines, flat bright colour with one hard band of shade, and speed lines behind the page. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/anime.css",
+          "type": "registry:file",
+          "target": "@lib/anime.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-blueprint",
+      "type": "registry:file",
+      "title": "Blueprint theme",
+      "description": "A technical drawing: white lines on Prussian blue, or blue on pale paper, double frames and a grid. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/blueprint.css",
+          "type": "registry:file",
+          "target": "@lib/blueprint.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-risograph",
+      "type": "registry:file",
+      "title": "Risograph theme",
+      "description": "A two-ink print: navy and orange on uncoated paper, halftone dots and the second ink out of register. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/risograph.css",
+          "type": "registry:file",
+          "target": "@lib/risograph.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-cut-paper",
+      "type": "registry:file",
+      "title": "Cut paper theme",
+      "description": "Layers of coloured paper: no outlines, a second sheet under each card and button, and fields cut out of the sheet. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/cut-paper.css",
+          "type": "registry:file",
+          "target": "@lib/cut-paper.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-pixel-art",
+      "type": "registry:file",
+      "title": "Pixel art theme",
+      "description": "An 8-bit game menu: stepped corners, bevelled buttons, pixel titles and motion that moves in steps. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/pixel-art.css",
+          "type": "registry:file",
+          "target": "@lib/pixel-art.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-embroidery",
+      "type": "registry:file",
+      "title": "Embroidery theme",
+      "description": "Felt patches sewn on linen: running-stitch borders, satin-stitch bars and a woven page. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/embroidery.css",
+          "type": "registry:file",
+          "target": "@lib/embroidery.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-outline",
+      "type": "registry:file",
+      "title": "Outline theme",
+      "description": "Line drawing: one ink, one line weight, hollow buttons, no fills and no shadows. Light and dark. Overrides tokens.css, so install @niway/theme too and import this file after it.",
+      "files": [
+        {
+          "path": "registry/themes/outline.css",
+          "type": "registry:file",
+          "target": "@lib/outline.css"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:lib",
       "title": "Tokens",
