@@ -59,6 +59,7 @@ export const colors = stylex.defineConsts({
   ring: "var(--ring)",
   secondary: "var(--secondary)",
   secondaryForeground: "var(--secondary-foreground)",
+  skeletonBackground: "var(--skeleton-background, var(--muted))",
   stepDoneForeground: "var(--step-done-foreground, var(--background))",
   success: "var(--success, var(--chart-2))",
   switchThumb: "var(--switch-thumb, var(--muted-foreground))",
@@ -91,8 +92,10 @@ export const radius = stylex.defineConsts({
   lg: "var(--radius-lg)",
   md: "var(--radius-md)",
   progress: "var(--progress-radius, 999px)",
+  skeleton: "var(--skeleton-radius, var(--radius-md))",
   sm: "var(--radius-sm)",
   tabs: "var(--tabs-radius, var(--radius-md))",
+  tooltip: "var(--tooltip-radius, var(--radius-md))",
   xl: "var(--radius-xl)",
 });
 
@@ -143,6 +146,9 @@ export const layout = stylex.defineConsts({
   cardBorderWidth: "var(--card-border-width, var(--border-width))",
   chartStrokeWidth: "var(--chart-stroke-width, 0px)",
   chipBorderWidth: "var(--chip-border-width, 0px)",
+  choiceIconSize: "var(--choice-icon-size, 12px)",
+  choiceIconStroke: "var(--choice-icon-stroke, 2)",
+  choiceSize: "var(--choice-size, calc(14px + 2 * var(--border-width)))",
   controlHeight: "var(--control-height, 32px)",
   dividerWidth: "var(--divider-width, var(--border-width))",
   emptyBorderStyle: "var(--empty-border-style, dashed)",
@@ -170,6 +176,9 @@ export const layout = stylex.defineConsts({
   tabsLineWidth: "var(--tabs-line-width, 1px)",
   tabsListBorderWidth: "var(--tabs-list-border-width, 0px)",
   tabsListPadding: "var(--tabs-list-padding, 3px)",
+  tooltipArrowSize: "var(--tooltip-arrow-size, 0px)",
+  tooltipPaddingBlock: "var(--tooltip-padding-block, var(--space-1))",
+  tooltipPaddingInline: "var(--tooltip-padding-inline, var(--space-2))",
 });
 
 export const typography = stylex.defineConsts({
@@ -180,7 +189,9 @@ export const typography = stylex.defineConsts({
   labelCaps: "var(--label-caps, normal)",
   labelLetterSpacing: "var(--label-letter-spacing, normal)",
   labelTransform: "var(--label-transform, none)",
+  lineHeightTooltip: "var(--tooltip-line-height, 16px)",
   sizeControl: "var(--font-size-control, 13px)",
+  sizeTooltip: "var(--tooltip-font-size, 12px)",
   tableHeadFont: "var(--table-head-font, var(--font-sans))",
   tableHeadTransform: "var(--table-head-transform, none)",
   titleLetterSpacing: "var(--title-letter-spacing, normal)",

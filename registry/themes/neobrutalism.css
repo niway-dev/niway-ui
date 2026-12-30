@@ -140,6 +140,17 @@
   --progress-border-width: 2.5px;
   --step-current-shadow: 3px 3px 0 #0e0e10;
   --step-done-foreground: #ffe600;
+  --choice-size: 26px;
+  --choice-icon-size: 16px;
+  --choice-icon-stroke: 3.6;
+  --tooltip-arrow-size: 8px;
+  --tooltip-font-size: 14px;
+  --tooltip-line-height: 1.4;
+  --tooltip-padding-block: 8px;
+  --tooltip-padding-inline: 12px;
+  --tooltip-radius: 3px;
+  --skeleton-background: #ecebe6;
+  --skeleton-radius: 3px;
 }
 
 .dark,
@@ -270,6 +281,17 @@
   --progress-border-width: 2.5px;
   --step-current-shadow: none;
   --step-done-foreground: #060607;
+  --choice-size: 26px;
+  --choice-icon-size: 16px;
+  --choice-icon-stroke: 3.6;
+  --tooltip-arrow-size: 8px;
+  --tooltip-font-size: 14px;
+  --tooltip-line-height: 1.4;
+  --tooltip-padding-block: 8px;
+  --tooltip-padding-inline: 12px;
+  --tooltip-radius: 3px;
+  --skeleton-background: #202024;
+  --skeleton-radius: 3px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -400,5 +422,16 @@
     --progress-border-width: 2.5px;
     --step-current-shadow: none;
     --step-done-foreground: #060607;
+    --choice-size: 26px;
+    --choice-icon-size: 16px;
+    --choice-icon-stroke: 3.6;
+    --tooltip-arrow-size: 8px;
+    --tooltip-font-size: 14px;
+    --tooltip-line-height: 1.4;
+    --tooltip-padding-block: 8px;
+    --tooltip-padding-inline: 12px;
+    --tooltip-radius: 3px;
+    --skeleton-background: #202024;
+    --skeleton-radius: 3px;
   }
 }

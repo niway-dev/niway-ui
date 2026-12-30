@@ -185,6 +185,17 @@ export const OPTIONAL_TOKEN_NAMES = [
   "stepBorderWidth",
   "stepCurrentShadow",
   "stepDoneForeground",
+  "choiceSize",
+  "choiceIconSize",
+  "choiceIconStroke",
+  "tooltipArrowSize",
+  "tooltipFontSize",
+  "tooltipLineHeight",
+  "tooltipPaddingBlock",
+  "tooltipPaddingInline",
+  "tooltipRadius",
+  "skeletonBackground",
+  "skeletonRadius",
 ] as const;
 
 export type ColorTokenName = (typeof COLOR_TOKEN_NAMES)[number];
