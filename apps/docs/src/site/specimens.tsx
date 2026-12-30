@@ -22,6 +22,7 @@ import { colors, layout, radius, shadows, typography } from "@/lib/tokens.stylex
 const styles = stylex.create({
   row: { alignItems: "center", display: "flex", gap: layout.space2 },
   stack: { display: "flex", flexDirection: "column", gap: layout.space2, width: 116 },
+  alert: { width: 116 },
   surface: {
     backgroundColor: colors.card,
     borderColor: colors.border,
@@ -185,7 +186,7 @@ const specimens: Record<string, ReactNode> = {
     </span>
   ),
   alert: (
-    <Alert style={styles.stack}>
+    <Alert style={styles.alert}>
       <CircleAlertIcon />
       <AlertTitle>Heads up</AlertTitle>
     </Alert>
