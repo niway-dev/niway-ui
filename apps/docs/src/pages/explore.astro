@@ -10,5 +10,11 @@ import StyleExplorer from "@/site/style-explorer";
   wide
 >
   <style is:inline set:html={scopedStyles()}></style>
+  <noscript>
+    <p class="prose">
+      The style explorer needs JavaScript. Go to the <a href="/">home page</a> or browse the{" "}
+      <a href="/components/">components</a>.
+    </p>
+  </noscript>
   <StyleExplorer client:only="react" />
 </Base>

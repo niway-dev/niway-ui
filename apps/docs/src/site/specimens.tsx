@@ -3,7 +3,7 @@
  * too wide to read at that size; an overlay is drawn as its open surface.
  */
 import * as stylex from "@stylexjs/stylex";
-import { CircleAlertIcon, InboxIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, InboxIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -44,15 +44,67 @@ const styles = stylex.create({
     lineHeight: "18px",
     textTransform: typography.titleTransform,
   },
+  // The floating surfaces, with the values of `lib/popup`: a theme draws them
+  // unlike a card.
+  popup: {
+    backdropFilter: layout.surfaceFilter,
+    backgroundColor: colors.popover,
+    borderColor: colors.border,
+    borderStyle: "solid",
+    borderWidth: layout.borderWidth,
+    color: colors.popoverForeground,
+    display: "flex",
+    flexDirection: "column",
+    gap: layout.space2,
+    padding: layout.space3,
+    width: 124,
+  },
+  menuShape: { borderRadius: radius.lg, boxShadow: shadows.lg },
+  dialogShape: { borderRadius: radius.xl, boxShadow: shadows.dialog },
+  // A toast is the popup surface, border included, with these on top.
+  toast: {
+    alignItems: "center",
+    backgroundColor: colors.toastBackground,
+    borderRadius: radius.lg,
+    boxShadow: shadows.toast,
+    color: colors.toastForeground,
+    flexDirection: "row",
+    fontSize: 13,
+    fontWeight: 500,
+    gap: 10,
+    lineHeight: "18px",
+    minHeight: 44,
+    paddingBlock: 10,
+    paddingInline: 14,
+    width: "auto",
+  },
+  toastIcon: { color: colors.toastIconSuccess, flexShrink: 0 },
   option: { borderRadius: radius.sm, fontSize: 13, paddingInline: layout.space2 },
   picked: { backgroundColor: colors.accent, color: colors.accentForeground },
+  // The values of `tooltip`, arrow included (0px unless a theme sets one).
   tip: {
     backgroundColor: colors.foreground,
-    borderRadius: radius.md,
+    borderColor: { default: "transparent", "@media (forced-colors: active)": "CanvasText" },
+    borderRadius: radius.tooltip,
+    borderStyle: "solid",
+    borderWidth: { default: 0, "@media (forced-colors: active)": 1 },
     color: colors.background,
-    fontSize: 13,
-    paddingBlock: layout.space1,
-    paddingInline: layout.space3,
+    fontSize: typography.sizeTooltip,
+    lineHeight: typography.lineHeightTooltip,
+    paddingBlock: layout.tooltipPaddingBlock,
+    paddingInline: layout.tooltipPaddingInline,
+    position: "relative",
+  },
+  tipArrow: {
+    color: { default: colors.foreground, "@media (forced-colors: active)": "CanvasText" },
+    display: "block",
+    fill: "currentColor",
+    height: layout.tooltipArrowSize,
+    left: "50%",
+    position: "absolute",
+    top: "100%",
+    transform: "translateX(-50%)",
+    width: `calc(2 * ${layout.tooltipArrowSize})`,
   },
   bars: { alignItems: "flex-end", display: "flex", gap: layout.space2, height: 64 },
   bar: (height: number, color: string) => ({
@@ -69,14 +121,15 @@ const styles = stylex.create({
 
 const title = (text: string) => <span {...stylex.props(styles.title)}>{text}</span>;
 
-const modal = (
-  <div {...stylex.props(styles.surface)}>
+const form = (
+  <>
     {title("Edit profile")}
     <Button size="sm">Save</Button>
-  </div>
+  </>
 );
+const modal = <div {...stylex.props(styles.popup, styles.dialogShape)}>{form}</div>;
 const menu = (
-  <div {...stylex.props(styles.surface)}>
+  <div {...stylex.props(styles.popup, styles.menuShape)}>
     <span {...stylex.props(styles.option, styles.picked)}>Profile</span>
     <span {...stylex.props(styles.option)}>Settings</span>
   </div>
@@ -116,15 +169,33 @@ const specimens: Record<string, ReactNode> = {
   "alert-dialog": modal,
   sheet: modal,
   drawer: modal,
-  popover: modal,
-  tooltip: <span {...stylex.props(styles.tip)}>Tooltip</span>,
+  // A popover is not modal: it takes the shape and shadow of a menu.
+  popover: <div {...stylex.props(styles.popup, styles.menuShape)}>{form}</div>,
+  tooltip: (
+    <span {...stylex.props(styles.tip)}>
+      Tooltip
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 8"
+        preserveAspectRatio="none"
+        {...stylex.props(styles.tipArrow)}
+      >
+        <path d="M0 0H16L8 8Z" />
+      </svg>
+    </span>
+  ),
   alert: (
     <Alert style={styles.stack}>
       <CircleAlertIcon />
       <AlertTitle>Heads up</AlertTitle>
     </Alert>
   ),
-  toast: <div {...stylex.props(styles.surface)}>{title("Saved")}</div>,
+  toast: (
+    <div {...stylex.props(styles.popup, styles.toast)}>
+      <CircleCheckIcon size={16} aria-hidden="true" {...stylex.props(styles.toastIcon)} />
+      Saved
+    </div>
+  ),
   progress: (
     <div {...stylex.props(styles.stack)}>
       <Progress value={65} />

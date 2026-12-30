@@ -149,6 +149,14 @@ them to the whole site.
   and docs demos; CSS `:dir()` on the portal, which disagreed with Base UI placement when
   `DirectionProvider` and a wrapper's `dir` differed. _Reopen when:_ Base UI changes arrow
   positioning, or a theme needs a bordered arrow instead of a filled triangle.
+- **The style explorer (`/explore/`) is a page of the docs site, not a registry item.** The home
+  page links to it and it is not the home page (the owner's choice). It shows themes side by side by
+  rewriting the installed theme CSS to a `[data-style-scope]` per theme at build time
+  (`apps/docs/src/site/scoped-styles.ts`), so there is no second copy of any value. _Rejected:_
+  hand-written preview palettes per theme, which would drift from the files a consumer installs.
+  _Reopen when:_ a consumer needs the explorer or scoped themes as an installable item, or a theme
+  file gets rules that the rewrite cannot carry over (it keeps only the light and dark
+  declarations).
 
 ## Contracts
 

@@ -319,16 +319,20 @@ function useCarousel() {
   const [active, setActive] = useState(start);
   // Where the last request goes, so quick presses add up during the animation.
   const target = useRef(start);
+  // True while the scroll is the one `go` started, not one of the user's.
+  const gliding = useRef(false);
 
   const width = () => ref.current?.firstElementChild?.getBoundingClientRect().width || 1;
 
   const go = (index: number, smooth = true) => {
+    const scroller = ref.current;
+    if (!scroller) return;
     target.current = Math.min(slides.length - 1, Math.max(0, index));
+    const left = target.current * width();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ref.current?.scrollTo({
-      left: target.current * width(),
-      behavior: smooth && !reduced ? "smooth" : "instant",
-    });
+    // A scroll that does not move ends no glide, so do not start one.
+    gliding.current = smooth && !reduced && Math.abs(scroller.scrollLeft - left) >= 1;
+    scroller.scrollTo({ left, behavior: gliding.current ? "smooth" : "instant" });
   };
 
   useLayoutEffect(() => {
@@ -354,11 +358,19 @@ function useCarousel() {
       }
       setActive(Math.min(slides.length - 1, Math.max(0, Math.round(position))));
     };
-    const schedule = () => {
+    // Follow the user's own scroll as it goes, so the arrows count from where
+    // it is now and not from where it last came to rest.
+    const follow = () => {
+      if (!gliding.current) target.current = Math.round(scroller.scrollLeft / width());
       frame ||= requestAnimationFrame(draw);
     };
     const settle = () => {
+      gliding.current = false;
       target.current = Math.round(scroller.scrollLeft / width());
+    };
+    // A finger, a pen or the mouse on the scroller takes over from a glide.
+    const take = () => {
+      gliding.current = false;
     };
 
     // A mouse wheel has no horizontal axis: one notch is one component. At
@@ -366,7 +378,9 @@ function useCarousel() {
     let turned = 0;
     let last = 0;
     const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.ctrlKey) return;
+      // Sideways is the browser's to scroll.
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return take();
       const next = target.current + Math.sign(event.deltaY);
       if (next < 0 || next >= slides.length) return;
       event.preventDefault();
@@ -385,13 +399,15 @@ function useCarousel() {
       draw();
     });
     observer.observe(scroller);
-    scroller.addEventListener("scroll", schedule, { passive: true });
+    scroller.addEventListener("scroll", follow, { passive: true });
+    scroller.addEventListener("pointerdown", take);
     scroller.addEventListener("scrollend", settle);
     scroller.addEventListener("wheel", wheel, { passive: false });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      scroller.removeEventListener("scroll", schedule);
+      scroller.removeEventListener("scroll", follow);
+      scroller.removeEventListener("pointerdown", take);
       scroller.removeEventListener("scrollend", settle);
       scroller.removeEventListener("wheel", wheel);
     };
@@ -408,14 +424,18 @@ export default function StyleExplorer() {
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const snapBack = useRef<ReturnType<typeof setTimeout>>(undefined);
   const strip = useRef<HTMLUListElement>(null);
 
   const slide = slides[active] ?? slides[0]!;
   const category = categories.findIndex((item) => item.name === slide.category);
   const style = choice ?? "default";
-  const command = `${cli} add @niway/theme ${style === "default" ? "" : `@niway/theme-${style} `}@niway/${slide.name}`;
+  // No `@niway/theme`: on a project that has its tokens, the CLI may offer to
+  // overwrite its colours. Component pages leave it out too.
+  const command = `${cli} add ${style === "default" ? "" : `@niway/theme-${style} `}@niway/${slide.name}`;
 
   useEffect(() => setCopied(false), [command]);
+  useEffect(() => () => clearTimeout(snapBack.current), []);
 
   // Bring a style chosen elsewhere (the header) into view, without moving the page.
   useEffect(() => {
@@ -446,6 +466,8 @@ export default function StyleExplorer() {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     const hit = (event.target as Element).closest(interactive);
     if (hit && hit !== ref.current && ref.current?.contains(hit)) return;
+    // The last drag must not bring snapping back in the middle of this one.
+    clearTimeout(snapBack.current);
     drag.current = { x: event.clientX, left: ref.current?.scrollLeft ?? 0, moved: false };
   };
   const move = (event: PointerEvent<HTMLDivElement>) => {
@@ -461,14 +483,18 @@ export default function StyleExplorer() {
     ref.current.scrollLeft = from.left - by;
   };
   const release = () => {
-    if (!drag.current?.moved || !ref.current) return;
-    const by = ref.current.scrollLeft - drag.current.left;
-    const from = drag.current.left / width();
-    // A short pull is enough to turn one; a long one lands on the nearest.
-    const near = Math.round(ref.current.scrollLeft / width());
-    go(near === Math.round(from) && Math.abs(by) > 50 ? near + Math.sign(by) : near);
-    // Snapping comes back once the glide is over, or it would cut it short.
-    setTimeout(() => setDragging(false), 450);
+    if (!drag.current || !ref.current) return;
+    if (drag.current.moved) {
+      const by = ref.current.scrollLeft - drag.current.left;
+      const from = drag.current.left / width();
+      // A short pull is enough to turn one; a long one lands on the nearest.
+      const near = Math.round(ref.current.scrollLeft / width());
+      go(near === Math.round(from) && Math.abs(by) > 50 ? near + Math.sign(by) : near);
+    }
+    // Snapping comes back once the glide is over, or it would cut it short. A
+    // press that did not move sets this too: it may have cancelled the last one.
+    clearTimeout(snapBack.current);
+    snapBack.current = setTimeout(() => setDragging(false), 450);
   };
 
   return (
