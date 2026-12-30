@@ -154,9 +154,20 @@ them to the whole site.
   rewriting the installed theme CSS to a `[data-style-scope]` per theme at build time
   (`apps/docs/src/site/scoped-styles.ts`), so there is no second copy of any value. _Rejected:_
   hand-written preview palettes per theme, which would drift from the files a consumer installs.
+  Its interface is inspired by [UI Icons](https://icons.ui-layouts.com/), by Naymur Rahman
+  (ui-layouts), and the page says so; the code is our own, because that repository states no
+  license.
   _Reopen when:_ a consumer needs the explorer or scoped themes as an installable item, or a theme
   file gets rules that the rewrite cannot carry over (it keeps only the light and dark
   declarations).
+- **The explorer's wheel turns by an angle computed from the largest demo, not by the band's width.**
+  A neighbour leans in as it turns, so with one band's width between components its top corner
+  covered the one in the middle. `turnPerSlide` in `style-explorer.tsx` solves the angle at which
+  the tallest and widest demo clears the band, and an end-to-end test checks every pair at four
+  screen widths. On a phone the band fills the stage, so no neighbour shows at rest. _Rejected:_
+  only widening the band, which has to reach about 960px before the corner clears it; clipping the
+  neighbours at the band, which cuts components in half. _Reopen when:_ a demo needs more than
+  `demoWidth` by `demoHeight`, or neighbours should show on a phone.
 - A group of radios inside a `Field` wraps each option in `FieldItem`, exported by `field`:
   otherwise Base UI names every radio after the field's label, even over its own `<label>`.
   `FieldLabel` goes beside the item: a disabled `FieldItem` dims both, and a label around the
