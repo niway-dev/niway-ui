@@ -25,6 +25,19 @@ for (const { path } of pages) {
   });
 }
 
+for (const path of ["/", "/explore/"]) {
+  test(`a shared link to ${path} has a preview with a picture`, async ({ page, request }) => {
+    await page.goto(path);
+    const property = (name: string) =>
+      page.locator(`meta[property="og:${name}"]`).getAttribute("content");
+    expect(await property("title")).toBe(await page.title());
+    expect(await property("url")).toBe(`https://ui.niway.dev${path}`);
+    const image = await request.get(new URL((await property("image")) ?? "").pathname);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+  });
+}
+
 test("the home page lists every component", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
