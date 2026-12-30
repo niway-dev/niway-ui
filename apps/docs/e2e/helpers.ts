@@ -66,8 +66,33 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/** Waits until every React island on the page has hydrated. */
-export const hydrated = (page: Page) => expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+/** The part of React's fiber tree that says whether a root has hydrated. */
+type HostRootFiber = {
+  stateNode: { current: { memoizedState: { isDehydrated: boolean } } };
+};
+
+/**
+ * Waits until React has hydrated every island on the page.
+ *
+ * The island's `ssr` attribute is not that signal: Astro removes it as soon as
+ * it has asked for hydration, which runs later, in a transition. So this reads
+ * React's own root on the island (internal fields: an upgrade that renames them
+ * makes every visit time out, never pass early).
+ */
+export async function hydrated(page: Page) {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("astro-island")].every((island) => {
+      const key = Object.keys(island).find((name) => name.startsWith("__reactContainer$"));
+      if (!key) return false;
+      const root = (island as unknown as Record<string, HostRootFiber>)[key]!;
+      return root.stateNode.current.memoizedState.isDehydrated === false;
+    }),
+  );
+  // Effects run after the commit that ends hydration: give them a painted frame.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
 
 export async function visit(page: Page, path: string) {
   await page.goto(path);

@@ -2,6 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { axeViolations, components, demo, pages, quickStartCommands, visit } from "./helpers";
 
 test("every internal link and anchor resolves", async ({ page, request }) => {
+  // One navigation per page: the default budget stopped fitting with sixteen theme pages.
+  test.slow();
   const broken: string[] = [];
   const checked = new Map<string, number>();
   for (const { path } of pages) {
