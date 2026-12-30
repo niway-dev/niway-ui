@@ -1,5 +1,14 @@
 # niway-ui
 
+**Same React components, 17 looks.** Pick a style, copy the source with the shadcn CLI. No
+Tailwind.
+
+[![The style explorer: components on a wheel while the theme changes](docs/media/explorer.webp)](https://ui.niway.dev/explore/)
+
+[**Try the style explorer**](https://ui.niway.dev/explore/) ·
+[Components](https://ui.niway.dev/components/) · [Install](#using-the-registry-from-a-consumer) ·
+[Watch the 39-second demo](https://ui.niway.dev/demo.mp4)
+
 StyleX + Base UI components for projects without Tailwind, distributed the
 shadcn way: the shadcn registry format and CLI are the distribution foundation.
 `shadcn add @niway/<name>` copies the source into your project and you own it.
