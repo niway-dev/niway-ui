@@ -300,6 +300,7 @@ export function generateStylex(): string {
       ...named(["borderWidth", ...SPACE_NAMES]),
       optional("chartStrokeWidth", "chartStrokeWidth"),
       optional("overlayBlur", "overlayBlur"),
+      optional("buttonBorderStyle", "buttonBorderStyle"),
       optional("cardBorderStyle", "cardBorderStyle"),
       optional("cardBorderWidth", "cardBorderWidth"),
       optional("controlHeight", "controlHeight"),

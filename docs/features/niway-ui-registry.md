@@ -23,7 +23,7 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `b
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
 `avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`,
 `chart`, `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and
-`pagination`, plus nine themes. It is published for
+`pagination`, plus sixteen themes. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
 serves the documentation site: a home page, four guides, one page per component with a live

@@ -1,0 +1,239 @@
+/*
+ * @niway/theme-risograph — the risograph token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/risograph.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #f6efdf;
+  --foreground: #23306f;
+  --card: #fdf8ec;
+  --card-foreground: #23306f;
+  --popover: #fdf8ec;
+  --popover-foreground: #23306f;
+  --primary: #23306f;
+  --primary-foreground: #fdf8ec;
+  --secondary: #ffc7ae;
+  --secondary-foreground: #23306f;
+  --muted: #ece3cd;
+  --muted-foreground: #545b85;
+  --accent: #ffd9c7;
+  --accent-foreground: #23306f;
+  --destructive: #a8231c;
+  --border: #23306f;
+  --input: #23306f;
+  --ring: #c23c10;
+  --overlay: rgba(35, 48, 111, 0.5);
+  --chart-1: #23306f;
+  --chart-2: #1d7f6b;
+  --chart-3: #ff6a3d;
+  --chart-4: #e4477c;
+  --chart-5: #7d8ac9;
+  --shadow-sm: 2px 2px 0 #ff6a3d;
+  --shadow-md: 4px 4px 0 #ff6a3d;
+  --shadow-lg: 6px 6px 0 #ff6a3d;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --border-width: 1.5px;
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 90ms;
+  --duration-base: 150ms;
+  --switch-track: #d8cdb3;
+  --shadow-card: 5px 5px 0 #ff6a3d;
+  --button-shadow: 3px 3px 0 #23306f;
+  --button-shadow-hover: 2px 2px 0 #23306f;
+  --button-shadow-active: 0px 0px 0 #23306f;
+  --button-shift-hover: 1px;
+  --button-shift-active: 3px;
+  --primary-button-shadow: 3px 3px 0 #ff6a3d;
+  --primary-button-shadow-hover: 2px 2px 0 #ff6a3d;
+  --primary-button-shadow-active: 0px 0px 0 #ff6a3d;
+  --font-weight-button: 750;
+  --font-weight-title: 850;
+  --overlay-blur: 0px;
+  --background-image:
+    radial-gradient(rgba(255, 106, 61, 0.24) 1.2px, transparent calc(1.2px + 0.4px));
+  --background-size: 8px 8px;
+  --title-letter-spacing: -0.02em;
+  --control-height: 38px;
+  --field-background: #fdf8ec;
+  --field-shadow-focus: 3px 3px 0 #ff6a3d;
+  --font-size-control: 14px;
+  --tabs-active-background: #ff6a3d;
+  --tabs-active-foreground: #1a2150;
+  --tabs-active-shadow: none;
+  --font-weight-tab: 700;
+  --divider-color: #c9c3bd;
+  --switch-thumb: #fdf8ec;
+  --chip-background: #ffc7ae;
+  --chip-foreground: #23306f;
+  --font-weight-badge: 700;
+  --progress-fill-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(255, 106, 61, 0.55) 5px 7px);
+  --progress-track: #ffc7ae;
+  --progress-height: 16px;
+  --progress-radius: 2px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #161d45;
+  --foreground: #fbf1dc;
+  --card: #1f2859;
+  --card-foreground: #fbf1dc;
+  --popover: #1f2859;
+  --popover-foreground: #fbf1dc;
+  --primary: #ff8a63;
+  --primary-foreground: #161d45;
+  --secondary: #34407d;
+  --secondary-foreground: #fbf1dc;
+  --muted: #2a3469;
+  --muted-foreground: #bfc3e0;
+  --accent: #3d4a8c;
+  --accent-foreground: #fbf1dc;
+  --destructive: #ffa59b;
+  --border: #fbf1dc;
+  --input: #aeb4da;
+  --ring: #ff8a63;
+  --overlay: rgba(8, 11, 30, 0.7);
+  --chart-1: #ff8a63;
+  --chart-2: #6fd3b6;
+  --chart-3: #ffd27a;
+  --chart-4: #ff8fb4;
+  --chart-5: #a3b0f2;
+  --shadow-sm: 2px 2px 0 #e2532a;
+  --shadow-md: 4px 4px 0 #e2532a;
+  --shadow-lg: 6px 6px 0 #e2532a;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --border-width: 1.5px;
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 90ms;
+  --duration-base: 150ms;
+  --switch-track: #46528f;
+  --shadow-card: 5px 5px 0 #e2532a;
+  --button-shadow: 3px 3px 0 #e2532a;
+  --button-shadow-hover: 2px 2px 0 #e2532a;
+  --button-shadow-active: 0px 0px 0 #e2532a;
+  --button-shift-hover: 1px;
+  --button-shift-active: 3px;
+  --primary-button-shadow: 3px 3px 0 #fbf1dc;
+  --primary-button-shadow-hover: 2px 2px 0 #fbf1dc;
+  --primary-button-shadow-active: 0px 0px 0 #fbf1dc;
+  --font-weight-button: 750;
+  --font-weight-title: 850;
+  --overlay-blur: 0px;
+  --background-image:
+    radial-gradient(rgba(255, 138, 99, 0.2) 1.2px, transparent calc(1.2px + 0.4px));
+  --background-size: 8px 8px;
+  --title-letter-spacing: -0.02em;
+  --control-height: 38px;
+  --field-background: #161d45;
+  --field-shadow-focus: 3px 3px 0 #e2532a;
+  --font-size-control: 14px;
+  --tabs-active-background: #ff8a63;
+  --tabs-active-foreground: #161d45;
+  --tabs-active-shadow: none;
+  --font-weight-tab: 700;
+  --divider-color: #46528f;
+  --switch-thumb: #fbf1dc;
+  --chip-background: #46528f;
+  --chip-foreground: #fbf1dc;
+  --font-weight-badge: 700;
+  --progress-fill-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(22, 29, 69, 0.45) 5px 7px);
+  --progress-track: #34407d;
+  --progress-height: 16px;
+  --progress-radius: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #161d45;
+    --foreground: #fbf1dc;
+    --card: #1f2859;
+    --card-foreground: #fbf1dc;
+    --popover: #1f2859;
+    --popover-foreground: #fbf1dc;
+    --primary: #ff8a63;
+    --primary-foreground: #161d45;
+    --secondary: #34407d;
+    --secondary-foreground: #fbf1dc;
+    --muted: #2a3469;
+    --muted-foreground: #bfc3e0;
+    --accent: #3d4a8c;
+    --accent-foreground: #fbf1dc;
+    --destructive: #ffa59b;
+    --border: #fbf1dc;
+    --input: #aeb4da;
+    --ring: #ff8a63;
+    --overlay: rgba(8, 11, 30, 0.7);
+    --chart-1: #ff8a63;
+    --chart-2: #6fd3b6;
+    --chart-3: #ffd27a;
+    --chart-4: #ff8fb4;
+    --chart-5: #a3b0f2;
+    --shadow-sm: 2px 2px 0 #e2532a;
+    --shadow-md: 4px 4px 0 #e2532a;
+    --shadow-lg: 6px 6px 0 #e2532a;
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 6px;
+    --border-width: 1.5px;
+    --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --duration-fast: 90ms;
+    --duration-base: 150ms;
+    --switch-track: #46528f;
+    --shadow-card: 5px 5px 0 #e2532a;
+    --button-shadow: 3px 3px 0 #e2532a;
+    --button-shadow-hover: 2px 2px 0 #e2532a;
+    --button-shadow-active: 0px 0px 0 #e2532a;
+    --button-shift-hover: 1px;
+    --button-shift-active: 3px;
+    --primary-button-shadow: 3px 3px 0 #fbf1dc;
+    --primary-button-shadow-hover: 2px 2px 0 #fbf1dc;
+    --primary-button-shadow-active: 0px 0px 0 #fbf1dc;
+    --font-weight-button: 750;
+    --font-weight-title: 850;
+    --overlay-blur: 0px;
+    --background-image:
+      radial-gradient(rgba(255, 138, 99, 0.2) 1.2px, transparent calc(1.2px + 0.4px));
+    --background-size: 8px 8px;
+    --title-letter-spacing: -0.02em;
+    --control-height: 38px;
+    --field-background: #161d45;
+    --field-shadow-focus: 3px 3px 0 #e2532a;
+    --font-size-control: 14px;
+    --tabs-active-background: #ff8a63;
+    --tabs-active-foreground: #161d45;
+    --tabs-active-shadow: none;
+    --font-weight-tab: 700;
+    --divider-color: #46528f;
+    --switch-thumb: #fbf1dc;
+    --chip-background: #46528f;
+    --chip-foreground: #fbf1dc;
+    --font-weight-badge: 700;
+    --progress-fill-image:
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(22, 29, 69, 0.45) 5px 7px);
+    --progress-track: #34407d;
+    --progress-height: 16px;
+    --progress-radius: 2px;
+  }
+}

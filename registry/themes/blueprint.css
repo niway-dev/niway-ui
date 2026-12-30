@@ -1,0 +1,255 @@
+/*
+ * @niway/theme-blueprint — the blueprint token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/blueprint.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #e4eefb;
+  --foreground: #0b2f6b;
+  --card: #edf4fd;
+  --card-foreground: #0b2f6b;
+  --popover: #f4f8fe;
+  --popover-foreground: #0b2f6b;
+  --primary: #12489f;
+  --primary-foreground: #ffffff;
+  --secondary: #d3e3f8;
+  --secondary-foreground: #0b2f6b;
+  --muted: #d8e6f8;
+  --muted-foreground: #36568c;
+  --accent: #c9dcf6;
+  --accent-foreground: #0b2f6b;
+  --destructive: #a81f2d;
+  --border: #3f6fb8;
+  --input: #3f6fb8;
+  --ring: #12489f;
+  --overlay: rgba(11, 47, 107, 0.5);
+  --chart-1: #12489f;
+  --chart-2: #0a7a63;
+  --chart-3: #a35c00;
+  --chart-4: #a81f2d;
+  --chart-5: #5a8fd8;
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 3px #f4f8fe, 0 0 0 4px #3f6fb8;
+  --shadow-lg: 0 0 0 5px #f4f8fe, 0 0 0 6px #3f6fb8;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 80ms;
+  --duration-base: 140ms;
+  --ease-standard: linear;
+  --filled-border: #3f6fb8;
+  --switch-track: #f4f8fe;
+  --shadow-card: 0 0 0 5px #e4eefb, 0 0 0 6px #8fb2e2;
+  --primary-button-shadow: 0 0 0 2px #e4eefb, 0 0 0 3px #12489f;
+  --radius-full: 0px;
+  --font-weight-title: 500;
+  --overlay-blur: 0px;
+  --background-image:
+    linear-gradient(rgba(63, 111, 184, 0.26) 1px, transparent 1px), linear-gradient(90deg, rgba(63, 111, 184, 0.26) 1px, transparent 1px), linear-gradient(rgba(63, 111, 184, 0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(63, 111, 184, 0.13) 1px, transparent 1px);
+  --background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  --title-transform: uppercase;
+  --title-letter-spacing: 0.06em;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.05em;
+  --control-height: 36px;
+  --field-background: #f4f8fe;
+  --font-size-control: 12px;
+  --tabs-list-border-width: 1px;
+  --tabs-list-padding: 0px;
+  --tabs-gap: 0px;
+  --tabs-divider-width: 1px;
+  --tabs-height: 34px;
+  --tabs-active-background: #12489f;
+  --tabs-active-foreground: #ffffff;
+  --tabs-active-shadow: none;
+  --alert-tint: 0%;
+  --alert-border-tint: 100%;
+  --divider-color: #a9c4ea;
+  --table-border-width: 1px;
+  --table-head-background: #d3e3f8;
+  --table-head-transform: uppercase;
+  --avatar-border-width: 1px;
+  --switch-thumb: #0b2f6b;
+  --chip-border-width: 1px;
+  --progress-fill: #c9dcf6;
+  --progress-fill-image: repeating-linear-gradient(-45deg, #12489f 0 1.5px, transparent 1.5px 7px);
+  --progress-track: #f4f8fe;
+  --progress-height: 16px;
+  --progress-radius: 0px;
+  --progress-border-width: 1px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0c3a80;
+  --foreground: #f2f7ff;
+  --card: #0a3372;
+  --card-foreground: #f2f7ff;
+  --popover: #092d66;
+  --popover-foreground: #f2f7ff;
+  --primary: #f2f7ff;
+  --primary-foreground: #0a3372;
+  --secondary: #154891;
+  --secondary-foreground: #f2f7ff;
+  --muted: #124288;
+  --muted-foreground: #bcd3f5;
+  --accent: #1b529f;
+  --accent-foreground: #f2f7ff;
+  --destructive: #ffc2ba;
+  --border: #9dc0f2;
+  --input: #9dc0f2;
+  --ring: #ffe08a;
+  --overlay: rgba(4, 20, 50, 0.7);
+  --chart-1: #f2f7ff;
+  --chart-2: #8ff0cf;
+  --chart-3: #ffe08a;
+  --chart-4: #ffb3a8;
+  --chart-5: #8cbcff;
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 3px #092d66, 0 0 0 4px #9dc0f2;
+  --shadow-lg: 0 0 0 5px #092d66, 0 0 0 6px #9dc0f2;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 80ms;
+  --duration-base: 140ms;
+  --ease-standard: linear;
+  --filled-border: #9dc0f2;
+  --switch-track: #0a3372;
+  --shadow-card: 0 0 0 5px #0c3a80, 0 0 0 6px #5f8fd0;
+  --primary-button-shadow: 0 0 0 2px #0c3a80, 0 0 0 3px #f2f7ff;
+  --radius-full: 0px;
+  --font-weight-title: 500;
+  --overlay-blur: 0px;
+  --background-image:
+    linear-gradient(rgba(190, 215, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(190, 215, 255, 0.2) 1px, transparent 1px), linear-gradient(rgba(190, 215, 255, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(190, 215, 255, 0.09) 1px, transparent 1px);
+  --background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  --title-transform: uppercase;
+  --title-letter-spacing: 0.06em;
+  --label-transform: uppercase;
+  --label-letter-spacing: 0.05em;
+  --control-height: 36px;
+  --field-background: #0a3372;
+  --font-size-control: 12px;
+  --tabs-list-border-width: 1px;
+  --tabs-list-padding: 0px;
+  --tabs-gap: 0px;
+  --tabs-divider-width: 1px;
+  --tabs-height: 34px;
+  --tabs-active-background: #f2f7ff;
+  --tabs-active-foreground: #0a3372;
+  --tabs-active-shadow: none;
+  --alert-tint: 0%;
+  --alert-border-tint: 100%;
+  --divider-color: #4577bb;
+  --table-border-width: 1px;
+  --table-head-background: #154891;
+  --table-head-transform: uppercase;
+  --avatar-border-width: 1px;
+  --switch-thumb: #f2f7ff;
+  --chip-border-width: 1px;
+  --progress-fill: #154891;
+  --progress-fill-image: repeating-linear-gradient(-45deg, #f2f7ff 0 1.5px, transparent 1.5px 7px);
+  --progress-track: #0a3372;
+  --progress-height: 16px;
+  --progress-radius: 0px;
+  --progress-border-width: 1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0c3a80;
+    --foreground: #f2f7ff;
+    --card: #0a3372;
+    --card-foreground: #f2f7ff;
+    --popover: #092d66;
+    --popover-foreground: #f2f7ff;
+    --primary: #f2f7ff;
+    --primary-foreground: #0a3372;
+    --secondary: #154891;
+    --secondary-foreground: #f2f7ff;
+    --muted: #124288;
+    --muted-foreground: #bcd3f5;
+    --accent: #1b529f;
+    --accent-foreground: #f2f7ff;
+    --destructive: #ffc2ba;
+    --border: #9dc0f2;
+    --input: #9dc0f2;
+    --ring: #ffe08a;
+    --overlay: rgba(4, 20, 50, 0.7);
+    --chart-1: #f2f7ff;
+    --chart-2: #8ff0cf;
+    --chart-3: #ffe08a;
+    --chart-4: #ffb3a8;
+    --chart-5: #8cbcff;
+    --shadow-sm: none;
+    --shadow-md: 0 0 0 3px #092d66, 0 0 0 4px #9dc0f2;
+    --shadow-lg: 0 0 0 5px #092d66, 0 0 0 6px #9dc0f2;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --duration-fast: 80ms;
+    --duration-base: 140ms;
+    --ease-standard: linear;
+    --filled-border: #9dc0f2;
+    --switch-track: #0a3372;
+    --shadow-card: 0 0 0 5px #0c3a80, 0 0 0 6px #5f8fd0;
+    --primary-button-shadow: 0 0 0 2px #0c3a80, 0 0 0 3px #f2f7ff;
+    --radius-full: 0px;
+    --font-weight-title: 500;
+    --overlay-blur: 0px;
+    --background-image:
+      linear-gradient(rgba(190, 215, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(190, 215, 255, 0.2) 1px, transparent 1px), linear-gradient(rgba(190, 215, 255, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(190, 215, 255, 0.09) 1px, transparent 1px);
+    --background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    --title-transform: uppercase;
+    --title-letter-spacing: 0.06em;
+    --label-transform: uppercase;
+    --label-letter-spacing: 0.05em;
+    --control-height: 36px;
+    --field-background: #0a3372;
+    --font-size-control: 12px;
+    --tabs-list-border-width: 1px;
+    --tabs-list-padding: 0px;
+    --tabs-gap: 0px;
+    --tabs-divider-width: 1px;
+    --tabs-height: 34px;
+    --tabs-active-background: #f2f7ff;
+    --tabs-active-foreground: #0a3372;
+    --tabs-active-shadow: none;
+    --alert-tint: 0%;
+    --alert-border-tint: 100%;
+    --divider-color: #4577bb;
+    --table-border-width: 1px;
+    --table-head-background: #154891;
+    --table-head-transform: uppercase;
+    --avatar-border-width: 1px;
+    --switch-thumb: #f2f7ff;
+    --chip-border-width: 1px;
+    --progress-fill: #154891;
+    --progress-fill-image:
+      repeating-linear-gradient(-45deg, #f2f7ff 0 1.5px, transparent 1.5px 7px);
+    --progress-track: #0a3372;
+    --progress-height: 16px;
+    --progress-radius: 0px;
+    --progress-border-width: 1px;
+  }
+}

@@ -43,6 +43,7 @@ export const optionalFallbacks: Record<OptionalTokenName, string> = {
   radiusField: "var(--radius-md)",
   controlHeight: "32px",
   pressScale: "none",
+  buttonBorderStyle: "solid",
   cardBorderStyle: "solid",
   cardBorderWidth: "var(--border-width)",
   fieldBorderWidth: "var(--border-width)",

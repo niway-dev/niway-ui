@@ -142,6 +142,7 @@ export const layout = stylex.defineConsts({
   alertTint: "var(--alert-tint, 6%)",
   avatarBorderWidth: "var(--avatar-border-width, 0px)",
   borderWidth: "var(--border-width)",
+  buttonBorderStyle: "var(--button-border-style, solid)",
   cardBorderStyle: "var(--card-border-style, solid)",
   cardBorderWidth: "var(--card-border-width, var(--border-width))",
   chartStrokeWidth: "var(--chart-stroke-width, 0px)",

@@ -1,0 +1,232 @@
+/*
+ * @niway/theme-embroidery — the embroidery token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/embroidery.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #efe6d3;
+  --foreground: #22305a;
+  --card: #fbf6ea;
+  --card-foreground: #22305a;
+  --popover: #fbf6ea;
+  --popover-foreground: #22305a;
+  --primary: #2b4183;
+  --primary-foreground: #fff6df;
+  --secondary: #e9bd58;
+  --secondary-foreground: #22305a;
+  --muted: #e9dfc8;
+  --muted-foreground: #575f7a;
+  --accent: #f5e2b4;
+  --accent-foreground: #22305a;
+  --destructive: #932121;
+  --border: #8a7c9c;
+  --input: #7d7394;
+  --ring: #2b4183;
+  --overlay: rgba(34, 48, 90, 0.5);
+  --chart-1: #2b4183;
+  --chart-2: #4b7f46;
+  --chart-3: #d99a1e;
+  --chart-4: #c14a43;
+  --chart-5: #7d9ed0;
+  --shadow-sm: 0 1px 3px rgba(60, 45, 20, 0.3);
+  --shadow-md: 0 0 0 4px #fbf6ea, 0 6px 6px 3px rgba(60, 45, 20, 0.45);
+  --shadow-lg: 0 0 0 6px #fbf6ea, 0 8px 6px 5px rgba(60, 45, 20, 0.5);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --border-width: 2px;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --primary-border: #f3cf7a;
+  --filled-border: #22305a;
+  --switch-track: #d3c6a8;
+  --shadow-card: 0 0 0 6px #fbf6ea, 0 8px 6px 5px rgba(60, 45, 20, 0.4);
+  --button-shadow: 0 0 0 3px var(--secondary), 0 5px 6px 2px rgba(60, 45, 20, 0.45);
+  --button-shadow-active: 0 0 0 3px var(--secondary);
+  --button-shift-active: 1px;
+  --primary-button-shadow: 0 0 0 3px #2b4183, 0 5px 6px 2px rgba(60, 45, 20, 0.55);
+  --primary-button-shadow-active: 0 0 0 3px #2b4183;
+  --radius-badge: 8px;
+  --font-weight-button: 800;
+  --font-weight-title: 700;
+  --background-image:
+    repeating-linear-gradient(90deg, rgba(120, 95, 50, 0.11) 0 1px, transparent 1px 4px), repeating-linear-gradient(rgba(120, 95, 50, 0.09) 0 1px, transparent 1px 4px);
+  --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --control-height: 40px;
+  --button-border-style: dashed;
+  --card-border-style: dashed;
+  --field-background: #fffcf4;
+  --field-shadow: inset 0 2px 4px rgba(60, 45, 20, 0.2);
+  --font-size-control: 14px;
+  --tabs-list-background: #dccfb0;
+  --tabs-foreground: #22305a;
+  --divider-color: #cfc3ab;
+  --divider-width: 1px;
+  --avatar-border-width: 2px;
+  --switch-thumb: #22305a;
+  --chip-background: #e9bd58;
+  --chip-foreground: #22305a;
+  --font-weight-badge: 800;
+  --progress-fill-image:
+    repeating-linear-gradient(-60deg, rgba(243, 207, 122, 0.55) 0 1.5px, transparent 1.5px 4px);
+  --progress-track: #fffcf4;
+  --progress-height: 16px;
+  --progress-border-width: 2px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #1a2344;
+  --foreground: #fbf1da;
+  --card: #263259;
+  --card-foreground: #fbf1da;
+  --popover: #263259;
+  --popover-foreground: #fbf1da;
+  --primary: #e9bd58;
+  --primary-foreground: #1e2747;
+  --secondary: #3a4878;
+  --secondary-foreground: #fbf1da;
+  --muted: #313e6b;
+  --muted-foreground: #c2c8df;
+  --accent: #45548a;
+  --accent-foreground: #fbf1da;
+  --destructive: #ffaba0;
+  --border: #b9a877;
+  --input: #a89a75;
+  --ring: #e9bd58;
+  --overlay: rgba(8, 12, 28, 0.7);
+  --chart-1: #e9bd58;
+  --chart-2: #8fc886;
+  --chart-3: #f08f5a;
+  --chart-4: #f0857d;
+  --chart-5: #9db8ea;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 0 0 4px #263259, 0 6px 6px 3px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 0 0 6px #263259, 0 8px 6px 5px rgba(0, 0, 0, 0.65);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --border-width: 2px;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --primary-border: #2b3869;
+  --filled-border: #e9d9ac;
+  --switch-track: #46558c;
+  --shadow-card: 0 0 0 6px #263259, 0 8px 6px 5px rgba(0, 0, 0, 0.55);
+  --button-shadow: 0 0 0 3px var(--secondary), 0 5px 6px 2px rgba(0, 0, 0, 0.55);
+  --button-shadow-active: 0 0 0 3px var(--secondary);
+  --button-shift-active: 1px;
+  --primary-button-shadow: 0 0 0 3px #e9bd58, 0 5px 6px 2px rgba(0, 0, 0, 0.6);
+  --primary-button-shadow-active: 0 0 0 3px #e9bd58;
+  --radius-badge: 8px;
+  --font-weight-button: 800;
+  --font-weight-title: 700;
+  --background-image:
+    repeating-linear-gradient(90deg, rgba(251, 241, 218, 0.05) 0 1px, transparent 1px 4px), repeating-linear-gradient(rgba(251, 241, 218, 0.04) 0 1px, transparent 1px 4px);
+  --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --control-height: 40px;
+  --button-border-style: dashed;
+  --card-border-style: dashed;
+  --field-background: #1a2344;
+  --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  --font-size-control: 14px;
+  --divider-color: #46558c;
+  --divider-width: 1px;
+  --avatar-border-width: 2px;
+  --switch-thumb: #fbf1da;
+  --chip-background: #45548a;
+  --chip-foreground: #fbf1da;
+  --font-weight-badge: 800;
+  --progress-fill-image:
+    repeating-linear-gradient(-60deg, rgba(43, 56, 105, 0.35) 0 1.5px, transparent 1.5px 4px);
+  --progress-track: #1a2344;
+  --progress-height: 16px;
+  --progress-border-width: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #1a2344;
+    --foreground: #fbf1da;
+    --card: #263259;
+    --card-foreground: #fbf1da;
+    --popover: #263259;
+    --popover-foreground: #fbf1da;
+    --primary: #e9bd58;
+    --primary-foreground: #1e2747;
+    --secondary: #3a4878;
+    --secondary-foreground: #fbf1da;
+    --muted: #313e6b;
+    --muted-foreground: #c2c8df;
+    --accent: #45548a;
+    --accent-foreground: #fbf1da;
+    --destructive: #ffaba0;
+    --border: #b9a877;
+    --input: #a89a75;
+    --ring: #e9bd58;
+    --overlay: rgba(8, 12, 28, 0.7);
+    --chart-1: #e9bd58;
+    --chart-2: #8fc886;
+    --chart-3: #f08f5a;
+    --chart-4: #f0857d;
+    --chart-5: #9db8ea;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 0 0 4px #263259, 0 6px 6px 3px rgba(0, 0, 0, 0.6);
+    --shadow-lg: 0 0 0 6px #263259, 0 8px 6px 5px rgba(0, 0, 0, 0.65);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --border-width: 2px;
+    --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+    --duration-fast: 140ms;
+    --duration-base: 240ms;
+    --primary-border: #2b3869;
+    --filled-border: #e9d9ac;
+    --switch-track: #46558c;
+    --shadow-card: 0 0 0 6px #263259, 0 8px 6px 5px rgba(0, 0, 0, 0.55);
+    --button-shadow: 0 0 0 3px var(--secondary), 0 5px 6px 2px rgba(0, 0, 0, 0.55);
+    --button-shadow-active: 0 0 0 3px var(--secondary);
+    --button-shift-active: 1px;
+    --primary-button-shadow: 0 0 0 3px #e9bd58, 0 5px 6px 2px rgba(0, 0, 0, 0.6);
+    --primary-button-shadow-active: 0 0 0 3px #e9bd58;
+    --radius-badge: 8px;
+    --font-weight-button: 800;
+    --font-weight-title: 700;
+    --background-image:
+      repeating-linear-gradient(90deg, rgba(251, 241, 218, 0.05) 0 1px, transparent 1px 4px), repeating-linear-gradient(rgba(251, 241, 218, 0.04) 0 1px, transparent 1px 4px);
+    --font-title: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+    --control-height: 40px;
+    --button-border-style: dashed;
+    --card-border-style: dashed;
+    --field-background: #1a2344;
+    --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    --font-size-control: 14px;
+    --divider-color: #46558c;
+    --divider-width: 1px;
+    --avatar-border-width: 2px;
+    --switch-thumb: #fbf1da;
+    --chip-background: #45548a;
+    --chip-foreground: #fbf1da;
+    --font-weight-badge: 800;
+    --progress-fill-image:
+      repeating-linear-gradient(-60deg, rgba(43, 56, 105, 0.35) 0 1.5px, transparent 1.5px 4px);
+    --progress-track: #1a2344;
+    --progress-height: 16px;
+    --progress-border-width: 2px;
+  }
+}

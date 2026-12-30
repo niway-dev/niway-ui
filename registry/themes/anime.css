@@ -1,0 +1,254 @@
+/*
+ * @niway/theme-anime — the anime token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/anime.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #e6f5ff;
+  --foreground: #1d1440;
+  --card: #ffffff;
+  --card-foreground: #1d1440;
+  --popover: #ffffff;
+  --popover-foreground: #1d1440;
+  --primary: #cf1866;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe45c;
+  --secondary-foreground: #1d1440;
+  --muted: #d8edff;
+  --muted-foreground: #514a78;
+  --accent: #ffe0ee;
+  --accent-foreground: #1d1440;
+  --destructive: #b3121d;
+  --border: #1d1440;
+  --input: #1d1440;
+  --ring: #6a35e0;
+  --overlay: rgba(29, 20, 64, 0.55);
+  --chart-1: #cf1866;
+  --chart-2: #0c9a6e;
+  --chart-3: #f59a0b;
+  --chart-4: #6a35e0;
+  --chart-5: #1c8fe8;
+  --shadow-sm: 0 2px 0 rgba(29, 20, 64, 0.22);
+  --shadow-md: 0 5px 0 rgba(29, 20, 64, 0.22);
+  --shadow-lg: 0 8px 0 rgba(29, 20, 64, 0.26);
+  --radius-sm: 5px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --border-width: 2px;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 120ms;
+  --duration-base: 260ms;
+  --ease-standard: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --primary-border: #1d1440;
+  --filled-border: #1d1440;
+  --switch-track: #ffffff;
+  --shadow-card: inset 0 -8px 0 #d3e6fb, 0 6px 0 rgba(29, 20, 64, 0.2);
+  --button-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.75), inset 0 -5px 0 rgba(29, 20, 64, 0.16);
+  --button-shadow-active: inset 0 5px 0 rgba(29, 20, 64, 0.16);
+  --button-shift-active: 2px;
+  --primary-button-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 0 rgba(60, 0, 70, 0.32);
+  --primary-button-shadow-active: inset 0 5px 0 rgba(60, 0, 70, 0.32);
+  --font-weight-button: 900;
+  --font-weight-title: 900;
+  --chart-stroke-width: 2px;
+  --background-image:
+    repeating-conic-gradient(from 0deg at 50% 0%, rgba(255, 255, 255, 0.75) 0deg 2deg, transparent 2deg 7deg);
+  --radius-button: 999px;
+  --control-height: 40px;
+  --field-background: #ffffff;
+  --field-shadow: inset 0 4px 0 #d3e6fb;
+  --font-size-control: 14px;
+  --tabs-list-background: #ffffff;
+  --tabs-list-border-width: 2px;
+  --tabs-height: 32px;
+  --tabs-active-background: #ffe45c;
+  --tabs-active-foreground: #1d1440;
+  --tabs-active-shadow: none;
+  --font-weight-tab: 800;
+  --divider-color: #c9dcf2;
+  --divider-width: 2px;
+  --avatar-border-width: 2px;
+  --switch-thumb: #1d1440;
+  --chip-background: #ffe45c;
+  --chip-foreground: #1d1440;
+  --chip-border-width: 2px;
+  --font-weight-badge: 800;
+  --progress-fill-image:
+    linear-gradient(rgba(255, 255, 255, 0.45) 0 30%, transparent 30% 68%, rgba(60, 0, 70, 0.3) 68%);
+  --progress-track: #ffffff;
+  --progress-height: 18px;
+  --progress-border-width: 2px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #17103a;
+  --foreground: #f4efff;
+  --card: #271c58;
+  --card-foreground: #f4efff;
+  --popover: #271c58;
+  --popover-foreground: #f4efff;
+  --primary: #ff7db3;
+  --primary-foreground: #2a0522;
+  --secondary: #3d2c80;
+  --secondary-foreground: #f4efff;
+  --muted: #33256e;
+  --muted-foreground: #c3b7ec;
+  --accent: #46338f;
+  --accent-foreground: #f4efff;
+  --destructive: #ff9a92;
+  --border: #8d79d6;
+  --input: #8d79d6;
+  --ring: #6fd6ff;
+  --overlay: rgba(8, 4, 26, 0.7);
+  --chart-1: #ff7db3;
+  --chart-2: #58dfae;
+  --chart-3: #ffd34d;
+  --chart-4: #b69bff;
+  --chart-5: #6fd6ff;
+  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 5px 0 rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 0 rgba(0, 0, 0, 0.45);
+  --radius-sm: 5px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --border-width: 2px;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --duration-fast: 120ms;
+  --duration-base: 260ms;
+  --ease-standard: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --primary-border: #0b0620;
+  --filled-border: #8d79d6;
+  --switch-track: #1e1549;
+  --shadow-card: inset 0 -8px 0 #1e1549, 0 6px 0 rgba(0, 0, 0, 0.35);
+  --button-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), inset 0 -5px 0 rgba(0, 0, 0, 0.3);
+  --button-shadow-active: inset 0 5px 0 rgba(0, 0, 0, 0.3);
+  --button-shift-active: 2px;
+  --primary-button-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.6), inset 0 -5px 0 rgba(110, 10, 90, 0.4);
+  --primary-button-shadow-active: inset 0 5px 0 rgba(110, 10, 90, 0.4);
+  --font-weight-button: 900;
+  --font-weight-title: 900;
+  --chart-stroke-width: 2px;
+  --background-image:
+    repeating-conic-gradient(from 0deg at 50% 0%, rgba(141, 121, 214, 0.12) 0deg 2deg, transparent 2deg 7deg);
+  --radius-button: 999px;
+  --control-height: 40px;
+  --field-background: #1e1549;
+  --field-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.3);
+  --font-size-control: 14px;
+  --tabs-list-background: #1e1549;
+  --tabs-list-border-width: 2px;
+  --tabs-height: 32px;
+  --tabs-active-background: #ffd34d;
+  --tabs-active-foreground: #2a0522;
+  --tabs-active-shadow: none;
+  --font-weight-tab: 800;
+  --divider-color: #46338f;
+  --divider-width: 2px;
+  --avatar-border-width: 2px;
+  --switch-thumb: #f4efff;
+  --chip-background: #ffd34d;
+  --chip-foreground: #2a0522;
+  --chip-border-width: 2px;
+  --font-weight-badge: 800;
+  --progress-fill-image:
+    linear-gradient(rgba(255, 255, 255, 0.45) 0 30%, transparent 30% 68%, rgba(110, 10, 90, 0.35) 68%);
+  --progress-track: #1e1549;
+  --progress-height: 18px;
+  --progress-border-width: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #17103a;
+    --foreground: #f4efff;
+    --card: #271c58;
+    --card-foreground: #f4efff;
+    --popover: #271c58;
+    --popover-foreground: #f4efff;
+    --primary: #ff7db3;
+    --primary-foreground: #2a0522;
+    --secondary: #3d2c80;
+    --secondary-foreground: #f4efff;
+    --muted: #33256e;
+    --muted-foreground: #c3b7ec;
+    --accent: #46338f;
+    --accent-foreground: #f4efff;
+    --destructive: #ff9a92;
+    --border: #8d79d6;
+    --input: #8d79d6;
+    --ring: #6fd6ff;
+    --overlay: rgba(8, 4, 26, 0.7);
+    --chart-1: #ff7db3;
+    --chart-2: #58dfae;
+    --chart-3: #ffd34d;
+    --chart-4: #b69bff;
+    --chart-5: #6fd6ff;
+    --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 5px 0 rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 0 rgba(0, 0, 0, 0.45);
+    --radius-sm: 5px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --border-width: 2px;
+    --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+    --duration-fast: 120ms;
+    --duration-base: 260ms;
+    --ease-standard: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --primary-border: #0b0620;
+    --filled-border: #8d79d6;
+    --switch-track: #1e1549;
+    --shadow-card: inset 0 -8px 0 #1e1549, 0 6px 0 rgba(0, 0, 0, 0.35);
+    --button-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), inset 0 -5px 0 rgba(0, 0, 0, 0.3);
+    --button-shadow-active: inset 0 5px 0 rgba(0, 0, 0, 0.3);
+    --button-shift-active: 2px;
+    --primary-button-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.6), inset 0 -5px 0 rgba(110, 10, 90, 0.4);
+    --primary-button-shadow-active: inset 0 5px 0 rgba(110, 10, 90, 0.4);
+    --font-weight-button: 900;
+    --font-weight-title: 900;
+    --chart-stroke-width: 2px;
+    --background-image:
+      repeating-conic-gradient(from 0deg at 50% 0%, rgba(141, 121, 214, 0.12) 0deg 2deg, transparent 2deg 7deg);
+    --radius-button: 999px;
+    --control-height: 40px;
+    --field-background: #1e1549;
+    --field-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.3);
+    --font-size-control: 14px;
+    --tabs-list-background: #1e1549;
+    --tabs-list-border-width: 2px;
+    --tabs-height: 32px;
+    --tabs-active-background: #ffd34d;
+    --tabs-active-foreground: #2a0522;
+    --tabs-active-shadow: none;
+    --font-weight-tab: 800;
+    --divider-color: #46338f;
+    --divider-width: 2px;
+    --avatar-border-width: 2px;
+    --switch-thumb: #f4efff;
+    --chip-background: #ffd34d;
+    --chip-foreground: #2a0522;
+    --chip-border-width: 2px;
+    --font-weight-badge: 800;
+    --progress-fill-image:
+      linear-gradient(rgba(255, 255, 255, 0.45) 0 30%, transparent 30% 68%, rgba(110, 10, 90, 0.35) 68%);
+    --progress-track: #1e1549;
+    --progress-height: 18px;
+    --progress-border-width: 2px;
+  }
+}

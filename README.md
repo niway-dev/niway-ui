@@ -15,7 +15,7 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
 `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`, `chart`,
 `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and `pagination`, plus
-nine more themes (`theme-neobrutalism`, `theme-glacier` and the others under
+sixteen more themes (`theme-neobrutalism`, `theme-glacier` and the others under
 Theming), all proven in a Vite + React project with
 **no Tailwind**. The decisions behind it are recorded
 in [ADR 0001 — state styling](docs/adr/0001-state-styling.md),
@@ -313,6 +313,13 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/theme-terminal`     | `src/lib/terminal.css` (a theme, see Theming; not part of the command above)            |
 | `@niway/theme-editorial`    | `src/lib/editorial.css` (a theme, see Theming; not part of the command above)           |
 | `@niway/theme-clay`         | `src/lib/clay.css` (a theme, see Theming; not part of the command above)                |
+| `@niway/theme-anime`        | `src/lib/anime.css` (a theme, see Theming; not part of the command above)               |
+| `@niway/theme-blueprint`    | `src/lib/blueprint.css` (a theme, see Theming; not part of the command above)           |
+| `@niway/theme-risograph`    | `src/lib/risograph.css` (a theme, see Theming; not part of the command above)           |
+| `@niway/theme-cut-paper`    | `src/lib/cut-paper.css` (a theme, see Theming; not part of the command above)           |
+| `@niway/theme-pixel-art`    | `src/lib/pixel-art.css` (a theme, see Theming; not part of the command above)           |
+| `@niway/theme-embroidery`   | `src/lib/embroidery.css` (a theme, see Theming; not part of the command above)          |
+| `@niway/theme-outline`      | `src/lib/outline.css` (a theme, see Theming; not part of the command above)             |
 
 ### Theming
 
@@ -370,7 +377,8 @@ stays inside the subtree.
 #### Optional tokens
 
 Components also read tokens that `tokens.css` does not declare: the outline of
-filled controls (`--primary-border`, `--filled-border`), the colour of link text
+filled controls (`--primary-border`, `--filled-border`) and its style
+(`--button-border-style`), the colour of link text
 and check marks (`--primary-text`), button shadows and how far a button moves
 into them (`--button-shadow*`, `--button-shift*` and their `--primary-button-*`
 forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
@@ -412,6 +420,13 @@ import "./index.css";
 | `theme-terminal`     | Square, monospaced, phosphor green                      | JetBrains Mono                 |
 | `theme-editorial`    | Serif, paper and ink rules                              | Source Serif 4                 |
 | `theme-clay`         | Soft pastel volume, tall round controls                 | Nunito                         |
+| `theme-anime`        | Cel shading, ink outlines, speed lines                  | Nunito                         |
+| `theme-blueprint`    | Technical drawing on a blue grid                        | JetBrains Mono                 |
+| `theme-risograph`    | Two inks, halftone, misregistration                     | Archivo, JetBrains Mono        |
+| `theme-cut-paper`    | Layered paper sheets, no outlines                       | Fredoka                        |
+| `theme-pixel-art`    | 8-bit menu, stepped corners                             | Pixelify Sans, JetBrains Mono  |
+| `theme-embroidery`   | Stitched patches on woven cloth                         | Nunito, Source Serif 4         |
+| `theme-outline`      | One ink, hollow shapes, no shadows                      | Geist, Geist Mono              |
 
 No theme ships a font file; without the named fonts it falls back to system
 ones. A theme with a page backdrop needs the `background-image` lines of the

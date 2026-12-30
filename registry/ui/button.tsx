@@ -20,7 +20,7 @@ const styles = stylex.create({
     alignItems: "center",
     borderColor: "transparent",
     borderRadius: radius.button,
-    borderStyle: "solid",
+    borderStyle: layout.buttonBorderStyle,
     borderWidth: layout.borderWidth,
     boxSizing: "border-box",
     cursor: {

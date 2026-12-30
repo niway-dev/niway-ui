@@ -1,0 +1,100 @@
+import type { ThemeTokens } from "../types";
+
+/*
+ * Line drawing: one ink, one line weight, no fills and no shadows. What other
+ * themes say with a filled shape, this one says with a second, heavier line.
+ */
+
+/** Makes the 1.5px line heavier without moving anything. */
+const heavier = (line: string) => `0 0 0 1.5px ${line}`;
+
+const values = (line: string, paper: string) =>
+  ({
+    background: paper,
+    foreground: line,
+    card: paper,
+    cardForeground: line,
+    popover: paper,
+    popoverForeground: line,
+    // Hollow: the primary button is a heavier line, not a black pill.
+    primary: paper,
+    primaryForeground: line,
+    primaryText: line,
+    primaryBorder: line,
+    secondary: paper,
+    secondaryForeground: line,
+    filledBorder: line,
+    accentForeground: line,
+    border: line,
+    input: line,
+    ring: line,
+    shadowSm: "none",
+    shadowMd: "none",
+    shadowLg: "none",
+    primaryButtonShadow: heavier(line),
+    fieldShadowFocus: heavier(line),
+    switchTrack: paper,
+    switchThumb: line,
+    tabsListBackground: paper,
+    tabsForeground: line,
+    tabsActiveBackground: line,
+    tabsActiveForeground: paper,
+    chipBackground: paper,
+    chipForeground: line,
+    stepCurrentShadow: heavier(line),
+    progressTrack: paper,
+    progressFill: line,
+    radiusSm: "6px",
+    radiusMd: "12px",
+    radiusLg: "16px",
+    radiusXl: "20px",
+    borderWidth: "1.5px",
+    fontSans: '"Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif',
+    fontMono: '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace',
+    fontWeightButton: "500",
+    fontWeightTitle: "500",
+    controlHeight: "38px",
+    overlayBlur: "0px",
+    chartStrokeWidth: "1.5px",
+    tabsListBorderWidth: "1.5px",
+    tabsActiveShadow: "none",
+    tabsHeight: "32px",
+    chipBorderWidth: "1.5px",
+    avatarBorderWidth: "1.5px",
+    alertTint: "0%",
+    alertBorderTint: "100%",
+    emptyBorderStyle: "solid",
+    progressHeight: "12px",
+    progressBorderWidth: "1.5px",
+  }) satisfies Partial<ThemeTokens>;
+
+export const outline: { light: ThemeTokens; dark: ThemeTokens } = {
+  light: {
+    ...values("#111111", "#ffffff"),
+    muted: "#f2f2f2",
+    mutedForeground: "#5a5a5a",
+    accent: "#ededed",
+    destructive: "#b81414",
+    overlay: "rgba(255, 255, 255, 0.8)",
+    chart1: "#111111",
+    chart2: "#1c7c43",
+    chart3: "#8c8c8c",
+    chart4: "#c9c9c9",
+    chart5: "#5a5a5a",
+    dividerColor: "#d4d4d4",
+  },
+  dark: {
+    ...values("#f5f5f5", "#0c0c0c"),
+    muted: "#1e1e1e",
+    mutedForeground: "#a8a8a8",
+    accent: "#262626",
+    destructive: "#ff8f8a",
+    overlay: "rgba(12, 12, 12, 0.8)",
+    chart1: "#f5f5f5",
+    chart2: "#6fd08f",
+    chart3: "#8c8c8c",
+    chart4: "#4d4d4d",
+    chart5: "#bdbdbd",
+    dividerColor: "#3a3a3a",
+  },
+};

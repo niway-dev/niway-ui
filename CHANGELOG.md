@@ -10,6 +10,51 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
+## 2026-12-29 — seven illustrated themes
+
+Themes drawn after illustration styles. `theme-embroidery` stitches its buttons
+with a new optional token, which needs the current `tokens` and `button` items.
+
+### theme-anime
+
+- Initial item: cel shading: ink outlines, flat bright colour with one hard band of shade, and speed lines behind the page.
+
+### theme-blueprint
+
+- Initial item: a technical drawing: white lines on Prussian blue in dark, blue on pale paper in light, double frames and a grid.
+
+### theme-risograph
+
+- Initial item: a two-ink print: navy and orange on uncoated paper, halftone dots and the second ink out of register.
+
+### theme-cut-paper
+
+- Initial item: layers of coloured paper: no outlines, a second sheet under each card and button, and fields cut out of the sheet.
+
+### theme-pixel-art
+
+- Initial item: an 8-bit game menu: stepped corners, bevelled buttons, pixel titles and motion that moves in steps.
+
+### theme-embroidery
+
+- Initial item: felt patches sewn on linen: running-stitch borders, satin-stitch bars and a woven page.
+
+### theme-outline
+
+- Initial item: line drawing: one ink, one line weight, hollow buttons, no fills and no shadows.
+
+### tokens
+
+- New optional token `--button-border-style`, `solid` when unset.
+
+### button
+
+- The outline's style comes from `--button-border-style`. Nothing changes while it is unset.
+
+### theme
+
+- The comment lists the new optional token. No value changed: keep your `tokens.css`.
+
 ## 2026-12-29 — checkbox, tooltip and skeleton match the reference
 
 ### checkbox

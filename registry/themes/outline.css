@@ -1,0 +1,224 @@
+/*
+ * @niway/theme-outline — the outline token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/outline.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #ffffff;
+  --primary-foreground: #111111;
+  --secondary: #ffffff;
+  --secondary-foreground: #111111;
+  --muted: #f2f2f2;
+  --muted-foreground: #5a5a5a;
+  --accent: #ededed;
+  --accent-foreground: #111111;
+  --destructive: #b81414;
+  --border: #111111;
+  --input: #111111;
+  --ring: #111111;
+  --overlay: rgba(255, 255, 255, 0.8);
+  --chart-1: #111111;
+  --chart-2: #1c7c43;
+  --chart-3: #8c8c8c;
+  --chart-4: #c9c9c9;
+  --chart-5: #5a5a5a;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --border-width: 1.5px;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --primary-border: #111111;
+  --filled-border: #111111;
+  --primary-text: #111111;
+  --switch-track: #ffffff;
+  --primary-button-shadow: 0 0 0 1.5px #111111;
+  --font-weight-button: 500;
+  --font-weight-title: 500;
+  --overlay-blur: 0px;
+  --chart-stroke-width: 1.5px;
+  --control-height: 38px;
+  --field-shadow-focus: 0 0 0 1.5px #111111;
+  --tabs-list-background: #ffffff;
+  --tabs-list-border-width: 1.5px;
+  --tabs-height: 32px;
+  --tabs-foreground: #111111;
+  --tabs-active-background: #111111;
+  --tabs-active-foreground: #ffffff;
+  --tabs-active-shadow: none;
+  --alert-tint: 0%;
+  --alert-border-tint: 100%;
+  --divider-color: #d4d4d4;
+  --empty-border-style: solid;
+  --avatar-border-width: 1.5px;
+  --switch-thumb: #111111;
+  --chip-background: #ffffff;
+  --chip-foreground: #111111;
+  --chip-border-width: 1.5px;
+  --progress-fill: #111111;
+  --progress-track: #ffffff;
+  --progress-height: 12px;
+  --progress-border-width: 1.5px;
+  --step-current-shadow: 0 0 0 1.5px #111111;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0c0c0c;
+  --foreground: #f5f5f5;
+  --card: #0c0c0c;
+  --card-foreground: #f5f5f5;
+  --popover: #0c0c0c;
+  --popover-foreground: #f5f5f5;
+  --primary: #0c0c0c;
+  --primary-foreground: #f5f5f5;
+  --secondary: #0c0c0c;
+  --secondary-foreground: #f5f5f5;
+  --muted: #1e1e1e;
+  --muted-foreground: #a8a8a8;
+  --accent: #262626;
+  --accent-foreground: #f5f5f5;
+  --destructive: #ff8f8a;
+  --border: #f5f5f5;
+  --input: #f5f5f5;
+  --ring: #f5f5f5;
+  --overlay: rgba(12, 12, 12, 0.8);
+  --chart-1: #f5f5f5;
+  --chart-2: #6fd08f;
+  --chart-3: #8c8c8c;
+  --chart-4: #4d4d4d;
+  --chart-5: #bdbdbd;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --border-width: 1.5px;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --primary-border: #f5f5f5;
+  --filled-border: #f5f5f5;
+  --primary-text: #f5f5f5;
+  --switch-track: #0c0c0c;
+  --primary-button-shadow: 0 0 0 1.5px #f5f5f5;
+  --font-weight-button: 500;
+  --font-weight-title: 500;
+  --overlay-blur: 0px;
+  --chart-stroke-width: 1.5px;
+  --control-height: 38px;
+  --field-shadow-focus: 0 0 0 1.5px #f5f5f5;
+  --tabs-list-background: #0c0c0c;
+  --tabs-list-border-width: 1.5px;
+  --tabs-height: 32px;
+  --tabs-foreground: #f5f5f5;
+  --tabs-active-background: #f5f5f5;
+  --tabs-active-foreground: #0c0c0c;
+  --tabs-active-shadow: none;
+  --alert-tint: 0%;
+  --alert-border-tint: 100%;
+  --divider-color: #3a3a3a;
+  --empty-border-style: solid;
+  --avatar-border-width: 1.5px;
+  --switch-thumb: #f5f5f5;
+  --chip-background: #0c0c0c;
+  --chip-foreground: #f5f5f5;
+  --chip-border-width: 1.5px;
+  --progress-fill: #f5f5f5;
+  --progress-track: #0c0c0c;
+  --progress-height: 12px;
+  --progress-border-width: 1.5px;
+  --step-current-shadow: 0 0 0 1.5px #f5f5f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0c0c0c;
+    --foreground: #f5f5f5;
+    --card: #0c0c0c;
+    --card-foreground: #f5f5f5;
+    --popover: #0c0c0c;
+    --popover-foreground: #f5f5f5;
+    --primary: #0c0c0c;
+    --primary-foreground: #f5f5f5;
+    --secondary: #0c0c0c;
+    --secondary-foreground: #f5f5f5;
+    --muted: #1e1e1e;
+    --muted-foreground: #a8a8a8;
+    --accent: #262626;
+    --accent-foreground: #f5f5f5;
+    --destructive: #ff8f8a;
+    --border: #f5f5f5;
+    --input: #f5f5f5;
+    --ring: #f5f5f5;
+    --overlay: rgba(12, 12, 12, 0.8);
+    --chart-1: #f5f5f5;
+    --chart-2: #6fd08f;
+    --chart-3: #8c8c8c;
+    --chart-4: #4d4d4d;
+    --chart-5: #bdbdbd;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --border-width: 1.5px;
+    --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+    --primary-border: #f5f5f5;
+    --filled-border: #f5f5f5;
+    --primary-text: #f5f5f5;
+    --switch-track: #0c0c0c;
+    --primary-button-shadow: 0 0 0 1.5px #f5f5f5;
+    --font-weight-button: 500;
+    --font-weight-title: 500;
+    --overlay-blur: 0px;
+    --chart-stroke-width: 1.5px;
+    --control-height: 38px;
+    --field-shadow-focus: 0 0 0 1.5px #f5f5f5;
+    --tabs-list-background: #0c0c0c;
+    --tabs-list-border-width: 1.5px;
+    --tabs-height: 32px;
+    --tabs-foreground: #f5f5f5;
+    --tabs-active-background: #f5f5f5;
+    --tabs-active-foreground: #0c0c0c;
+    --tabs-active-shadow: none;
+    --alert-tint: 0%;
+    --alert-border-tint: 100%;
+    --divider-color: #3a3a3a;
+    --empty-border-style: solid;
+    --avatar-border-width: 1.5px;
+    --switch-thumb: #f5f5f5;
+    --chip-background: #0c0c0c;
+    --chip-foreground: #f5f5f5;
+    --chip-border-width: 1.5px;
+    --progress-fill: #f5f5f5;
+    --progress-track: #0c0c0c;
+    --progress-height: 12px;
+    --progress-border-width: 1.5px;
+    --step-current-shadow: 0 0 0 1.5px #f5f5f5;
+  }
+}

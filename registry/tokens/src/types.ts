@@ -110,6 +110,7 @@ export const OPTIONAL_TOKEN_NAMES = [
   "radiusField",
   "controlHeight",
   "pressScale",
+  "buttonBorderStyle",
   "cardBorderStyle",
   "cardBorderWidth",
   "fieldBorderWidth",

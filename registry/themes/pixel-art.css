@@ -1,0 +1,286 @@
+/*
+ * @niway/theme-pixel-art — the pixel-art token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/pixel-art.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #e7e0ff;
+  --foreground: #21143f;
+  --card: #fbf9ff;
+  --card-foreground: #21143f;
+  --popover: #fbf9ff;
+  --popover-foreground: #21143f;
+  --primary: #6433d6;
+  --primary-foreground: #ffffff;
+  --secondary: #5ef2b5;
+  --secondary-foreground: #21143f;
+  --muted: #cabcf5;
+  --muted-foreground: #4d4072;
+  --accent: #c8f9e4;
+  --accent-foreground: #21143f;
+  --destructive: #971240;
+  --border: #21143f;
+  --input: #21143f;
+  --ring: #6433d6;
+  --overlay: rgba(33, 20, 63, 0.6);
+  --chart-1: #6433d6;
+  --chart-2: #0d9468;
+  --chart-3: #ef8a17;
+  --chart-4: #e23b73;
+  --chart-5: #2f8fe0;
+  --shadow-sm: 0 -2px 0 #21143f, 0 2px 0 #21143f, -2px 0 0 #21143f, 2px 0 0 #21143f;
+  --shadow-md:
+    0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f, 6px 6px 0 rgba(33, 20, 63, 0.25);
+  --shadow-lg:
+    0 -4px 0 #21143f, 0 4px 0 #21143f, -4px 0 0 #21143f, 4px 0 0 #21143f, 10px 10px 0 rgba(33, 20, 63, 0.25);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --border-width: 2px;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+  --ease-standard: steps(3, end);
+  --switch-track: #ffffff;
+  --shadow-card:
+    0 -4px 0 #21143f, 0 4px 0 #21143f, -4px 0 0 #21143f, 4px 0 0 #21143f, 10px 10px 0 rgba(33, 20, 63, 0.2);
+  --button-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.6), inset -3px -3px 0 rgba(33, 20, 63, 0.22), 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
+  --button-shadow-active:
+    inset 3px 3px 0 rgba(33, 20, 63, 0.22), inset -3px -3px 0 rgba(255, 255, 255, 0.4), 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
+  --button-shift-active: 3px;
+  --primary-button-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.35), inset -3px -3px 0 rgba(20, 0, 70, 0.4), 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
+  --primary-button-shadow-active:
+    inset 3px 3px 0 rgba(20, 0, 70, 0.4), inset -3px -3px 0 rgba(255, 255, 255, 0.25), 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
+  --radius-full: 0px;
+  --font-badge:
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-button: 700;
+  --font-weight-title: 600;
+  --overlay-blur: 0px;
+  --background-image: repeating-conic-gradient(rgba(100, 51, 214, 0.06) 0% 25%, transparent 0% 50%);
+  --background-size: 16px 16px;
+  --font-title:
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --control-height: 40px;
+  --card-border-width: 0px;
+  --field-border-width: 0px;
+  --field-background: #ffffff;
+  --field-shadow:
+    inset 3px 3px 0 #dcd2fb, 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
+  --field-shadow-focus:
+    inset 3px 3px 0 #dcd2fb, 0 -3px 0 #6433d6, 0 3px 0 #6433d6, -3px 0 0 #6433d6, 3px 0 0 #6433d6, 0 0 0 6px #5ef2b5;
+  --field-shadow-invalid:
+    inset 3px 3px 0 #f8cfdc, 0 -3px 0 #971240, 0 3px 0 #971240, -3px 0 0 #971240, 3px 0 0 #971240;
+  --field-shadow-invalid-focus:
+    inset 3px 3px 0 #f8cfdc, 0 -3px 0 #971240, 0 3px 0 #971240, -3px 0 0 #971240, 3px 0 0 #971240, 0 0 0 6px #f4a3bd;
+  --tabs-list-padding: 4px;
+  --tabs-active-background: #5ef2b5;
+  --tabs-active-foreground: #21143f;
+  --tabs-active-shadow: none;
+  --divider-color: #c5b8ee;
+  --switch-thumb: #21143f;
+  --chip-background: #5ef2b5;
+  --chip-foreground: #21143f;
+  --progress-fill-image: repeating-linear-gradient(90deg, transparent 0 9px, #ffffff 9px 12px);
+  --progress-track: #ffffff;
+  --progress-height: 18px;
+  --progress-radius: 0px;
+  --progress-border-width: 3px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #160d2e;
+  --foreground: #f0eaff;
+  --card: #241748;
+  --card-foreground: #f0eaff;
+  --popover: #241748;
+  --popover-foreground: #f0eaff;
+  --primary: #5ef2b5;
+  --primary-foreground: #0e2a20;
+  --secondary: #40297e;
+  --secondary-foreground: #f0eaff;
+  --muted: #33215f;
+  --muted-foreground: #bfb0ea;
+  --accent: #4a3190;
+  --accent-foreground: #f0eaff;
+  --destructive: #ff96b4;
+  --border: #8a6ee0;
+  --input: #8a6ee0;
+  --ring: #5ef2b5;
+  --overlay: rgba(6, 2, 18, 0.75);
+  --chart-1: #5ef2b5;
+  --chart-2: #7be04e;
+  --chart-3: #ffc44d;
+  --chart-4: #ff7aa8;
+  --chart-5: #6cc4ff;
+  --shadow-sm: 0 -2px 0 #8a6ee0, 0 2px 0 #8a6ee0, -2px 0 0 #8a6ee0, 2px 0 0 #8a6ee0;
+  --shadow-md:
+    0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0, 6px 6px 0 rgba(0, 0, 0, 0.45);
+  --shadow-lg:
+    0 -4px 0 #8a6ee0, 0 4px 0 #8a6ee0, -4px 0 0 #8a6ee0, 4px 0 0 #8a6ee0, 10px 10px 0 rgba(0, 0, 0, 0.45);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --border-width: 2px;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+  --ease-standard: steps(3, end);
+  --switch-track: #160d2e;
+  --shadow-card:
+    0 -4px 0 #8a6ee0, 0 4px 0 #8a6ee0, -4px 0 0 #8a6ee0, 4px 0 0 #8a6ee0, 10px 10px 0 rgba(0, 0, 0, 0.4);
+  --button-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.18), inset -3px -3px 0 rgba(0, 0, 0, 0.35), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+  --button-shadow-active:
+    inset 3px 3px 0 rgba(0, 0, 0, 0.35), inset -3px -3px 0 rgba(255, 255, 255, 0.12), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+  --button-shift-active: 3px;
+  --primary-button-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.6), inset -3px -3px 0 rgba(0, 70, 50, 0.45), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+  --primary-button-shadow-active:
+    inset 3px 3px 0 rgba(0, 70, 50, 0.45), inset -3px -3px 0 rgba(255, 255, 255, 0.4), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+  --radius-full: 0px;
+  --font-badge:
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-button: 700;
+  --font-weight-title: 600;
+  --overlay-blur: 0px;
+  --background-image:
+    repeating-conic-gradient(rgba(138, 110, 224, 0.07) 0% 25%, transparent 0% 50%);
+  --background-size: 16px 16px;
+  --font-title:
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --control-height: 40px;
+  --card-border-width: 0px;
+  --field-border-width: 0px;
+  --field-background: #160d2e;
+  --field-shadow:
+    inset 3px 3px 0 #0a0518, 0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0;
+  --field-shadow-focus:
+    inset 3px 3px 0 #0a0518, 0 -3px 0 #5ef2b5, 0 3px 0 #5ef2b5, -3px 0 0 #5ef2b5, 3px 0 0 #5ef2b5, 0 0 0 6px #2c7a5d;
+  --field-shadow-invalid:
+    inset 3px 3px 0 #0a0518, 0 -3px 0 #ff96b4, 0 3px 0 #ff96b4, -3px 0 0 #ff96b4, 3px 0 0 #ff96b4;
+  --field-shadow-invalid-focus:
+    inset 3px 3px 0 #0a0518, 0 -3px 0 #ff96b4, 0 3px 0 #ff96b4, -3px 0 0 #ff96b4, 3px 0 0 #ff96b4, 0 0 0 6px #8a3350;
+  --tabs-list-padding: 4px;
+  --tabs-active-background: #5ef2b5;
+  --tabs-active-foreground: #0e2a20;
+  --tabs-active-shadow: none;
+  --divider-color: #4a3190;
+  --switch-thumb: #f0eaff;
+  --chip-background: #4a3190;
+  --chip-foreground: #f0eaff;
+  --progress-fill-image: repeating-linear-gradient(90deg, transparent 0 9px, #160d2e 9px 12px);
+  --progress-track: #160d2e;
+  --progress-height: 18px;
+  --progress-radius: 0px;
+  --progress-border-width: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #160d2e;
+    --foreground: #f0eaff;
+    --card: #241748;
+    --card-foreground: #f0eaff;
+    --popover: #241748;
+    --popover-foreground: #f0eaff;
+    --primary: #5ef2b5;
+    --primary-foreground: #0e2a20;
+    --secondary: #40297e;
+    --secondary-foreground: #f0eaff;
+    --muted: #33215f;
+    --muted-foreground: #bfb0ea;
+    --accent: #4a3190;
+    --accent-foreground: #f0eaff;
+    --destructive: #ff96b4;
+    --border: #8a6ee0;
+    --input: #8a6ee0;
+    --ring: #5ef2b5;
+    --overlay: rgba(6, 2, 18, 0.75);
+    --chart-1: #5ef2b5;
+    --chart-2: #7be04e;
+    --chart-3: #ffc44d;
+    --chart-4: #ff7aa8;
+    --chart-5: #6cc4ff;
+    --shadow-sm: 0 -2px 0 #8a6ee0, 0 2px 0 #8a6ee0, -2px 0 0 #8a6ee0, 2px 0 0 #8a6ee0;
+    --shadow-md:
+      0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0, 6px 6px 0 rgba(0, 0, 0, 0.45);
+    --shadow-lg:
+      0 -4px 0 #8a6ee0, 0 4px 0 #8a6ee0, -4px 0 0 #8a6ee0, 4px 0 0 #8a6ee0, 10px 10px 0 rgba(0, 0, 0, 0.45);
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --border-width: 2px;
+    --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --duration-fast: 120ms;
+    --duration-base: 240ms;
+    --ease-standard: steps(3, end);
+    --switch-track: #160d2e;
+    --shadow-card:
+      0 -4px 0 #8a6ee0, 0 4px 0 #8a6ee0, -4px 0 0 #8a6ee0, 4px 0 0 #8a6ee0, 10px 10px 0 rgba(0, 0, 0, 0.4);
+    --button-shadow:
+      inset 3px 3px 0 rgba(255, 255, 255, 0.18), inset -3px -3px 0 rgba(0, 0, 0, 0.35), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+    --button-shadow-active:
+      inset 3px 3px 0 rgba(0, 0, 0, 0.35), inset -3px -3px 0 rgba(255, 255, 255, 0.12), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+    --button-shift-active: 3px;
+    --primary-button-shadow:
+      inset 3px 3px 0 rgba(255, 255, 255, 0.6), inset -3px -3px 0 rgba(0, 70, 50, 0.45), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+    --primary-button-shadow-active:
+      inset 3px 3px 0 rgba(0, 70, 50, 0.45), inset -3px -3px 0 rgba(255, 255, 255, 0.4), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
+    --radius-full: 0px;
+    --font-badge:
+      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    --font-weight-button: 700;
+    --font-weight-title: 600;
+    --overlay-blur: 0px;
+    --background-image:
+      repeating-conic-gradient(rgba(138, 110, 224, 0.07) 0% 25%, transparent 0% 50%);
+    --background-size: 16px 16px;
+    --font-title:
+      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    --control-height: 40px;
+    --card-border-width: 0px;
+    --field-border-width: 0px;
+    --field-background: #160d2e;
+    --field-shadow:
+      inset 3px 3px 0 #0a0518, 0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0;
+    --field-shadow-focus:
+      inset 3px 3px 0 #0a0518, 0 -3px 0 #5ef2b5, 0 3px 0 #5ef2b5, -3px 0 0 #5ef2b5, 3px 0 0 #5ef2b5, 0 0 0 6px #2c7a5d;
+    --field-shadow-invalid:
+      inset 3px 3px 0 #0a0518, 0 -3px 0 #ff96b4, 0 3px 0 #ff96b4, -3px 0 0 #ff96b4, 3px 0 0 #ff96b4;
+    --field-shadow-invalid-focus:
+      inset 3px 3px 0 #0a0518, 0 -3px 0 #ff96b4, 0 3px 0 #ff96b4, -3px 0 0 #ff96b4, 3px 0 0 #ff96b4, 0 0 0 6px #8a3350;
+    --tabs-list-padding: 4px;
+    --tabs-active-background: #5ef2b5;
+    --tabs-active-foreground: #0e2a20;
+    --tabs-active-shadow: none;
+    --divider-color: #4a3190;
+    --switch-thumb: #f0eaff;
+    --chip-background: #4a3190;
+    --chip-foreground: #f0eaff;
+    --progress-fill-image: repeating-linear-gradient(90deg, transparent 0 9px, #160d2e 9px 12px);
+    --progress-track: #160d2e;
+    --progress-height: 18px;
+    --progress-radius: 0px;
+    --progress-border-width: 3px;
+  }
+}
