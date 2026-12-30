@@ -26,12 +26,12 @@ import { colors, layout, motion, radius } from "@/lib/tokens.stylex";
 const styles = stylex.create({
   root: {
     "::after": {
-      bottom: `calc(-1 * max(0px, (30px - (${layout.choiceSize} - 2 * round(down, ${layout.borderWidth}, 1px))) / 2))`,
+      bottom: `calc(-1 * max(0px, (30px - (${layout.choiceSize} - 2 * ${layout.borderWidth})) / 2))`,
       content: '""',
-      left: `calc(-1 * max(0px, (38px - (${layout.choiceSize} - 2 * round(down, ${layout.borderWidth}, 1px))) / 2))`,
+      left: `calc(-1 * max(0px, (38px - (${layout.choiceSize} - 2 * ${layout.borderWidth})) / 2))`,
       position: "absolute",
-      right: `calc(-1 * max(0px, (38px - (${layout.choiceSize} - 2 * round(down, ${layout.borderWidth}, 1px))) / 2))`,
-      top: `calc(-1 * max(0px, (30px - (${layout.choiceSize} - 2 * round(down, ${layout.borderWidth}, 1px))) / 2))`,
+      right: `calc(-1 * max(0px, (38px - (${layout.choiceSize} - 2 * ${layout.borderWidth})) / 2))`,
+      top: `calc(-1 * max(0px, (30px - (${layout.choiceSize} - 2 * ${layout.borderWidth})) / 2))`,
     },
     alignItems: "center",
     backgroundColor: {

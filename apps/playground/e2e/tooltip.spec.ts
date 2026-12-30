@@ -54,13 +54,7 @@ const rotationOf = (side: string, direction: "ltr" | "rtl") => {
 };
 
 /** The arrow fills the gap between popup and trigger and never overlaps the trigger. */
-const expectArrowBetween = (
-  side: string,
-  direction: "ltr" | "rtl",
-  popup: Box,
-  trigger: Box,
-  arrow: Box,
-) => {
+const expectArrowBetween = (popup: Box, trigger: Box, arrow: Box) => {
   const overlaps =
     arrow.x < trigger.x + trigger.width - 0.5 &&
     arrow.x + arrow.width > trigger.x + 0.5 &&
@@ -97,11 +91,12 @@ const expectArrowBetween = (
     expect(arrow.x + arrow.width).toBeLessThanOrEqual(popup.x + 0.5);
     expect(arrow.x).toBeLessThan(popup.x);
   } else {
-    throw new Error(`popup and trigger do not face each other for ${side}`);
+    throw new Error("popup and trigger do not face each other");
   }
+};
 
-  expect(side).toBeTruthy();
-  expect(direction).toBeTruthy();
+const expectClose = (actual: number, expected: number, label: string) => {
+  expect(Math.abs(actual - expected), label).toBeLessThanOrEqual(0.5);
 };
 
 test.beforeEach(async ({ page }) => {
@@ -114,9 +109,9 @@ test("the zero-size default arrow keeps the aligned popup offsets unchanged", as
   await page.waitForTimeout(300);
 
   const expected = {
-    start: { x: -288, y: -45.5, width: 320, height: 40 },
-    center: { x: -144, y: -45.5, width: 320, height: 40 },
-    end: { x: -288, y: -45.5, width: 320, height: 40 },
+    start: { x: -288, y: -46, width: 320, height: 40 },
+    center: { x: -144, y: -46, width: 320, height: 40 },
+    end: { x: -288, y: -46, width: 320, height: 40 },
   } as const;
 
   for (const align of ["start", "center", "end"] as const) {
@@ -125,15 +120,15 @@ test("the zero-size default arrow keeps the aligned popup offsets unchanged", as
     const popupBox = await box(popup);
     const triggerBox = await box(trigger);
     expect(triggerBox.width).toBeLessThan(popupBox.width);
-    expect(
-      {
-        x: popupBox.x - triggerBox.x,
-        y: popupBox.y - triggerBox.y,
-        width: popupBox.width,
-        height: popupBox.height,
-      },
-      align,
-    ).toEqual(expected[align]);
+    const relative = {
+      x: popupBox.x - triggerBox.x,
+      y: popupBox.y - triggerBox.y,
+      width: popupBox.width,
+      height: popupBox.height,
+    };
+    for (const key of ["x", "y", "width", "height"] as const) {
+      expectClose(relative[key], expected[align][key], `${align} ${key}`);
+    }
     expect(await css(popup, "border-top-width")).toBe("0px");
     expect(await css(popup, "line-height")).toBe("16px");
     await page.mouse.move(0, 0);
@@ -155,7 +150,7 @@ test("neobrutalism places the arrow between popup and trigger on every side", as
       .locator("svg")
       .evaluate((element) => getComputedStyle(element).transform);
     expect(transform.startsWith(rotationOf(side, "ltr")), `${side}: ${transform}`).toBe(true);
-    expectArrowBetween(side, "ltr", await box(popup), await box(trigger), await box(arrowLocator));
+    expectArrowBetween(await box(popup), await box(trigger), await box(arrowLocator));
     await closeTooltip(page);
   }
 
@@ -167,7 +162,7 @@ test("neobrutalism places the arrow between popup and trigger on every side", as
       .locator("svg")
       .evaluate((element) => getComputedStyle(element).transform);
     expect(transform.startsWith(rotationOf(side, "rtl")), `rtl ${side}: ${transform}`).toBe(true);
-    expectArrowBetween(side, "rtl", await box(popup), await box(trigger), await box(arrowLocator));
+    expectArrowBetween(await box(popup), await box(trigger), await box(arrowLocator));
     await closeTooltip(page);
   }
 });

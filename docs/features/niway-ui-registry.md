@@ -113,15 +113,15 @@ neobrutalism theme. A header switch applies that theme to the whole site.
   `skeletonBackground`, `skeletonRadius`). Neobrutalism sets the reference values without forking
   components; unset, every other theme keeps its earlier look. _Rejected:_ branching on the theme
   in the component. _Reopen when:_ a look needs different markup instead of values.
-- **The checkbox hit area stays 38 by 30px while the box grows**: `::after` insets are laid out
-  from the padding box, so they derive from `--choice-size - 2 * round(down, --border-width, 1px)`
-  with `max(0px, ...)`. The rounding mirrors how browsers floor a fractional border width (2.5px
-  draws and measures as 2px). The default 16px box keeps its computed `-8px`/`-12px` insets, and
-  the 26px box computes `-4px`/`-8px`, keeping stacked choices 12px apart from overlapping and the
-  real hit area 38 by 30px in every theme. Forced colors adds a system focus outline because the
-  box-shadow ring is erased. _Rejected:_ insets measured from the border box, which shrank the
-  real hit area in a thick-bordered theme. _Reopen when:_ choice rows need a token-driven gap
-  instead.
+- **The checkbox hit area stays around 38 by 30px while the box grows**: `::after` insets are laid
+  out from the padding box, so they derive from `--choice-size - 2 * --border-width` with
+  `max(0px, ...)` and plain `calc()` (no CSS `round()`, whose absence would drop the declaration).
+  The default 16px box keeps its computed `-8px`/`-12px` insets and a real 38 by 30px hit area.
+  The 26px box computes `-4.5px`/`-8.5px`: it is 38 by 30px where the 2.5px border is used, and at
+  most 39 by 31px where a browser snaps that border to 2px. Stacked choices 12px apart still do
+  not overlap. Forced colors adds a system focus outline because the box-shadow ring is erased.
+  _Rejected:_ insets measured from the border box, which shrank the real hit area in a
+  thick-bordered theme. _Reopen when:_ choice rows need a token-driven gap instead.
 - **The tooltip arrow is always mounted at `--tooltip-arrow-size` (0px by default) and the
   positioner gets `arrowPadding={0}`**: Base UI's arrow middleware and shift limiter leave the
   Default popup offsets unchanged, including aligned placements on a narrow trigger near a

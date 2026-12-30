@@ -96,10 +96,10 @@ test("checkbox and skeleton take the reference sizes", async ({ page }) => {
   expect(await css(checkbox, "width")).toBe("26px");
   expect(await css(checkbox, "height")).toBe("26px");
   const neoHitArea = await hitArea(checkbox);
-  expect({ width: neoHitArea.width, height: neoHitArea.height }).toEqual({
-    width: 38,
-    height: 30,
-  });
+  expect(neoHitArea.width).toBeGreaterThanOrEqual(38);
+  expect(neoHitArea.width).toBeLessThanOrEqual(39);
+  expect(neoHitArea.height).toBeGreaterThanOrEqual(30);
+  expect(neoHitArea.height).toBeLessThanOrEqual(31);
   const icon = checkbox.locator('[data-slot="checkbox-indicator"] svg');
   expect(await css(icon, "width")).toBe("16px");
   expect(await css(icon, "height")).toBe("16px");

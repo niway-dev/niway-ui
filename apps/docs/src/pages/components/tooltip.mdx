@@ -29,7 +29,7 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
   rows={[
     { name: "side", type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"', defaultValue: '"top"', description: "Which side of the trigger it opens on." },
     { name: "align", type: '"start" | "center" | "end"', defaultValue: '"center"', description: "Alignment along that side." },
-    { name: "sideOffset", type: "number", defaultValue: "6", description: "Gap to the trigger in px." },
+    { name: "sideOffset", type: "number", defaultValue: "6", description: "Gap to the trigger in px; the arrow size is added on the trigger-facing side." },
     { name: "arrowPadding", type: "number", defaultValue: "0", description: "Space between the arrow and the popup corners. Keep 0 when no arrow is shown." },
     { name: "container", type: "HTMLElement | ref", description: "Where the portal mounts; pass an element inside a scoped theme." },
     { name: "style", type: "StyleXStyles", description: "Overrides." },
