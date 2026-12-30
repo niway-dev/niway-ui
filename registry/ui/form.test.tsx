@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
   FieldDescription,
+  FieldItem,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -15,6 +16,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 
 afterEach(cleanup);
@@ -203,5 +206,284 @@ describe("Checkbox", () => {
     expect(screen.getByRole("checkbox", { name: "Invalid" }).getAttribute("aria-invalid")).toBe(
       "true",
     );
+  });
+});
+
+describe("RadioGroup", () => {
+  const options = (
+    <>
+      {/* oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- Base UI Radio is a custom control */}
+      <label>
+        <RadioGroupItem value="local" />
+        Local terminal
+      </label>
+      {/* oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- Base UI Radio is a custom control */}
+      <label>
+        <RadioGroupItem value="self-hosted" disabled />
+        Self-hosted
+      </label>
+      {/* oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- Base UI Radio is a custom control */}
+      <label>
+        <RadioGroupItem value="ci" />
+        CI pipeline
+      </label>
+    </>
+  );
+
+  it("selects by click and arrows, and skips disabled items", async () => {
+    const user = userEvent.setup();
+    render(
+      <RadioGroup aria-label="Where reviews run" defaultValue="local">
+        {options}
+      </RadioGroup>,
+    );
+
+    const local = screen.getByRole("radio", { name: "Local terminal" });
+    const disabled = screen.getByRole("radio", { name: "Self-hosted" });
+    const ci = screen.getByRole("radio", { name: "CI pipeline" });
+    expect(local.getAttribute("aria-checked")).toBe("true");
+    expect(disabled.getAttribute("aria-checked")).toBe("false");
+    expect(disabled.hasAttribute("data-disabled")).toBe(true);
+
+    await user.click(ci);
+    expect(ci.getAttribute("aria-checked")).toBe("true");
+    expect(local.getAttribute("aria-checked")).toBe("false");
+
+    local.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(ci.getAttribute("aria-checked")).toBe("true");
+    expect(disabled.getAttribute("aria-checked")).toBe("false");
+    await user.keyboard("{ArrowUp}");
+    expect(local.getAttribute("aria-checked")).toBe("true");
+    expect(ci.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("is named by FieldLabel and by aria-labelledby", () => {
+    render(
+      <>
+        <Field>
+          <FieldLabel>Where reviews run</FieldLabel>
+          <RadioGroup name="where" defaultValue="local">
+            {options}
+          </RadioGroup>
+        </Field>
+        <span id="review-group-label">Manual place</span>
+        <RadioGroup aria-labelledby="review-group-label" defaultValue="local">
+          {options}
+        </RadioGroup>
+      </>,
+    );
+
+    expect(screen.getByRole("radiogroup", { name: "Where reviews run" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Manual place" })).toBeTruthy();
+  });
+
+  it("marks a label beside its item as disabled, from the FieldItem alone", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field>
+        <RadioGroup defaultValue="local">
+          <FieldItem>
+            <RadioGroupItem value="local" />
+            <FieldLabel>Local terminal</FieldLabel>
+          </FieldItem>
+          <FieldItem>
+            <RadioGroupItem value="ci" />
+            <FieldLabel>CI pipeline</FieldLabel>
+          </FieldItem>
+          <FieldItem disabled>
+            <RadioGroupItem value="self-hosted" />
+            <FieldLabel>Self-hosted</FieldLabel>
+          </FieldItem>
+        </RadioGroup>
+      </Field>,
+    );
+
+    const disabled = screen.getByRole("radio", { name: "Self-hosted" });
+    expect(disabled.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByText("Self-hosted").hasAttribute("data-disabled")).toBe(true);
+
+    await user.click(screen.getByText("CI pipeline"));
+    expect(screen.getByRole("radio", { name: "CI pipeline" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+  });
+
+  it("keeps each item's own name and the field description inside a FieldItem", () => {
+    render(
+      <Field>
+        <FieldLabel>Where reviews run</FieldLabel>
+        <FieldDescription>Change it at any time.</FieldDescription>
+        <RadioGroup defaultValue="local">
+          <FieldItem>
+            <FieldLabel>
+              <RadioGroupItem value="local" />
+              Local terminal
+            </FieldLabel>
+          </FieldItem>
+          <FieldItem>
+            {/* oxlint-disable-next-line eslint-plugin-jsx-a11y/label-has-associated-control -- Base UI Radio is a custom control */}
+            <label>
+              <RadioGroupItem value="ci" />
+              CI pipeline
+            </label>
+          </FieldItem>
+        </RadioGroup>
+      </Field>,
+    );
+
+    expect(screen.getByRole("radiogroup", { name: "Where reviews run" })).toBeTruthy();
+    for (const name of ["Local terminal", "CI pipeline"]) {
+      const radio = screen.getByRole("radio", { name });
+      const described = (radio.getAttribute("aria-describedby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent);
+      expect(described).toContain("Change it at any time.");
+    }
+  });
+
+  it("submits the selected value in a form and takes invalid state from Field", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field invalid>
+        <FieldLabel>Where reviews run</FieldLabel>
+        <form aria-label="Review settings">
+          <RadioGroup name="where" defaultValue="local">
+            {options}
+          </RadioGroup>
+        </form>
+      </Field>,
+    );
+
+    const form = screen.getByRole("form", { name: "Review settings" }) as HTMLFormElement;
+    expect(new FormData(form).get("where")).toBe("local");
+    const ci = screen.getAllByRole("radio")[2];
+    if (!ci) throw new Error("missing radio");
+    expect(ci.getAttribute("aria-invalid")).toBe("true");
+    expect(ci.hasAttribute("data-invalid")).toBe(true);
+    await user.click(ci);
+    expect(new FormData(form).get("where")).toBe("ci");
+  });
+});
+
+describe("Slider", () => {
+  it("takes the invalid state and the error of its Field", () => {
+    render(
+      <Field invalid>
+        <Slider defaultValue={[2, 8]} thumbLabels={["Lowest price", "Highest price"]} />
+        <FieldError>Pick a narrower range.</FieldError>
+      </Field>,
+    );
+
+    for (const name of ["Lowest price", "Highest price"]) {
+      const input = screen.getByRole("slider", { name });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(input.closest('[data-slot="slider-thumb"]')?.hasAttribute("data-invalid")).toBe(true);
+      const described = (input.getAttribute("aria-describedby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent);
+      expect(described).toContain("Pick a narrower range.");
+    }
+  });
+
+  it("changes with arrows, Home and End", async () => {
+    const user = userEvent.setup();
+    render(<Slider aria-label="Volume" defaultValue={5} min={0} max={10} />);
+    const slider = screen.getByRole("slider", { name: "Volume" }) as HTMLInputElement;
+    expect(screen.getAllByRole("slider")).toHaveLength(1);
+
+    slider.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(slider.value).toBe("6");
+    expect(slider.getAttribute("aria-valuenow")).toBe("6");
+    await user.keyboard("{ArrowLeft}");
+    expect(slider.value).toBe("5");
+    await user.keyboard("{Home}");
+    expect(slider.value).toBe("0");
+    await user.keyboard("{End}");
+    expect(slider.value).toBe("10");
+  });
+
+  it("names range thumbs separately, and a SliderLabel names a single thumb", () => {
+    render(
+      <>
+        <Slider
+          aria-label="Allowed range"
+          defaultValue={[20, 80]}
+          thumbLabels={["Minimum price", "Maximum price"]}
+        >
+          <SliderValue />
+        </Slider>
+        <Slider defaultValue={6} min={1} max={10}>
+          <SliderLabel>Budget per review</SliderLabel>
+          <SliderValue>{(_, values) => `$${values[0] ?? 0}`}</SliderValue>
+        </Slider>
+      </>,
+    );
+
+    expect(screen.getByRole("group", { name: "Allowed range" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Minimum price" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Maximum price" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Budget per review" })).toBeTruthy();
+    expect(screen.getByText("$6")).toBeTruthy();
+  });
+
+  it("names every thumb after the slider when a range has no thumbLabels", () => {
+    render(<Slider aria-label="Price" defaultValue={[20, 80]} />);
+    expect(screen.getAllByRole("slider", { name: "Price" })).toHaveLength(2);
+  });
+
+  it("calls onValueChange on keyboard changes", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Slider
+        aria-label="Volume"
+        defaultValue={5}
+        min={0}
+        max={10}
+        onValueChange={onValueChange}
+      />,
+    );
+    const slider = screen.getByRole("slider", { name: "Volume" });
+    slider.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0]?.[0]).toBe(6);
+  });
+
+  it("submits single and range values in a form", () => {
+    render(
+      <form aria-label="Review settings">
+        <Slider name="volume" aria-label="Volume" defaultValue={5} />
+        <Slider
+          name="range"
+          aria-label="Range"
+          defaultValue={[20, 80]}
+          thumbLabels={["Min", "Max"]}
+        />
+      </form>,
+    );
+    const form = screen.getByRole("form", { name: "Review settings" }) as HTMLFormElement;
+    const data = new FormData(form);
+    expect(data.get("volume")).toBe("5");
+    expect(data.getAll("range")).toEqual(["20", "80"]);
+  });
+
+  it("supports vertical orientation, disabled state and explicit invalid state", () => {
+    render(
+      <>
+        <Slider aria-label="Level" orientation="vertical" disabled defaultValue={3} />
+        <Slider aria-label="Invalid level" aria-invalid="true" defaultValue={3} />
+      </>,
+    );
+    const level = screen.getByRole("slider", { name: "Level" });
+    expect(level.getAttribute("aria-orientation")).toBe("vertical");
+    expect(level.hasAttribute("disabled")).toBe(true);
+    const root = document.querySelector('[data-slot="slider"]');
+    expect(root?.getAttribute("data-orientation")).toBe("vertical");
+    expect(root?.hasAttribute("data-disabled")).toBe(true);
+    const invalidThumb = document.querySelectorAll('[data-slot="slider-thumb"]')[1];
+    expect(invalidThumb?.hasAttribute("data-invalid")).toBe(true);
   });
 });

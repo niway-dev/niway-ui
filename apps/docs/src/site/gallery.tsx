@@ -27,6 +27,8 @@ const order = [
   "drawer-select",
   "switch",
   "checkbox",
+  "radio-group",
+  "slider",
   "input",
   "chart",
   "progress",

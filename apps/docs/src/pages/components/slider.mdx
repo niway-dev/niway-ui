@@ -1,0 +1,48 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: slider
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/slider.tsx";
+import source from "@/demos/slider.tsx?raw";
+
+<ComponentDoc name="slider" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Slider"
+  extend="Takes the props of Base UI Slider.Root except className."
+  rows={[
+    { name: "value", type: "number | readonly number[]", description: "One number for one thumb, a list for a range." },
+    { name: "defaultValue", type: "number | readonly number[]", description: "The value at first, for an uncontrolled slider." },
+    { name: "onValueChange", type: "(value, details) => void", description: "Called while the value changes." },
+    { name: "min", type: "number", defaultValue: "0", description: "The value at the start." },
+    { name: "max", type: "number", defaultValue: "100", description: "The value at the end." },
+    { name: "step", type: "number", defaultValue: "1", description: "The distance between two values." },
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "vertical is 160px tall unless style says otherwise." },
+    { name: "format", type: "Intl.NumberFormatOptions", description: "How SliderValue and screen readers write the value." },
+    { name: "thumbLabels", type: "readonly string[]", description: "The name of each thumb of a range." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+<Props part="Other parts" extend="SliderLabel and SliderValue, placed above the track." />
+
+Server rendering a value with `format` needs `locale`, so server and browser write it the same way.
+
+## Accessibility
+
+- Each thumb is a native range input: arrows step, Page Up and Page Down take large steps, Home
+  and End go to the ends.
+- A `SliderLabel` or a root `aria-label` names a single thumb. Give a range `thumbLabels` so the
+  two thumbs have different names.
+- Mark it invalid with `<Field invalid>`, which also tells assistive technology.
+- In forced colors the track keeps an outline, the chosen part is filled with the system highlight
+  colour, and the focused thumb keeps an outline.
+- Base UI reference: [Slider](https://base-ui.com/react/components/slider).

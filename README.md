@@ -10,8 +10,8 @@ the documentation site: a live demo, usage code, props and accessibility notes
 for every component.
 
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
-`button`, `input`, `textarea`, `label`, `field`, `checkbox`, `switch`,
-`select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
+`button`, `input`, `textarea`, `label`, `field`, `checkbox`, `radio-group`,
+`slider`, `switch`, `select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
 `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`, `chart`,
 `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and `pagination`, plus
@@ -232,7 +232,7 @@ Install the theme **once**, together with the components you want:
 
 ```sh
 bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @niway/textarea \
-  @niway/label @niway/field @niway/checkbox @niway/dialog @niway/select \
+  @niway/label @niway/field @niway/checkbox @niway/radio-group @niway/slider @niway/dialog @niway/select \
   @niway/dropdown-menu @niway/toast @niway/badge @niway/card @niway/spinner \
   @niway/skeleton @niway/table @niway/separator @niway/empty @niway/switch \
   @niway/popover @niway/tooltip @niway/combobox @niway/sheet @niway/alert-dialog \
@@ -276,6 +276,8 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/label`              | `src/components/ui/label.tsx`                                                           |
 | `@niway/field`              | `src/components/ui/field.tsx`                                                           |
 | `@niway/checkbox`           | `src/components/ui/checkbox.tsx`                                                        |
+| `@niway/radio-group`        | `src/components/ui/radio-group.tsx`                                                     |
+| `@niway/slider`             | `src/components/ui/slider.tsx`                                                          |
 | `@niway/dialog`             | `src/components/ui/dialog.tsx`                                                          |
 | `@niway/select`             | `src/components/ui/select.tsx`                                                          |
 | `@niway/dropdown-menu`      | `src/components/ui/dropdown-menu.tsx`                                                   |

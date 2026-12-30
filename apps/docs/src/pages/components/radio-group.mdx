@@ -1,0 +1,53 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: radio-group
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/radio-group.tsx";
+import source from "@/demos/radio-group.tsx?raw";
+
+<ComponentDoc name="radio-group" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="RadioGroup"
+  extend="Takes the props of Base UI RadioGroup except className."
+  rows={[
+    { name: "value", type: "Value", description: "The selected item, for a controlled group." },
+    { name: "defaultValue", type: "Value", description: "The item selected at first, for an uncontrolled group." },
+    { name: "onValueChange", type: "(value: Value, details) => void", description: "Called when the selection changes." },
+    { name: "name", type: "string", description: "Identifies the value when a form is submitted." },
+    { name: "disabled", type: "boolean", description: "Disables every item." },
+    { name: "style", type: "StyleXStyles", description: "Overrides. The group is a column with a gap by default." },
+  ]}
+/>
+<Props
+  part="RadioGroupItem"
+  extend="Takes the props of Base UI Radio.Root except className."
+  rows={[
+    { name: "value", type: "Value", description: "What the group takes when this item is chosen." },
+    { name: "disabled", type: "boolean", description: "Skips the item." },
+    { name: "style", type: "StyleXStyles", description: "Overrides." },
+  ]}
+/>
+
+## Accessibility
+
+- It has `role="radiogroup"` with `role="radio"` items. Arrow keys move and select; disabled items
+  are skipped.
+- Name the group with `aria-labelledby`, `aria-label` or a `FieldLabel` in the same `Field`.
+- Name each item with a wrapping or sibling `label`, `aria-label` or `aria-labelledby`. Inside a
+  `Field`, wrap each option in `FieldItem`: without it, every radio takes the field's label as its
+  name. Put `FieldLabel` beside the item, not around it: a label around a disabled item dims it a
+  second time.
+- The circle is 16px by default and 26px in `theme-neobrutalism`; its invisible hit area is at
+  least 38 by 30px.
+- In forced colors the chosen item is filled with the system highlight colour.
+- Base UI reference: [Radio Group](https://base-ui.com/react/components/radio).

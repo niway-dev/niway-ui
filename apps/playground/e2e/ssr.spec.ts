@@ -32,6 +32,9 @@ for (const scenario of scenarios) {
     const html = await response.text();
     expect(html).toContain('data-slot="dialog-trigger"');
     expect(html).toContain('data-slot="button"');
+    // Both thumbs of the range slider are server-rendered, each with its own name.
+    expect(html).toContain('aria-label="Lowest value"');
+    expect(html).toContain('aria-label="Highest value"');
     const scriptPath = /src="(\/assets\/[^"]+\.js)"/.exec(html)?.[1];
     expect(scriptPath).toBeTruthy();
     if (scriptPath) {

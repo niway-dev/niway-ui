@@ -568,6 +568,8 @@ const openStates: Record<string, (page: Page) => Promise<unknown>> = {
 
 const sections = [
   "switch",
+  "radio-group",
+  "slider",
   "popover",
   "tooltip",
   "combobox",

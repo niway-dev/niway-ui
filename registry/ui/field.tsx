@@ -9,6 +9,9 @@
  * control inside through Base UI's context, which sets `data-invalid`,
  * `data-disabled` and `aria-invalid` on the control. FieldError also accepts
  * the plain `errors` array a form library keeps beside the control.
+ *
+ * In a group of radios or checkboxes, wrap each option in FieldItem. Without
+ * it Base UI names every option after the field's label.
  */
 
 import { Field as FieldPrimitive } from "@base-ui/react/field";
@@ -68,6 +71,11 @@ const styles = stylex.create({
   horizontal: {
     alignItems: "center",
     flexDirection: "row",
+    gap: layout.space2,
+  },
+  item: {
+    alignItems: "center",
+    display: "flex",
     gap: layout.space2,
   },
   label: {
@@ -189,6 +197,15 @@ export type FieldLabelProps = Omit<FieldPrimitive.Label.Props, "className" | "st
 
 const FieldLabel = ({ style, ...props }: FieldLabelProps) => (
   <FieldPrimitive.Label data-slot="field-label" {...stylex.props(styles.label, style)} {...props} />
+);
+
+export type FieldItemProps = Omit<FieldPrimitive.Item.Props, "className" | "style"> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+};
+
+const FieldItem = ({ style, ...props }: FieldItemProps) => (
+  <FieldPrimitive.Item data-slot="field-item" {...stylex.props(styles.item, style)} {...props} />
 );
 
 export type FieldDescriptionProps = Omit<
@@ -334,6 +351,7 @@ export {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldItem,
   FieldLabel,
   FieldLegend,
   FieldSeparator,

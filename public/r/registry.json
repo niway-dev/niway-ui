@@ -378,6 +378,36 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Single choice from a vertical group on Base UI, with checked, invalid and disabled states styled from data attributes.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/radio-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Slider on Base UI for one value or a range, with an optional label and value, horizontal or vertical orientation.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/slider.tsx",
+          "type": "registry:ui",
+          "target": "@ui/slider.tsx"
+        }
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",

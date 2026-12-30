@@ -61,6 +61,8 @@ const groups: Array<[string, string[]]> = [
       "select",
       "switch",
       "checkbox",
+      "radio-group",
+      "slider",
       "combobox",
       "drawer-select",
       "textarea",

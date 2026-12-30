@@ -46,6 +46,12 @@ const values = (line: string, paper: string) =>
     stepCurrentShadow: heavier(line),
     progressTrack: paper,
     progressFill: line,
+    // The slider falls back to `--primary`, which is the page's colour here.
+    sliderTrack: paper,
+    sliderTrackHeight: "8px",
+    sliderTrackBorderWidth: "1.5px",
+    sliderFill: line,
+    sliderThumbBorder: line,
     radiusSm: "6px",
     radiusMd: "12px",
     radiusLg: "16px",

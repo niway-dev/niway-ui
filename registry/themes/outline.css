@@ -82,6 +82,11 @@
   --progress-height: 12px;
   --progress-border-width: 1.5px;
   --step-current-shadow: 0 0 0 1.5px #111111;
+  --slider-track-height: 8px;
+  --slider-track-border-width: 1.5px;
+  --slider-track: #ffffff;
+  --slider-fill: #111111;
+  --slider-thumb-border: #111111;
 }
 
 .dark,
@@ -154,6 +159,11 @@
   --progress-height: 12px;
   --progress-border-width: 1.5px;
   --step-current-shadow: 0 0 0 1.5px #f5f5f5;
+  --slider-track-height: 8px;
+  --slider-track-border-width: 1.5px;
+  --slider-track: #0c0c0c;
+  --slider-fill: #f5f5f5;
+  --slider-thumb-border: #f5f5f5;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -226,5 +236,10 @@
     --progress-height: 12px;
     --progress-border-width: 1.5px;
     --step-current-shadow: 0 0 0 1.5px #f5f5f5;
+    --slider-track-height: 8px;
+    --slider-track-border-width: 1.5px;
+    --slider-track: #0c0c0c;
+    --slider-fill: #f5f5f5;
+    --slider-thumb-border: #f5f5f5;
   }
 }

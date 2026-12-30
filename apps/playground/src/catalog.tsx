@@ -66,6 +66,7 @@ import {
 } from "@/components/ui/combobox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverClose,
@@ -75,6 +76,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -92,6 +94,7 @@ import {
   SheetTrigger,
   type SheetSide,
 } from "@/components/ui/sheet";
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -112,7 +115,15 @@ const styles = stylex.create({
     padding: layout.space4,
   },
   title: { fontSize: 14, fontWeight: 600, lineHeight: "20px", margin: 0 },
-  row: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: layout.space3 },
+  row: {
+    alignItems: "center",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: layout.space3,
+  },
+  across: {
+    flexDirection: "row",
+  },
   tooltipEdges: {
     alignItems: "center",
     display: "flex",
@@ -127,7 +138,12 @@ const styles = stylex.create({
     gap: layout.space3,
     justifyContent: "center",
   },
-  column: { display: "flex", flexDirection: "column", gap: layout.space3, maxWidth: 360 },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: layout.space3,
+    maxWidth: 360,
+  },
   text: { fontSize: 13, lineHeight: "20px", margin: 0 },
   shortChart: { aspectRatio: "auto", height: 160 },
 });
@@ -181,6 +197,93 @@ function SwitchSection() {
           <Switch aria-label="Invalid switch" aria-invalid="true" />
           <Switch aria-label="Invalid checked switch" aria-invalid="true" defaultChecked />
         </div>
+      </div>
+    </Section>
+  );
+}
+
+function RadioGroupSection() {
+  return (
+    <Section id="radio-group" title="Radio group">
+      <div {...stylex.props(styles.column)}>
+        <RadioGroup aria-label="Plan" defaultValue="free">
+          <Label style={styles.row}>
+            <RadioGroupItem value="free" />
+            Free
+          </Label>
+          <Label style={styles.row}>
+            <RadioGroupItem value="team" />
+            Team
+          </Label>
+          <Label style={styles.row}>
+            <RadioGroupItem value="enterprise" disabled />
+            Enterprise
+          </Label>
+        </RadioGroup>
+        <RadioGroup
+          aria-label="Radio states"
+          defaultValue="invalid"
+          style={[styles.row, styles.across]}
+        >
+          <RadioGroupItem value="default" aria-label="Unchecked radio" />
+          <RadioGroupItem value="invalid" aria-label="Invalid checked radio" aria-invalid="true" />
+          <RadioGroupItem value="unchecked" aria-label="Invalid radio" aria-invalid="true" />
+          <RadioGroupItem
+            value="locked"
+            aria-label="Disabled invalid radio"
+            aria-invalid="true"
+            disabled
+          />
+        </RadioGroup>
+        <RadioGroup aria-label="Locked plan" defaultValue="on" disabled>
+          <Label style={styles.row}>
+            <RadioGroupItem value="on" />
+            Disabled checked radio
+          </Label>
+        </RadioGroup>
+      </div>
+    </Section>
+  );
+}
+
+const price: Intl.NumberFormatOptions = {
+  currency: "USD",
+  maximumFractionDigits: 0,
+  style: "currency",
+};
+
+function SliderSection() {
+  return (
+    <Section id="slider" title="Slider">
+      <div {...stylex.props(styles.column)}>
+        <Slider aria-label="Volume" defaultValue={40} />
+        <Slider
+          defaultValue={[20, 80]}
+          format={price}
+          locale="en-US"
+          thumbLabels={["Lowest value", "Highest value"]}
+        >
+          <SliderLabel>Price</SliderLabel>
+          <SliderValue />
+        </Slider>
+        <Slider aria-label="Disabled slider" defaultValue={60} disabled />
+        <Slider aria-label="Invalid slider" defaultValue={30} aria-invalid="true" />
+        <Slider
+          aria-label="Disabled invalid slider"
+          defaultValue={70}
+          aria-invalid="true"
+          disabled
+        />
+        <DirectionProvider direction="rtl">
+          <div dir="rtl" {...stylex.props(styles.column)}>
+            <Slider aria-label="Right to left slider" defaultValue={25} />
+            <Slider
+              defaultValue={[10, 40]}
+              thumbLabels={["Right to left from", "Right to left to"]}
+            />
+          </div>
+        </DirectionProvider>
+        <Slider aria-label="Level" defaultValue={50} orientation="vertical" />
       </div>
     </Section>
   );
@@ -676,6 +779,8 @@ export function Catalog() {
   return (
     <>
       <SwitchSection />
+      <RadioGroupSection />
+      <SliderSection />
       <PopoverSection />
       <TooltipSection />
       <ComboboxSection />

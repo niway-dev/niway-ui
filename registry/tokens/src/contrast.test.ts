@@ -192,3 +192,13 @@ describe.each(THEMES)("%s theme switch", (name, theme) => {
     expect(ratio(theme, thumb(theme), track(theme))).toBeGreaterThanOrEqual(3);
   });
 });
+
+// A theme with a hollow `primary` would otherwise draw the thumb in the page's
+// colour. The edge or the fill has to stand out: either one places the thumb.
+describe.each(THEMES)("%s theme slider", (_name, theme) => {
+  it("thumb stands out from the page at 3:1", () => {
+    const edge = ratio(theme, theme.sliderThumbBorder ?? theme.primary, theme.background);
+    const fill = ratio(theme, theme.sliderThumbBackground ?? theme.background, theme.background);
+    expect(Math.max(edge, fill)).toBeGreaterThanOrEqual(3);
+  });
+});

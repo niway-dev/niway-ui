@@ -1,12 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 import { axeViolations, components, demo, pages, quickStartCommands, visit } from "./helpers";
 
-test("every internal link and anchor resolves", async ({ page, request }) => {
-  // One navigation per page: the default budget stopped fitting with sixteen theme pages.
-  test.slow();
-  const broken: string[] = [];
-  const checked = new Map<string, number>();
-  for (const { path } of pages) {
+// One test per page: a single walk over all of them outgrows the timeout as
+// components are added.
+for (const { path } of pages) {
+  test(`every internal link and anchor resolves on ${path}`, async ({ page, request }) => {
+    const broken: string[] = [];
+    const checked = new Map<string, number>();
     await page.goto(path);
     const links = await page
       .locator("a[href]")
@@ -21,9 +21,9 @@ test("every internal link and anchor resolves", async ({ page, request }) => {
         broken.push(`${path} -> ${href}`);
       }
     }
-  }
-  expect(broken).toEqual([]);
-});
+    expect(broken).toEqual([]);
+  });
+}
 
 test("the home page lists every component", async ({ page }) => {
   await page.goto("/");

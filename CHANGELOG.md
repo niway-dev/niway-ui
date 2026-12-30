@@ -10,6 +10,32 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
+## 2026-12-29 — radio-group and slider
+
+### radio-group
+
+- New item: `RadioGroup` and `RadioGroupItem` on Base UI, a vertical group with the checkbox's checked, invalid, disabled and focus treatment. The circle reads `--choice-size` and the dot `--choice-dot-size`; forced colors draws them in system colours.
+
+### slider
+
+- New item: `Slider`, `SliderLabel` and `SliderValue` on Base UI, for one value or a range, horizontal or vertical. The track and thumb read the `--slider-*` tokens.
+
+### field
+
+- Adds `FieldItem` (Base UI `Field.Item`): wrap each radio or checkbox of a group in it so it keeps its own name instead of the field's label. Put `FieldLabel` beside the item: a disabled `FieldItem` then dims each once.
+
+### theme-neobrutalism
+
+- Draws the radio dot at 12px, and the slider with a 14px outlined track, no fill and a 30px yellow square thumb with a hard shadow.
+
+### tokens
+
+- New optional tokens `--choice-dot-size` and `--slider-*`.
+
+### theme-outline
+
+- Sets `--slider-*` so the slider is drawn in ink on a hollow track: unset, its fill and thumb edge take `--primary`, which is the page colour in this theme.
+
 ## 2026-12-29 — seven illustrated themes
 
 Themes drawn after illustration styles, and new optional tokens for what token
