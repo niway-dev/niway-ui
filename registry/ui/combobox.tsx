@@ -176,7 +176,10 @@ const styles = stylex.create({
     },
     borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.fieldBorderWidth,
+    borderWidth: {
+      default: layout.fieldBorderWidth,
+      "@media (forced-colors: active)": layout.forcedFieldBorderWidth,
+    },
     boxShadow: {
       ":focus-within": shadows.fieldFocus,
       ":has([data-invalid])": {
@@ -203,6 +206,15 @@ const styles = stylex.create({
       ":has(input:disabled)": 0.5,
       default: 1,
     },
+    // Forced colors removes the shadow that shows focus. The width is 0 unless a theme sets it.
+    // Only that mode gets longhands, so a consumer's `outline` override still applies elsewhere.
+    outlineColor: { default: null, "@media (forced-colors: active)": "Highlight" },
+    outlineOffset: { default: null, "@media (forced-colors: active)": 2 },
+    outlineStyle: {
+      default: null,
+      "@media (forced-colors: active)": { ":focus-within": "solid", default: null },
+    },
+    outlineWidth: { default: null, "@media (forced-colors: active)": layout.forcedFocusWidth },
     paddingBlock: 3,
     paddingInline: layout.space2,
     width: "100%",

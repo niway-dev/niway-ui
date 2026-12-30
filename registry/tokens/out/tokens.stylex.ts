@@ -156,6 +156,11 @@ export const layout = stylex.defineConsts({
   dividerWidth: "var(--divider-width, var(--border-width))",
   emptyBorderStyle: "var(--empty-border-style, dashed)",
   fieldBorderWidth: "var(--field-border-width, var(--border-width))",
+  forcedCardBorderWidth:
+    "var(--forced-colors-border-width, var(--card-border-width, var(--border-width)))",
+  forcedFieldBorderWidth:
+    "var(--forced-colors-border-width, var(--field-border-width, var(--border-width)))",
+  forcedFocusWidth: "var(--forced-colors-border-width, 0px)",
   overlayBlur: "var(--overlay-blur, 4px)",
   pressScale: "var(--press-scale, none)",
   progressBorderWidth: "var(--progress-border-width, 0px)",

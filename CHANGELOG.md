@@ -50,6 +50,27 @@ that is on, which needs the current `tokens` and `switch` items.
 - New optional token `--button-border-style`, `solid` when unset.
 - New optional tokens `--switch-track-checked` and `--switch-thumb-checked`: unset, a switch that
   is on keeps `--primary` and `--primary-foreground`.
+- New optional token `--forced-colors-border-width`, for a theme that draws fields or cards without
+  a border: in forced colors, where shadows are removed, it is their border and focus outline.
+  Unset, nothing changes. `theme-pixel-art` and `theme-cut-paper` set it to 2px, and need the
+  current `tokens`, `field-control`, `select`, `combobox` and `card` items.
+
+### field-control
+
+- In forced colors the border reads `--forced-colors-border-width`, and a focused field gets a
+  system outline of that width. Nothing changes while it is unset.
+
+### select
+
+- The trigger does the same as `field-control` in forced colors.
+
+### combobox
+
+- The chips box does the same, with the outline while anything inside it has focus.
+
+### card
+
+- In forced colors the border reads `--forced-colors-border-width`.
 
 ### button
 

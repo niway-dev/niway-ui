@@ -29,6 +29,7 @@ const shared = {
   fontSizeControl: "15px",
   cardBorderWidth: "0px",
   fieldBorderWidth: "0px",
+  forcedColorsBorderWidth: "2px",
   // Without a border, the ring alone has to show focus and errors.
   fieldShadowFocus: "0 0 0 2.5px var(--ring)",
   fieldShadowInvalid: "0 0 0 2px var(--destructive)",

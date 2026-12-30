@@ -8,7 +8,7 @@ const PAINT =
 
 /** A shadow counts even as `none`: it still replaces what dark would have drawn. */
 const paints = (name: OptionalTokenName, value: string) =>
-  name.includes("Shadow") || PAINT.test(value);
+  /shadow/i.test(name) || PAINT.test(value);
 
 // A theme's light block sits on :root, so a value dark does not repeat shows through.
 describe.each(Object.entries(themes))("%s theme", (_, theme) => {
@@ -18,5 +18,22 @@ describe.each(Object.entries(themes))("%s theme", (_, theme) => {
       return value !== undefined && paints(name, value) && theme.dark[name] === undefined;
     });
     expect(leaked).toEqual([]);
+  });
+});
+
+/** A border width that draws no side, such as `0px`. */
+const noBorder = (width: string) => width.split(/\s+/).every((side) => parseFloat(side) === 0);
+
+// Forced colors removes box-shadows, so an edge drawn only with one disappears.
+describe.each(Object.entries(themes))("%s theme", (_, theme) => {
+  it("sets a forced-colors border when it draws fields or cards without one", () => {
+    const missing = (["light", "dark"] as const).filter((mode) => {
+      const { fieldBorderWidth, cardBorderWidth, forcedColorsBorderWidth } = theme[mode];
+      const borderless = [fieldBorderWidth, cardBorderWidth].some(
+        (width) => width !== undefined && noBorder(width),
+      );
+      return borderless && (forcedColorsBorderWidth ?? "0px") === "0px";
+    });
+    expect(missing).toEqual([]);
   });
 });

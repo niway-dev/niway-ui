@@ -115,6 +115,8 @@ export const OPTIONAL_TOKEN_NAMES = [
   "cardBorderStyle",
   "cardBorderWidth",
   "fieldBorderWidth",
+  /* The edge and focus outline a borderless theme gets when forced colors removes its shadows. */
+  "forcedColorsBorderWidth",
   "fieldBackground",
   "fieldShadow",
   "fieldShadowFocus",

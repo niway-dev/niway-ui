@@ -48,6 +48,7 @@ export const optionalFallbacks: Record<OptionalTokenName, string> = {
   cardBorderStyle: "solid",
   cardBorderWidth: "var(--border-width)",
   fieldBorderWidth: "var(--border-width)",
+  forcedColorsBorderWidth: "0px",
   fieldBackground: "var(--background)",
   fieldShadow: "none",
   fieldShadowFocus: "0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent)",

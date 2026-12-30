@@ -87,6 +87,8 @@ describe("optional tokens", () => {
       switchTrackChecked: "var(--primary)",
       switchThumbChecked: "var(--primary-foreground)",
       shadowCard: "var(--shadow-sm)",
+      forcedColorsBorderWidth: "0px",
+      buttonBorderStyle: "solid",
       buttonShadow: "none",
       radiusFull: "9999px",
       fontWeightButton: "500",

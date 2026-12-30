@@ -30,6 +30,7 @@ const shared = {
   borderWidth: "2px",
   cardBorderWidth: "0px",
   fieldBorderWidth: "0px",
+  forcedColorsBorderWidth: "2px",
   fontSans:
     '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   fontMono:

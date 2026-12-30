@@ -307,6 +307,18 @@ export function generateStylex(): string {
       optional("cardBorderWidth", "cardBorderWidth"),
       optional("controlHeight", "controlHeight"),
       optional("fieldBorderWidth", "fieldBorderWidth"),
+      // Unset, forced colors keeps each border as it was and draws no focus outline.
+      optional(
+        "forcedCardBorderWidth",
+        "forcedColorsBorderWidth",
+        `var(--card-border-width, ${optionalFallbacks.cardBorderWidth})`,
+      ),
+      optional(
+        "forcedFieldBorderWidth",
+        "forcedColorsBorderWidth",
+        `var(--field-border-width, ${optionalFallbacks.fieldBorderWidth})`,
+      ),
+      optional("forcedFocusWidth", "forcedColorsBorderWidth"),
       optional("pressScale", "pressScale"),
       optional("surfaceFilter", "surfaceFilter"),
       optional("alertBorderTint", "alertBorderTint"),

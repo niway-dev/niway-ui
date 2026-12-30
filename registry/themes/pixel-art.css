@@ -80,6 +80,7 @@
   --control-height: 40px;
   --card-border-width: 0px;
   --field-border-width: 0px;
+  --forced-colors-border-width: 2px;
   --field-background: #ffffff;
   --field-shadow:
     inset 3px 3px 0 #dcd2fb, 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
@@ -173,6 +174,7 @@
   --control-height: 40px;
   --card-border-width: 0px;
   --field-border-width: 0px;
+  --forced-colors-border-width: 2px;
   --field-background: #160d2e;
   --field-shadow:
     inset 3px 3px 0 #0a0518, 0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0;
@@ -266,6 +268,7 @@
     --control-height: 40px;
     --card-border-width: 0px;
     --field-border-width: 0px;
+    --forced-colors-border-width: 2px;
     --field-background: #160d2e;
     --field-shadow:
       inset 3px 3px 0 #0a0518, 0 -3px 0 #8a6ee0, 0 3px 0 #8a6ee0, -3px 0 0 #8a6ee0, 3px 0 0 #8a6ee0;
