@@ -55,6 +55,55 @@ test("the explorer fits a phone screen and is axe clean there", async ({ page })
   expect(await axeViolations(page)).toEqual([]);
 });
 
+for (const viewport of [
+  { width: 360, height: 780 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`no neighbour reaches into the spotlight, ${viewport.width}px wide`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    // Its fields and shadows are the largest.
+    await page.addInitScript(() => localStorage.setItem("niway-style", "neobrutalism"));
+    await explore(page);
+    const leaks = await carousel(page).evaluate(async (scroller) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const lit = document.querySelector('[data-slot="spotlight"]')!.getBoundingClientRect();
+      // On a phone the band is wider than the stage, which cuts off what is past its edges.
+      const stage = scroller.getBoundingClientRect();
+      const band = {
+        left: Math.max(lit.left, stage.left),
+        right: Math.min(lit.right, stage.right),
+      };
+      const slides = [...scroller.children] as HTMLElement[];
+      const width = slides[0]!.getBoundingClientRect().width;
+      const found: string[] = [];
+      for (const [index, slide] of slides.entries()) {
+        scroller.scrollTo({ left: index * width, behavior: "instant" });
+        await frame();
+        await frame();
+        for (const side of [-1, 1]) {
+          const neighbour = slides[index + side];
+          // What is drawn, not the boxes around it: those may be wider than their content.
+          for (const node of neighbour?.querySelectorAll("*") ?? []) {
+            if (node.childElementCount > 0) continue;
+            const box = node.getBoundingClientRect();
+            if (box.width < 2 || box.height < 2) continue;
+            const over = side < 0 ? box.right - band.left : band.right - box.left;
+            if (over <= 0) continue;
+            found.push(
+              `${neighbour!.dataset.slide} over ${slide.dataset.slide}: ${over.toFixed()}px`,
+            );
+            break;
+          }
+        }
+      }
+      return found;
+    });
+    expect(leaks).toEqual([]);
+  });
+}
+
 test("every internal link the explorer renders resolves", async ({ page, request }) => {
   await explore(page);
   const found = new Set<string>();
@@ -283,6 +332,17 @@ test("the chosen style is centred in the strip on a wide screen", async ({ page 
       return Math.abs(item.left + item.width / 2 - (list.left + list.width / 2));
     });
   await expect.poll(offCentre).toBeLessThan(2);
+});
+
+test("the explorer credits the interface it is inspired by", async ({ page }) => {
+  await explore(page);
+  await expect(
+    page.getByText("Interface inspired by UI Icons, by Naymur Rahman (ui-layouts)."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "UI Icons" })).toHaveAttribute(
+    "href",
+    "https://icons.ui-layouts.com/",
+  );
 });
 
 test("copying the install command is announced", async ({ page, context }) => {

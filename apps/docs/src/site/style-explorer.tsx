@@ -96,7 +96,27 @@ const start = Math.max(
 const arc = 1300;
 const lift = 44;
 const stageHeight = 460;
+/** The lit band behind the component in the middle; the panel below has its width. */
+const spotlight = 720;
+/** The tallest and widest a component is drawn. */
 const demoHeight = 350;
+const demoWidth = 400;
+const demoShare = 0.88;
+const demoGrowth = 1.05;
+/** Kept free between the band and a neighbour, for its shadow. */
+const gap = 16;
+
+/**
+ * How far the wheel turns per component, in radians. A neighbour leans in, so its
+ * inner top corner is the one that must clear the band: for the largest demo that
+ * is `inner * sin(turn) - half * cos(turn) = clear`, solved here for `turn`.
+ */
+function turnPerSlide(width: number) {
+  const half = (Math.min(demoWidth, demoShare * width) * demoGrowth) / 2;
+  const inner = arc - lift - demoHeight;
+  const clear = width / 2 + gap;
+  return Math.atan2(half, inner) + Math.asin(clear / Math.hypot(inner, half));
+}
 
 const still = "@media (prefers-reduced-motion: reduce)";
 
@@ -138,7 +158,7 @@ const styles = stylex.create({
     left: "50%",
     position: "absolute",
     transform: "translateX(-50%)",
-    width: "min(480px, 100vw)",
+    width: `min(${spotlight}px, 100vw)`,
   },
   scroller: {
     cursor: "grab",
@@ -151,14 +171,14 @@ const styles = stylex.create({
     overflowX: "auto",
     overflowY: "hidden",
     overscrollBehaviorX: "contain",
-    paddingInline: "calc(50% - min(240px, 50%))",
+    paddingInline: `calc(50% - min(${spotlight / 2}px, 50%))`,
     position: "absolute",
     scrollbarWidth: "none",
     scrollSnapType: "x mandatory",
   },
   dragging: { cursor: "grabbing", scrollSnapType: "none", userSelect: "none" },
   slide: {
-    flexBasis: "min(480px, 100%)",
+    flexBasis: `min(${spotlight}px, 100%)`,
     flexGrow: 0,
     flexShrink: 0,
     position: "relative",
@@ -176,7 +196,12 @@ const styles = stylex.create({
     transformOrigin: "50% 100%",
   },
   aside: { cursor: "pointer" },
-  demo: { cursor: "auto", flexShrink: 0, transformOrigin: "50% 100%", width: "min(400px, 88%)" },
+  demo: {
+    cursor: "auto",
+    flexShrink: 0,
+    transformOrigin: "50% 100%",
+    width: `min(${demoWidth}px, ${demoShare * 100}%)`,
+  },
   panel: {
     alignItems: "center",
     borderColor: colors.border,
@@ -186,7 +211,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: layout.space5,
     marginInline: "auto",
-    maxWidth: 480,
+    maxWidth: spotlight,
     paddingBlock: layout.space6,
   },
   row: { alignItems: "center", display: "flex", gap: layout.space2, justifyContent: "center" },
@@ -285,6 +310,21 @@ const styles = stylex.create({
     transitionDuration: { default: "160ms", [still]: "0s" },
     transitionProperty: "box-shadow",
   },
+  credit: {
+    color: colors.mutedForeground,
+    fontSize: 13,
+    marginBlock: `${layout.space5} 0`,
+    textAlign: "center",
+  },
+  creditLink: {
+    color: { default: "inherit", ":hover": colors.foreground },
+    outlineColor: colors.ring,
+    outlineOffset: 2,
+    outlineStyle: { default: "none", ":focus-visible": "solid" },
+    outlineWidth: 2,
+    textDecorationLine: "underline",
+    textUnderlineOffset: 3,
+  },
   chosenName: { color: colors.foreground, fontWeight: 600 },
 });
 
@@ -309,7 +349,7 @@ function Fit({ children, inert }: { children: ReactNode; inert: boolean }) {
       const content = contentWidth(box);
       const scale = Math.min(
         1.3,
-        (box.offsetWidth * 1.05) / content,
+        (box.offsetWidth * demoGrowth) / content,
         demoHeight / box.offsetHeight,
       );
       box.style.transform = `scale(${scale}) translateX(${(box.offsetWidth - content) / 2}px)`;
@@ -356,16 +396,18 @@ function useCarousel() {
 
     const draw = () => {
       frame = 0;
-      const position = scroller.scrollLeft / width();
+      const step = width();
+      const position = scroller.scrollLeft / step;
       const reach = arc - lift;
+      const turn = turnPerSlide(step);
       for (const [index, slide] of [...scroller.children].entries()) {
         const mover = slide.firstElementChild as HTMLElement;
         const away = index - position;
-        const angle = (away * width()) / reach;
+        const angle = away * turn;
         const visible = Math.abs(away) < 3;
         mover.style.visibility = visible ? "visible" : "hidden";
         if (!visible) continue;
-        const x = reach * Math.sin(angle) - away * width();
+        const x = reach * Math.sin(angle) - away * step;
         const y = reach * (Math.cos(angle) - 1);
         mover.style.transform = `translate(${x}px, ${y}px) rotate(${-angle}rad)`;
       }
@@ -520,7 +562,7 @@ export default function StyleExplorer() {
     <div {...stylex.props(styles.root)}>
       <div {...stylex.props(styles.stage)}>
         <div {...stylex.props(styles.circle)}>
-          <div {...stylex.props(styles.spotlight)} />
+          <div data-slot="spotlight" {...stylex.props(styles.spotlight)} />
         </div>
         <div
           ref={ref}
@@ -709,6 +751,18 @@ export default function StyleExplorer() {
           );
         })}
       </ul>
+
+      <p {...stylex.props(styles.credit)}>
+        Interface inspired by{" "}
+        <a href="https://icons.ui-layouts.com/" {...stylex.props(styles.creditLink)}>
+          UI Icons
+        </a>
+        , by{" "}
+        <a href="https://github.com/naymurdev" {...stylex.props(styles.creditLink)}>
+          Naymur Rahman
+        </a>{" "}
+        (ui-layouts).
+      </p>
     </div>
   );
 }
