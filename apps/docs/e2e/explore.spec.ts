@@ -104,6 +104,26 @@ for (const viewport of [
   });
 }
 
+test("the select opens its list over its own trigger", async ({ page }) => {
+  await explore(page);
+  await carousel(page).evaluate((scroller) => {
+    const slides = [...scroller.children] as HTMLElement[];
+    const index = slides.findIndex((slide) => slide.dataset.slide === "select");
+    const { width } = slides[0]!.getBoundingClientRect();
+    scroller.scrollTo({ left: index * width, behavior: "instant" });
+  });
+  const trigger = page.locator('[data-slide="select"] [data-slot="select-trigger"]');
+  await trigger.click();
+  const list = page.getByRole("listbox");
+  // The list lines its text up with the trigger's, so it may start a few pixels before it.
+  await expect
+    .poll(async () => {
+      const [listBox, triggerBox] = [await list.boundingBox(), await trigger.boundingBox()];
+      return Math.abs((listBox?.x ?? 0) - triggerBox!.x);
+    })
+    .toBeLessThan(16);
+});
+
 test("every internal link the explorer renders resolves", async ({ page, request }) => {
   await explore(page);
   const found = new Set<string>();
