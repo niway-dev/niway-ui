@@ -78,6 +78,20 @@ for (const { theme, rest, border, focusOutline } of cases) {
       });
     }
 
+    // The box is the wrapper's, so it alone takes the edge and the outline.
+    test("input-group keeps an edge and one focus outline", async ({ page }) => {
+      await visit(page, "/components/input-group/");
+      const input = demo(page).getByRole("textbox", { name: "Per-PR budget" });
+      const box = demo(page).locator('[data-slot="input-group"]').first();
+      expect(await edges(box)).toEqual([rest, rest, rest, rest]);
+      await page.emulateMedia({ forcedColors: "active" });
+      expect(await edges(box)).toEqual([border, border, border, border]);
+      expect(await outline(box)).toBe("0px");
+      await focus(page, input);
+      await expect.poll(() => outline(box)).toBe("2px");
+      expect(await outline(input)).toBe("0px");
+    });
+
     test("card keeps an edge", async ({ page }) => {
       await visit(page, "/components/card/");
       const card = demo(page).locator('[data-slot="card"]').first();

@@ -52,12 +52,13 @@ const demos = import.meta.glob<ComponentType>("../demos/*.tsx", {
 
 const groups: Array<[string, string[]]> = [
   ["Actions", ["button", "dropdown-menu"]],
-  ["Display", ["badge", "card", "avatar", "chart", "table", "accordion", "separator"]],
+  ["Display", ["badge", "card", "avatar", "chart", "table", "accordion", "separator", "kbd"]],
   [
     "Forms",
     [
       "field",
       "input",
+      "input-group",
       "select",
       "switch",
       "checkbox",

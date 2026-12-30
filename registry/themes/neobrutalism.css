@@ -161,6 +161,14 @@
   --tooltip-radius: 3px;
   --skeleton-background: #ecebe6;
   --skeleton-radius: 3px;
+  --kbd-background: #f3f1ea;
+  --kbd-border-width: 2px;
+  --kbd-radius: 3px;
+  --kbd-shadow: 2px 2px 0 #0e0e10;
+  --field-addon-background: #f3f1ea;
+  --field-addon-font: var(--font-mono);
+  --field-addon-font-weight: 700;
+  --field-addon-divider-width: 2.5px;
 }
 
 .dark,
@@ -312,6 +320,14 @@
   --tooltip-radius: 3px;
   --skeleton-background: #202024;
   --skeleton-radius: 3px;
+  --kbd-background: #202024;
+  --kbd-border-width: 2px;
+  --kbd-radius: 3px;
+  --kbd-shadow: none;
+  --field-addon-background: #202024;
+  --field-addon-font: var(--font-mono);
+  --field-addon-font-weight: 700;
+  --field-addon-divider-width: 2.5px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -463,5 +479,13 @@
     --tooltip-radius: 3px;
     --skeleton-background: #202024;
     --skeleton-radius: 3px;
+    --kbd-background: #202024;
+    --kbd-border-width: 2px;
+    --kbd-radius: 3px;
+    --kbd-shadow: none;
+    --field-addon-background: #202024;
+    --field-addon-font: var(--font-mono);
+    --field-addon-font-weight: 700;
+    --field-addon-divider-width: 2.5px;
   }
 }

@@ -34,11 +34,13 @@ export const colors = stylex.defineConsts({
     "var(--destructive-fill-hover, color-mix(in oklab, var(--destructive) 18%, transparent))",
   dividerColor: "var(--divider-color, var(--border))",
   emptyBackground: "var(--empty-background, transparent)",
+  fieldAddonBackground: "var(--field-addon-background, transparent)",
   fieldBackground: "var(--field-background, var(--background))",
   filledBorder: "var(--filled-border, transparent)",
   foreground: "var(--foreground)",
   info: "var(--info, var(--chart-1))",
   input: "var(--input)",
+  kbdBackground: "var(--kbd-background, var(--muted))",
   muted: "var(--muted)",
   mutedForeground: "var(--muted-foreground)",
   optionIndicator: "var(--option-indicator, var(--primary-text, var(--primary)))",
@@ -95,6 +97,7 @@ export const radius = stylex.defineConsts({
   buttonSm: "var(--radius-button, var(--radius-sm))",
   field: "var(--radius-field, var(--radius-md))",
   full: "var(--radius-full, 9999px)",
+  kbd: "var(--kbd-radius, var(--radius-sm))",
   lg: "var(--radius-lg)",
   md: "var(--radius-md)",
   progress: "var(--progress-radius, 999px)",
@@ -119,6 +122,7 @@ export const shadows = stylex.defineConsts({
     "var(--field-shadow-invalid, 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent))",
   fieldInvalidFocus:
     "var(--field-shadow-invalid-focus, 0 0 0 3px color-mix(in oklab, var(--destructive) 55%, transparent))",
+  kbd: "var(--kbd-shadow, none)",
   lg: "var(--shadow-lg)",
   md: "var(--shadow-md)",
   primaryButton: "var(--primary-button-shadow, var(--button-shadow, none))",
@@ -162,12 +166,14 @@ export const layout = stylex.defineConsts({
   controlHeight: "var(--control-height, 32px)",
   dividerWidth: "var(--divider-width, var(--border-width))",
   emptyBorderStyle: "var(--empty-border-style, dashed)",
+  fieldAddonDividerWidth: "var(--field-addon-divider-width, 0px)",
   fieldBorderWidth: "var(--field-border-width, var(--border-width))",
   forcedCardBorderWidth:
     "var(--forced-colors-border-width, var(--card-border-width, var(--border-width)))",
   forcedFieldBorderWidth:
     "var(--forced-colors-border-width, var(--field-border-width, var(--border-width)))",
   forcedFocusWidth: "var(--forced-colors-border-width, 0px)",
+  kbdBorderWidth: "var(--kbd-border-width, 1px)",
   overlayBlur: "var(--overlay-blur, 4px)",
   pressScale: "var(--press-scale, none)",
   progressBorderWidth: "var(--progress-border-width, 0px)",
@@ -200,6 +206,7 @@ export const layout = stylex.defineConsts({
 });
 
 export const typography = stylex.defineConsts({
+  fieldAddonFont: "var(--field-addon-font, var(--font-sans))",
   fontBadge: "var(--font-badge, var(--font-sans))",
   fontMono: "var(--font-mono)",
   fontSans: "var(--font-sans)",
@@ -216,6 +223,7 @@ export const typography = stylex.defineConsts({
   titleTransform: "var(--title-transform, none)",
   weightBadge: "var(--font-weight-badge, 500)",
   weightButton: "var(--font-weight-button, 500)",
+  weightFieldAddon: "var(--field-addon-font-weight, 500)",
   weightTab: "var(--font-weight-tab, 500)",
   weightTitle: "var(--font-weight-title, 600)",
 });

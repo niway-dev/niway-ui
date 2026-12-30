@@ -66,6 +66,8 @@ import {
 } from "@/components/ui/combobox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import {
   Popover,
@@ -284,6 +286,41 @@ function SliderSection() {
           </div>
         </DirectionProvider>
         <Slider aria-label="Level" defaultValue={50} orientation="vertical" />
+      </div>
+    </Section>
+  );
+}
+
+function InputGroupSection() {
+  return (
+    <Section id="input-group" title="Input group">
+      <div {...stylex.props(styles.column)}>
+        <InputGroup>
+          <InputGroupAddon variant="cell">$</InputGroupAddon>
+          <InputGroupInput aria-label="Amount" defaultValue="6.00" />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupInput aria-label="Search" placeholder="Search" />
+          <InputGroupAddon align="inline-end">
+            <Kbd>⌘K</Kbd>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup>
+          <InputGroupAddon variant="cell">https://</InputGroupAddon>
+          <InputGroupInput aria-label="Locked website" defaultValue="niway.dev" readOnly />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupInput aria-label="Invalid amount" aria-invalid="true" defaultValue="abc" />
+          <InputGroupAddon align="inline-end" variant="cell">
+            USD
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup aria-disabled="true">
+          <InputGroupInput aria-label="Disabled workspace" defaultValue="wachiman" disabled />
+          <InputGroupAddon align="inline-end" variant="cell">
+            .niway.dev
+          </InputGroupAddon>
+        </InputGroup>
       </div>
     </Section>
   );
@@ -781,6 +818,7 @@ export function Catalog() {
       <SwitchSection />
       <RadioGroupSection />
       <SliderSection />
+      <InputGroupSection />
       <PopoverSection />
       <TooltipSection />
       <ComboboxSection />

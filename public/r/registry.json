@@ -299,6 +299,36 @@
       ]
     },
     {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A keyboard key drawn on a styled kbd element.",
+      "dependencies": ["@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens"],
+      "files": [
+        {
+          "path": "registry/ui/kbd.tsx",
+          "type": "registry:ui",
+          "target": "@ui/kbd.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input group",
+      "description": "Text field with an icon, a key, a button or a shaded prefix or suffix inside, on Base UI Input: the wrapper draws the box and follows the input's invalid, disabled, read-only and focus states.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@stylexjs/stylex@^0.19.2"],
+      "registryDependencies": ["@niway/tokens", "@niway/field-control"],
+      "files": [
+        {
+          "path": "registry/ui/input-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input-group.tsx"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",

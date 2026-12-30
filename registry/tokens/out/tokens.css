@@ -59,7 +59,9 @@
  *   --slider-thumb-border, --slider-thumb-shadow, --tooltip-arrow-size,
  *   --tooltip-font-size, --tooltip-line-height, --tooltip-padding-block,
  *   --tooltip-padding-inline, --tooltip-radius, --skeleton-background,
- *   --skeleton-radius.
+ *   --skeleton-radius, --kbd-background, --kbd-border-width, --kbd-radius,
+ *   --kbd-shadow, --field-addon-background, --field-addon-font,
+ *   --field-addon-font-weight, --field-addon-divider-width.
  */
 
 :root,

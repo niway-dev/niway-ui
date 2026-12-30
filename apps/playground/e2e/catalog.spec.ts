@@ -570,6 +570,7 @@ const sections = [
   "switch",
   "radio-group",
   "slider",
+  "input-group",
   "popover",
   "tooltip",
   "combobox",

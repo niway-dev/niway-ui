@@ -19,7 +19,7 @@ paths:
 `niway-ui` is a shadcn registry (`@niway`) of StyleX + Base UI components for projects without
 Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which then owns it.
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
-`textarea`, `label`, `field`, `checkbox`, `radio-group`, `slider`, `switch`, `select`, `combobox`, `dialog`,
+`input-group`, `kbd`, `textarea`, `label`, `field`, `checkbox`, `radio-group`, `slider`, `switch`, `select`, `combobox`, `dialog`,
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
 `avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`,
 `chart`, `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and
@@ -176,6 +176,20 @@ them to the whole site.
 - Neobrutalism draws the slider with no fill (`sliderFill` is transparent), as the design
   reference does; the thumb and the value carry the amount. _Rejected:_ the primary fill of the
   default theme. _Reopen when:_ the design reference gains a fill.
+- **`input-group` is as tall as `--control-height`** (40px in Neobrutalism), not the design
+  reference's 52px: every control in the registry shares that height, and inputs and selects were
+  already drawn at 40px. _Rejected:_ a taller field for this item alone. _Reopen when:_ a theme
+  raises the control height or the registry gains control sizes.
+- **The `input-group` box belongs to the wrapper**, which reads the input's state with `:has`;
+  the input takes the text rules of `field-control` and none of its box. Focus is read from the
+  input only, so a focused button in an addon does not light the field. _Rejected:_ moving the
+  `:has` rules into `field-control`, which would change `Input`, and `:focus-within`, which the
+  addon's buttons would trigger. _Reopen when:_ a second item needs the same wrapper.
+- **A cell rounds its own outer corners** by the field radius less `--border-width`, with no
+  `overflow: hidden` on the field, which would cut an addon button's focus ring.
+  `--field-border-width` cannot be used there because `editorial` sets it to three lengths.
+  _Reopen when:_ a theme where this shows gives fields rounded corners and a border width other
+  than `--border-width`. `cut-paper` already does (no field border), at about 1px of radius.
 
 ## Contracts
 

@@ -251,6 +251,8 @@ export function generateStylex(): string {
       optional("sliderThumbBorder", "sliderThumbBorder"),
       optional("stepDoneForeground", "stepDoneForeground"),
       optional("skeletonBackground", "skeletonBackground"),
+      optional("kbdBackground", "kbdBackground"),
+      optional("fieldAddonBackground", "fieldAddonBackground"),
     ]),
     "",
     ...constsBlock("radius", [
@@ -269,6 +271,7 @@ export function generateStylex(): string {
       optional("tabs", "tabsRadius"),
       optional("tooltip", "tooltipRadius"),
       optional("skeleton", "skeletonRadius"),
+      optional("kbd", "kbdRadius"),
     ]),
     "",
     ...constsBlock("shadows", [
@@ -288,6 +291,7 @@ export function generateStylex(): string {
       optional("tabsActive", "tabsActiveShadow"),
       optional("tabsList", "tabsListShadow"),
       optional("toast", "toastShadow"),
+      optional("kbd", "kbdShadow"),
       optional("button", "buttonShadow"),
       optional("buttonActive", "buttonShadowActive"),
       optional("buttonHover", "buttonShadowHover"),
@@ -356,6 +360,8 @@ export function generateStylex(): string {
       optional("tooltipArrowSize", "tooltipArrowSize"),
       optional("tooltipPaddingBlock", "tooltipPaddingBlock"),
       optional("tooltipPaddingInline", "tooltipPaddingInline"),
+      optional("kbdBorderWidth", "kbdBorderWidth"),
+      optional("fieldAddonDividerWidth", "fieldAddonDividerWidth"),
     ]),
     "",
     ...constsBlock("typography", [
@@ -366,6 +372,8 @@ export function generateStylex(): string {
       optional("lineHeightTooltip", "tooltipLineHeight"),
       optional("tableHeadFont", "tableHeadFont"),
       optional("tableHeadTransform", "tableHeadTransform"),
+      optional("fieldAddonFont", "fieldAddonFont"),
+      optional("weightFieldAddon", "fieldAddonFontWeight"),
       optional("weightBadge", "fontWeightBadge"),
       optional("weightButton", "fontWeightButton"),
       optional("weightTab", "fontWeightTab"),

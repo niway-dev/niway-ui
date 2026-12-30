@@ -1,0 +1,30 @@
+---
+layout: ../../layouts/ComponentLayout.astro
+name: kbd
+---
+
+import ComponentDoc from "@/site/ComponentDoc.astro";
+import { Props } from "@/site/props";
+import Demo from "@/demos/kbd.tsx";
+import source from "@/demos/kbd.tsx?raw";
+
+<ComponentDoc name="kbd" source={source}>
+  <Demo client:load />
+</ComponentDoc>
+
+## Props
+
+Every styled part takes `style` (StyleX styles) instead of `className`.
+
+<Props
+  part="Kbd"
+  extend="Takes the attributes of a kbd element except className."
+  rows={[{ name: "style", type: "StyleXStyles", description: "Overrides." }]}
+/>
+
+## Accessibility
+
+- It is a `<kbd>` element, so the text is read as written. Screen readers may not name symbols such
+  as `⌘` well: add the words nearby when the shortcut matters.
+- It only draws a key. It does not listen for one.
+- Base UI reference: none, it is a plain element.

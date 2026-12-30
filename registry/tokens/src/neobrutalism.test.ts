@@ -80,6 +80,17 @@ describe("neobrutalism theme", () => {
     expect(lightBlock).toContain("--tooltip-line-height: 1.4;");
     expect(lightBlock).toContain("--skeleton-background: #ecebe6;");
     expect(darkBlock).toContain("--skeleton-background: #202024;");
+    expect(lightBlock).toContain("--kbd-background: #f3f1ea;");
+    expect(lightBlock).toContain("--kbd-border-width: 2px;");
+    expect(lightBlock).toContain("--kbd-radius: 3px;");
+    expect(lightBlock).toContain("--kbd-shadow: 2px 2px 0 #0e0e10;");
+    expect(darkBlock).toContain("--kbd-background: #202024;");
+    expect(darkBlock).toContain("--kbd-shadow: none;");
+    expect(lightBlock).toContain("--field-addon-background: #f3f1ea;");
+    expect(lightBlock).toContain("--field-addon-font: var(--font-mono);");
+    expect(lightBlock).toContain("--field-addon-font-weight: 700;");
+    expect(lightBlock).toContain("--field-addon-divider-width: 2.5px;");
+    expect(darkBlock).toContain("--field-addon-background: #202024;");
   });
 });
 
@@ -129,6 +140,14 @@ describe("optional tokens", () => {
       tooltipRadius: "var(--radius-md)",
       skeletonBackground: "var(--muted)",
       skeletonRadius: "var(--radius-md)",
+      kbdBackground: "var(--muted)",
+      kbdBorderWidth: "1px",
+      kbdRadius: "var(--radius-sm)",
+      kbdShadow: "none",
+      fieldAddonBackground: "transparent",
+      fieldAddonFont: "var(--font-sans)",
+      fieldAddonFontWeight: "500",
+      fieldAddonDividerWidth: "0px",
     };
     for (const [name, value] of Object.entries(expected)) {
       expect(optionalFallbacks[name as OptionalTokenName], name).toBe(value);

@@ -10,7 +10,15 @@ The hash is the first 12 hex characters of the SHA-256 of the unstamped
 registry file, so it changes whenever the published content changes. The
 scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
-## 2026-12-29 — radio-group and slider
+## 2026-12-29 — radio-group, slider, kbd and input-group
+
+### input-group
+
+- New item: `InputGroup`, `InputGroupInput` and `InputGroupAddon`, a text field with an icon, a key or a button inside, or a shaded prefix or suffix. The input is a Base UI Input, so `Field` labels it and marks it invalid or disabled; the wrapper draws the box and follows its state. Cells read the `--field-addon-*` tokens: shaded, bold mono and ruled off in `theme-neobrutalism`. In forced colors the box takes `--forced-colors-border-width`, as the other fields do.
+
+### kbd
+
+- New item: `Kbd`, a styled `<kbd>`. It reads the `--kbd-*` tokens: a thick border and a hard shadow in `theme-neobrutalism`.
 
 ### radio-group
 
@@ -27,10 +35,12 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 ### theme-neobrutalism
 
 - Draws the radio dot at 12px, and the slider with a 14px outlined track, no fill and a 30px yellow square thumb with a hard shadow.
+- Sets the `--kbd-*` and `--field-addon-*` values above.
 
 ### tokens
 
 - New optional tokens `--choice-dot-size` and `--slider-*`.
+- New optional tokens `--kbd-*` and `--field-addon-*`; unset, no other item changes.
 
 ### theme-outline
 

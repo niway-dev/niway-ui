@@ -10,7 +10,7 @@ the documentation site: a live demo, usage code, props and accessibility notes
 for every component.
 
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus
-`button`, `input`, `textarea`, `label`, `field`, `checkbox`, `radio-group`,
+`button`, `input`, `input-group`, `kbd`, `textarea`, `label`, `field`, `checkbox`, `radio-group`,
 `slider`, `switch`, `select`, `combobox`, `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`,
 `dropdown-menu`, `toast`, `alert`, `badge`, `avatar`, `card`, `accordion`,
 `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`, `chart`,
@@ -238,7 +238,7 @@ bunx shadcn@4.24.1 add @niway/theme @niway/tokens @niway/button @niway/input @ni
   @niway/popover @niway/tooltip @niway/combobox @niway/sheet @niway/alert-dialog \
   @niway/alert @niway/avatar @niway/accordion @niway/tabs @niway/chart \
   @niway/drawer @niway/drawer-select @niway/progress @niway/breadcrumb @niway/steps \
-  @niway/pagination --yes
+  @niway/pagination @niway/input-group @niway/kbd --yes
 ```
 
 The CLI is pinned to `shadcn@4.24.1`, the version the registry is built and
@@ -272,6 +272,8 @@ update; `@niway/popup` and `@niway/field-control` come in automatically through
 | `@niway/field-control`      | `src/lib/field-control.tsx` (shared text-field box; pulled in automatically)            |
 | `@niway/button`             | `src/components/ui/button.tsx`                                                          |
 | `@niway/input`              | `src/components/ui/input.tsx`                                                           |
+| `@niway/input-group`        | `src/components/ui/input-group.tsx`                                                     |
+| `@niway/kbd`                | `src/components/ui/kbd.tsx`                                                             |
 | `@niway/textarea`           | `src/components/ui/textarea.tsx`                                                        |
 | `@niway/label`              | `src/components/ui/label.tsx`                                                           |
 | `@niway/field`              | `src/components/ui/field.tsx`                                                           |
@@ -393,7 +395,7 @@ the case of buttons, badges and tabs (`--label-*`), `--radius-button`,
 page backdrop (`--background-image`, `--background-size`), the tabs (`--tabs-*`),
 the chosen option (`--option-*`), inner lines (`--divider-*`), the status colours
 (`--info`, `--success`, `--warning`) and the parts of one component (`--alert-*`,
-`--table-*`, `--chip-*`, `--toast-*`, `--progress-*`, `--step-*`, `--empty-*`). Each one unset gives the default look, so a
+`--table-*`, `--chip-*`, `--toast-*`, `--progress-*`, `--step-*`, `--empty-*`, `--kbd-*`, the input group's cell `--field-addon-*`). Each one unset gives the default look, so a
 `tokens.css` installed earlier keeps working. The
 [theme page](https://ui.niway.dev/themes/neobrutalism/) lists every fallback.
 
