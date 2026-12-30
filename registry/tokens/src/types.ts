@@ -211,6 +211,14 @@ export const OPTIONAL_TOKEN_NAMES = [
   "tooltipRadius",
   "skeletonBackground",
   "skeletonRadius",
+  "kbdBackground",
+  "kbdBorderWidth",
+  "kbdRadius",
+  "kbdShadow",
+  "fieldAddonBackground",
+  "fieldAddonFont",
+  "fieldAddonFontWeight",
+  "fieldAddonDividerWidth",
 ] as const;
 
 export type ColorTokenName = (typeof COLOR_TOKEN_NAMES)[number];

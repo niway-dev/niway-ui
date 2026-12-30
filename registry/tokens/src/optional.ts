@@ -145,4 +145,12 @@ export const optionalFallbacks: Record<OptionalTokenName, string> = {
   tooltipRadius: "var(--radius-md)",
   skeletonBackground: "var(--muted)",
   skeletonRadius: "var(--radius-md)",
+  kbdBackground: "var(--muted)",
+  kbdBorderWidth: "1px",
+  kbdRadius: "var(--radius-sm)",
+  kbdShadow: "none",
+  fieldAddonBackground: "transparent",
+  fieldAddonFont: "var(--font-sans)",
+  fieldAddonFontWeight: "500",
+  fieldAddonDividerWidth: "0px",
 };

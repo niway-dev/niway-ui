@@ -98,6 +98,11 @@ const shape = {
   tooltipPaddingInline: "12px",
   tooltipRadius: "3px",
   skeletonRadius: "3px",
+  kbdBorderWidth: "2px",
+  kbdRadius: "3px",
+  fieldAddonFont: "var(--font-mono)",
+  fieldAddonFontWeight: "700",
+  fieldAddonDividerWidth: "2.5px",
 } satisfies Partial<ThemeTokens>;
 
 export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
@@ -144,6 +149,9 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     sliderThumbBorder: ink,
     sliderThumbShadow: hard(3, ink),
     skeletonBackground: "#ecebe6",
+    kbdBackground: "#f3f1ea",
+    kbdShadow: hard(2, ink),
+    fieldAddonBackground: "#f3f1ea",
     stepCurrentShadow: hard(3, ink),
     stepDoneForeground: yellow,
     fieldBackground: "#ffffff",
@@ -228,6 +236,9 @@ export const neobrutalism: { light: ThemeTokens; dark: ThemeTokens } = {
     sliderThumbBorder: onYellow,
     sliderThumbShadow: "none",
     skeletonBackground: "#202024",
+    kbdBackground: "#202024",
+    kbdShadow: "none",
+    fieldAddonBackground: "#202024",
     stepCurrentShadow: "none",
     stepDoneForeground: onYellow,
     fieldBackground: "#141416",

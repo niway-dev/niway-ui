@@ -273,6 +273,114 @@ const checks: Record<string, Check> = {
     await expect(demo(page)).toContainText("Hello, Grace.");
     await expect(demo(page).getByRole("textbox", { name: "Referral code" })).toBeDisabled();
   },
+  "input-group": async (page) => {
+    const budget = demo(page).getByRole("textbox", { name: "Per-PR budget" });
+    const fields = demo(page).locator('[data-slot="input-group"]');
+    const [money, search, filter, address] = [0, 1, 2, 3].map((index) => fields.nth(index));
+    const shadow = (field: typeof money) =>
+      field!.evaluate((element) => getComputedStyle(element).boxShadow);
+    const rest = await shadow(money);
+
+    // A click on the cell or on the key goes to the input.
+    await money!.getByText("$").click();
+    await expect(budget).toBeFocused();
+    const focused = await shadow(money);
+    await search!.locator('[data-slot="kbd"]').click();
+    await expect(demo(page).getByRole("searchbox", { name: "Search the docs" })).toBeFocused();
+
+    await budget.fill("abc");
+    await expect(demo(page).getByRole("alert")).toHaveText("Enter an amount such as 6.00.");
+    const invalidFocused = await shadow(money);
+    await budget.blur();
+    await expect(budget).not.toBeFocused();
+    const invalid = await shadow(money);
+    expect(new Set([rest, focused, invalid, invalidFocused]).size).toBe(4);
+
+    // A focused button in an addon keeps the ring to itself.
+    const branches = demo(page).getByRole("textbox", { name: "Filter branches" });
+    const clear = demo(page).getByRole("button", { name: "Clear filter" });
+    const filterRest = await shadow(filter);
+    await branches.focus();
+    expect(await shadow(filter)).not.toBe(filterRest);
+    await page.keyboard.press("Tab");
+    await expect(clear).toBeFocused();
+    await expect(clear).toHaveCSS("outline-style", "solid");
+    expect(await shadow(filter)).toBe(filterRest);
+    await page.keyboard.press("Enter");
+    await expect(branches).toHaveValue("");
+    await expect(branches).toBeFocused();
+
+    // A disabled field is dimmed once: opacity multiplies down the tree.
+    const dimming = (locator: typeof budget) =>
+      locator.evaluate((element) => {
+        let opacity = 1;
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          opacity *= Number(getComputedStyle(node).opacity);
+        }
+        return opacity;
+      });
+    const workspace = demo(page).getByRole("textbox", { name: "Workspace address" });
+    await expect(workspace).toBeDisabled();
+    expect(await dimming(workspace)).toBe(0.5);
+    expect(await dimming(address!.getByText(".niway.dev"))).toBe(0.5);
+    expect(await dimming(budget)).toBe(1);
+
+    // Neobrutalism shades the cells and rules them off.
+    await page.evaluate(() => localStorage.setItem("niway-style", "neobrutalism"));
+    await visit(page, "/components/input-group/");
+    const boxes = async (field: typeof money, text: string) => {
+      const outer = (await field!.boundingBox())!;
+      const cell = (await field!.getByText(text).boundingBox())!;
+      const input = (await field!.locator("input").boundingBox())!;
+      return { outer, cell, input };
+    };
+    // The cell sits inside the field's border, flush with it and with the input.
+    const start = await boxes(money, "$");
+    expect(start.cell.x - start.outer.x).toBeGreaterThan(1);
+    expect(start.cell.x - start.outer.x).toBeLessThanOrEqual(3);
+    expect(start.cell.y - start.outer.y).toBeCloseTo(start.cell.x - start.outer.x, 0);
+    expect(start.outer.height - start.cell.height).toBeCloseTo(
+      2 * (start.cell.y - start.outer.y),
+      0,
+    );
+    expect(start.input.x).toBeCloseTo(start.cell.x + start.cell.width, 0);
+    expect(start.outer.height).toBe(40);
+    const end = await boxes(address, ".niway.dev");
+    expect(end.input.x + end.input.width).toBeCloseTo(end.cell.x, 0);
+    expect(end.outer.x + end.outer.width - (end.cell.x + end.cell.width)).toBeGreaterThan(1);
+    // The rule is on the inner edge, on the other side right to left.
+    const cell = money!.getByText("$");
+    const rules = () =>
+      cell.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [parseFloat(style.borderLeftWidth) > 0, parseFloat(style.borderRightWidth) > 0];
+      });
+    expect(await rules()).toEqual([false, true]);
+    await money!.evaluate((element) => element.setAttribute("dir", "rtl"));
+    expect(await rules()).toEqual([true, false]);
+    const mirrored = await boxes(money, "$");
+    expect(mirrored.cell.x).toBeGreaterThan(mirrored.input.x);
+    await money!.evaluate((element) => element.removeAttribute("dir"));
+
+    // Forced colors erases fills and shadows: borders and an outline remain.
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(money!).toHaveCSS("border-top-style", "solid");
+    expect(await rules()).toEqual([false, true]);
+    await expect(search!.locator('[data-slot="kbd"]')).toHaveCSS("border-top-style", "solid");
+    await expect(money!).toHaveCSS("outline-style", "none");
+    await demo(page).getByRole("textbox", { name: "Per-PR budget" }).focus();
+    await expect(money!).toHaveCSS("outline-style", "solid");
+    const border = (field: typeof money) =>
+      field!.evaluate((element) => getComputedStyle(element).borderTopColor);
+    expect(await border(address)).not.toBe(await border(search));
+  },
+  kbd: async (page) => {
+    const keys = demo(page).locator('kbd[data-slot="kbd"]');
+    await expect(keys).toHaveText(["⌘", "K", "Ctrl", "S", "Esc"]);
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(keys.first()).toHaveCSS("border-top-style", "solid");
+    await expect(keys.first()).not.toHaveCSS("border-top-width", "0px");
+  },
   label: async (page) => {
     await demo(page).getByText("Remember this device").click();
     await expect(demo(page).getByRole("checkbox", { name: "Remember this device" })).toBeChecked();

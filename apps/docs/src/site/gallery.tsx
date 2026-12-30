@@ -30,6 +30,8 @@ const order = [
   "radio-group",
   "slider",
   "input",
+  "input-group",
+  "kbd",
   "chart",
   "progress",
   "tabs",

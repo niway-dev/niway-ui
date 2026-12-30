@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,6 +16,8 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
@@ -485,5 +488,126 @@ describe("Slider", () => {
     expect(root?.hasAttribute("data-disabled")).toBe(true);
     const invalidThumb = document.querySelectorAll('[data-slot="slider-thumb"]')[1];
     expect(invalidThumb?.hasAttribute("data-invalid")).toBe(true);
+  });
+});
+
+describe("InputGroup", () => {
+  it("lets a Field label and describe the input, and mark it invalid", () => {
+    render(
+      <Field invalid>
+        <FieldLabel>Per-PR budget</FieldLabel>
+        <InputGroup>
+          <InputGroupAddon variant="cell" id="currency">
+            $
+          </InputGroupAddon>
+          <InputGroupInput aria-describedby="currency" />
+        </InputGroup>
+        <FieldError>Enter an amount.</FieldError>
+      </Field>,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Per-PR budget" });
+    expect(input.getAttribute("data-invalid")).toBe("");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    // The addon's text and the error both describe the input.
+    const descriptions = (input.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(descriptions).toContain("$");
+    expect(descriptions).toContain("Enter an amount.");
+  });
+
+  it("focuses the input when a text addon or a key is clicked", async () => {
+    const user = userEvent.setup();
+    render(
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <InputGroupInput aria-label="Website" />
+        <InputGroupAddon align="inline-end">
+          <Kbd>⌘K</Kbd>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    const input = screen.getByRole("textbox", { name: "Website" });
+
+    await user.click(screen.getByText("https://"));
+    expect(document.activeElement).toBe(input);
+    input.blur();
+    await user.click(screen.getByText("⌘K"));
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("does not blur a focused input when its addon is clicked", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <InputGroupInput aria-label="Website" onBlur={onBlur} />
+      </InputGroup>,
+    );
+    await user.click(screen.getByRole("textbox", { name: "Website" }));
+    await user.click(screen.getByText("https://"));
+
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it("leaves a click on a control in an addon to that control", async () => {
+    const user = userEvent.setup();
+    const onClear = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Filter" />
+        <InputGroupAddon align="inline-end">
+          <button type="button" onClick={onClear}>
+            <span>Clear</span>
+          </button>
+          <a href="#help">Help</a>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    const input = screen.getByRole("textbox", { name: "Filter" });
+
+    await user.click(screen.getByText("Clear"));
+    expect(onClear).toHaveBeenCalledOnce();
+    expect(document.activeElement).not.toBe(input);
+    await user.click(screen.getByRole("link", { name: "Help" }));
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("ignores a click from a popup an addon opened, and one the caller handled", async () => {
+    const user = userEvent.setup();
+    render(
+      <InputGroup>
+        <InputGroupAddon onClick={(event) => event.preventDefault()}>Handled</InputGroupAddon>
+        <InputGroupInput aria-label="Filter" />
+        <InputGroupAddon align="inline-end">
+          {createPortal(<span>In a popup</span>, document.body)}
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    const input = screen.getByRole("textbox", { name: "Filter" });
+
+    await user.click(screen.getByText("Handled"));
+    await user.click(screen.getByText("In a popup"));
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("disables the input from a disabled Field, and a text addon does not focus it", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field disabled>
+        <FieldLabel>Address</FieldLabel>
+        <InputGroup>
+          <InputGroupInput />
+          <InputGroupAddon align="inline-end">.niway.dev</InputGroupAddon>
+        </InputGroup>
+      </Field>,
+    );
+    const input = screen.getByRole("textbox", { name: "Address" }) as HTMLInputElement;
+
+    expect(input.disabled).toBe(true);
+    await user.click(screen.getByText(".niway.dev"));
+    expect(document.activeElement).not.toBe(input);
   });
 });

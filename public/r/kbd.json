@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "A keyboard key drawn on a styled kbd element.",
+  "dependencies": [
+    "@stylexjs/stylex@^0.19.2"
+  ],
+  "registryDependencies": [
+    "@niway/tokens"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/kbd.tsx",
+      "content": "\"use client\";\n\nimport * as stylex from \"@stylexjs/stylex\";\nimport type { StyleXStyles } from \"@stylexjs/stylex\";\nimport type * as React from \"react\";\n\nimport { colors, layout, radius, shadows, typography } from \"@/lib/tokens.stylex\";\n/* niway-ui kbd @ 30534fbf489d */\n\nconst styles = stylex.create({\n  kbd: {\n    alignItems: \"center\",\n    backgroundColor: colors.kbdBackground,\n    borderColor: colors.border,\n    borderRadius: radius.kbd,\n    borderStyle: \"solid\",\n    borderWidth: layout.kbdBorderWidth,\n    boxShadow: shadows.kbd,\n    boxSizing: \"border-box\",\n    color: colors.foreground,\n    display: \"inline-flex\",\n    flexShrink: 0,\n    fontFamily: typography.fontMono,\n    fontSize: 12,\n    fontWeight: 400,\n    lineHeight: \"16px\",\n    margin: 0,\n    paddingBlock: 3,\n    paddingInline: 7,\n    whiteSpace: \"nowrap\",\n  },\n});\n\nexport type KbdProps = Omit<React.ComponentProps<\"kbd\">, \"className\" | \"style\"> & {\n  /** Consumer overrides. StyleX styles, never a className string. */\n  style?: StyleXStyles;\n};\n\nconst Kbd = ({ style, ...props }: KbdProps) => (\n  <kbd data-slot=\"kbd\" {...stylex.props(styles.kbd, style)} {...props} />\n);\n\nexport { Kbd };\n",
+      "type": "registry:ui",
+      "target": "@ui/kbd.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
