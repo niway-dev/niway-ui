@@ -135,6 +135,8 @@ export const embroidery: { light: ThemeTokens; dark: ThemeTokens } = {
     fieldShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.4)",
     switchTrack: "#46558c",
     switchThumb: "#fbf1da",
+    tabsListBackground: "#313e6b",
+    tabsForeground: "#fbf1da",
     chipBackground: "#45548a",
     chipForeground: "#fbf1da",
     dividerColor: "#46558c",

@@ -144,6 +144,8 @@
   --field-background: #1a2344;
   --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
   --font-size-control: 14px;
+  --tabs-list-background: #313e6b;
+  --tabs-foreground: #fbf1da;
   --divider-color: #46558c;
   --divider-width: 1px;
   --avatar-border-width: 2px;
@@ -216,6 +218,8 @@
     --field-background: #1a2344;
     --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
     --font-size-control: 14px;
+    --tabs-list-background: #313e6b;
+    --tabs-foreground: #fbf1da;
     --divider-color: #46558c;
     --divider-width: 1px;
     --avatar-border-width: 2px;

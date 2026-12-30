@@ -381,7 +381,8 @@ filled controls (`--primary-border`, `--filled-border`) and its style
 (`--button-border-style`), the colour of link text
 and check marks (`--primary-text`), button shadows and how far a button moves
 into them (`--button-shadow*`, `--button-shift*` and their `--primary-button-*`
-forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, `--radius-full`, `--radius-badge`,
+forms; a shift is one length, applied down and right), `--shadow-card`, `--switch-track`, the switch that is on
+(`--switch-track-checked`, `--switch-thumb-checked`), `--radius-full`, `--radius-badge`,
 `--font-badge`, `--font-weight-button`, `--font-weight-title`, `--overlay-blur`,
 `--chart-stroke-width`, the title face and case (`--font-title`, `--title-*`),
 the case of buttons, badges and tabs (`--label-*`), `--radius-button`,

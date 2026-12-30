@@ -29,8 +29,10 @@ const shared = {
   radiusLg: "0px",
   radiusXl: "0px",
   radiusFull: "0px",
-  fontSans: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  fontMono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontSans:
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontMono:
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   fontWeightTitle: "500",
   titleTransform: "uppercase",
   titleLetterSpacing: "0.06em",

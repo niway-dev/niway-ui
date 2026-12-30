@@ -23,7 +23,8 @@ const shared = {
   radiusXl: "6px",
   borderWidth: "1.5px",
   fontSans: '"Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif',
-  fontMono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontMono:
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   fontWeightButton: "750",
   fontWeightTitle: "850",
   fontWeightBadge: "700",
@@ -82,7 +83,7 @@ export const risograph: { light: ThemeTokens; dark: ThemeTokens } = {
     fieldBackground: "#fdf8ec",
     fieldShadowFocus: misprint(3, orange),
     switchTrack: "#d8cdb3",
-    switchThumb: "#fdf8ec",
+    switchThumb: navy,
     tabsActiveBackground: orange,
     tabsActiveForeground: "#1a2150",
     chipBackground: "#ffc7ae",

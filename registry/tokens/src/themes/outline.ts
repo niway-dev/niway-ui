@@ -35,6 +35,8 @@ const values = (line: string, paper: string) =>
     fieldShadowFocus: heavier(line),
     switchTrack: paper,
     switchThumb: line,
+    switchTrackChecked: line,
+    switchThumbChecked: paper,
     tabsListBackground: paper,
     tabsForeground: line,
     tabsActiveBackground: line,

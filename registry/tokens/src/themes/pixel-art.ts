@@ -30,10 +30,14 @@ const shared = {
   borderWidth: "2px",
   cardBorderWidth: "0px",
   fieldBorderWidth: "0px",
-  fontSans: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  fontMono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  fontTitle: '"Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace',
-  fontBadge: '"Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace',
+  fontSans:
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontMono:
+    '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontTitle:
+    '"Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+  fontBadge:
+    '"Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
   fontWeightButton: "700",
   fontWeightTitle: "600",
   controlHeight: "40px",

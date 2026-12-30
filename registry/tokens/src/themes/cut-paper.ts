@@ -83,7 +83,7 @@ export const cutPaper: { light: ThemeTokens; dark: ThemeTokens } = {
     fieldBackground: "#efe0c3",
     fieldShadow: "inset 0 3px 5px rgba(70, 45, 10, 0.34), inset 0 0 0 1px rgba(70, 45, 10, 0.14)",
     switchTrack: "#b89f73",
-    switchThumb: "#fffaf0",
+    switchThumb: "#17393d",
     tabsListBackground: "#e8d5b0",
     tabsActiveBackground: "#fffaf0",
     chipBackground: "#f5bd4f",

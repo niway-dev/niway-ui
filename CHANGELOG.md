@@ -12,8 +12,10 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 ## 2026-12-29 — seven illustrated themes
 
-Themes drawn after illustration styles. `theme-embroidery` stitches its buttons
-with a new optional token, which needs the current `tokens` and `button` items.
+Themes drawn after illustration styles, and new optional tokens for what token
+values could not express: `theme-embroidery` stitches its buttons, which needs
+the current `tokens` and `button` items, and `theme-outline` fills the switch
+that is on, which needs the current `tokens` and `switch` items.
 
 ### theme-anime
 
@@ -46,14 +48,21 @@ with a new optional token, which needs the current `tokens` and `button` items.
 ### tokens
 
 - New optional token `--button-border-style`, `solid` when unset.
+- New optional tokens `--switch-track-checked` and `--switch-thumb-checked`: unset, a switch that
+  is on keeps `--primary` and `--primary-foreground`.
 
 ### button
 
 - The outline's style comes from `--button-border-style`. Nothing changes while it is unset.
 
+### switch
+
+- The track and thumb of a switch that is on read `--switch-track-checked` and
+  `--switch-thumb-checked`. Nothing changes while they are unset.
+
 ### theme
 
-- The comment lists the new optional token. No value changed: keep your `tokens.css`.
+- The comment lists the new optional tokens. No value changed: keep your `tokens.css`.
 
 ## 2026-12-29 — checkbox, tooltip and skeleton match the reference
 

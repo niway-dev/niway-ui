@@ -52,6 +52,7 @@
   --filled-border: #111111;
   --primary-text: #111111;
   --switch-track: #ffffff;
+  --switch-track-checked: #111111;
   --primary-button-shadow: 0 0 0 1.5px #111111;
   --font-weight-button: 500;
   --font-weight-title: 500;
@@ -72,6 +73,7 @@
   --empty-border-style: solid;
   --avatar-border-width: 1.5px;
   --switch-thumb: #111111;
+  --switch-thumb-checked: #ffffff;
   --chip-background: #ffffff;
   --chip-foreground: #111111;
   --chip-border-width: 1.5px;
@@ -122,6 +124,7 @@
   --filled-border: #f5f5f5;
   --primary-text: #f5f5f5;
   --switch-track: #0c0c0c;
+  --switch-track-checked: #f5f5f5;
   --primary-button-shadow: 0 0 0 1.5px #f5f5f5;
   --font-weight-button: 500;
   --font-weight-title: 500;
@@ -142,6 +145,7 @@
   --empty-border-style: solid;
   --avatar-border-width: 1.5px;
   --switch-thumb: #f5f5f5;
+  --switch-thumb-checked: #0c0c0c;
   --chip-background: #0c0c0c;
   --chip-foreground: #f5f5f5;
   --chip-border-width: 1.5px;
@@ -192,6 +196,7 @@
     --filled-border: #f5f5f5;
     --primary-text: #f5f5f5;
     --switch-track: #0c0c0c;
+    --switch-track-checked: #f5f5f5;
     --primary-button-shadow: 0 0 0 1.5px #f5f5f5;
     --font-weight-button: 500;
     --font-weight-title: 500;
@@ -212,6 +217,7 @@
     --empty-border-style: solid;
     --avatar-border-width: 1.5px;
     --switch-thumb: #f5f5f5;
+    --switch-thumb-checked: #0c0c0c;
     --chip-background: #0c0c0c;
     --chip-foreground: #f5f5f5;
     --chip-border-width: 1.5px;

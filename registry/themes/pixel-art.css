@@ -48,8 +48,10 @@
   --radius-lg: 0px;
   --radius-xl: 0px;
   --border-width: 2px;
-  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --duration-fast: 120ms;
   --duration-base: 240ms;
   --ease-standard: steps(3, end);
@@ -67,14 +69,14 @@
     inset 3px 3px 0 rgba(20, 0, 70, 0.4), inset -3px -3px 0 rgba(255, 255, 255, 0.25), 0 -3px 0 #21143f, 0 3px 0 #21143f, -3px 0 0 #21143f, 3px 0 0 #21143f;
   --radius-full: 0px;
   --font-badge:
-    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --font-weight-button: 700;
   --font-weight-title: 600;
   --overlay-blur: 0px;
   --background-image: repeating-conic-gradient(rgba(100, 51, 214, 0.06) 0% 25%, transparent 0% 50%);
   --background-size: 16px 16px;
   --font-title:
-    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --control-height: 40px;
   --card-border-width: 0px;
   --field-border-width: 0px;
@@ -138,8 +140,10 @@
   --radius-lg: 0px;
   --radius-xl: 0px;
   --border-width: 2px;
-  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --duration-fast: 120ms;
   --duration-base: 240ms;
   --ease-standard: steps(3, end);
@@ -157,7 +161,7 @@
     inset 3px 3px 0 rgba(0, 70, 50, 0.45), inset -3px -3px 0 rgba(255, 255, 255, 0.4), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
   --radius-full: 0px;
   --font-badge:
-    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --font-weight-button: 700;
   --font-weight-title: 600;
   --overlay-blur: 0px;
@@ -165,7 +169,7 @@
     repeating-conic-gradient(rgba(138, 110, 224, 0.07) 0% 25%, transparent 0% 50%);
   --background-size: 16px 16px;
   --font-title:
-    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+    "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --control-height: 40px;
   --card-border-width: 0px;
   --field-border-width: 0px;
@@ -229,8 +233,10 @@
     --radius-lg: 0px;
     --radius-xl: 0px;
     --border-width: 2px;
-    --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-sans:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --duration-fast: 120ms;
     --duration-base: 240ms;
     --ease-standard: steps(3, end);
@@ -248,7 +254,7 @@
       inset 3px 3px 0 rgba(0, 70, 50, 0.45), inset -3px -3px 0 rgba(255, 255, 255, 0.4), 0 -3px 0 #0a0518, 0 3px 0 #0a0518, -3px 0 0 #0a0518, 3px 0 0 #0a0518;
     --radius-full: 0px;
     --font-badge:
-      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
     --font-weight-button: 700;
     --font-weight-title: 600;
     --overlay-blur: 0px;
@@ -256,7 +262,7 @@
       repeating-conic-gradient(rgba(138, 110, 224, 0.07) 0% 25%, transparent 0% 50%);
     --background-size: 16px 16px;
     --font-title:
-      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+      "Pixelify Sans Variable", "Pixelify Sans", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
     --control-height: 40px;
     --card-border-width: 0px;
     --field-border-width: 0px;
