@@ -280,3 +280,7 @@ them to the whole site.
   sides from its provider.
 - Base UI sizes `Slider.Indicator` with an inline `inherit`, which takes the track's border
   box. `slider` overrides it with a `style`, or an outlined track would be overdrawn.
+- The explorer lists a component it has no group or picture for under "More", drawn as a button,
+  and no test fails: add a new item to `groups` in `style-explorer.tsx` and to `specimens.tsx`.
+- `theme-outline` has a hollow `--primary` (the page colour). A new token that falls back to
+  `--primary` draws nothing there until the theme sets it, as `switch` and `slider` do.

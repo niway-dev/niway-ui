@@ -32,6 +32,10 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 - New optional tokens `--choice-dot-size` and `--slider-*`.
 
+### theme-outline
+
+- Sets `--slider-*` so the slider is drawn in ink on a hollow track: unset, its fill and thumb edge take `--primary`, which is the page colour in this theme.
+
 ## 2026-12-29 — seven illustrated themes
 
 Themes drawn after illustration styles, and new optional tokens for what token

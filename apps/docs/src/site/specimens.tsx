@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,6 +25,7 @@ const styles = stylex.create({
   row: { alignItems: "center", display: "flex", gap: layout.space2 },
   stack: { display: "flex", flexDirection: "column", gap: layout.space2, width: 116 },
   alert: { width: 116 },
+  choices: { flexDirection: "row" },
   surface: {
     backgroundColor: colors.card,
     borderColor: colors.border,
@@ -163,6 +166,17 @@ const specimens: Record<string, ReactNode> = {
     <div {...stylex.props(styles.row)}>
       <Checkbox defaultChecked />
       <Checkbox />
+    </div>
+  ),
+  "radio-group": (
+    <RadioGroup aria-label="Plan" defaultValue="a" style={styles.choices}>
+      <RadioGroupItem aria-label="A" value="a" />
+      <RadioGroupItem aria-label="B" value="b" />
+    </RadioGroup>
+  ),
+  slider: (
+    <div {...stylex.props(styles.stack)}>
+      <Slider aria-label="Volume" defaultValue={65} />
     </div>
   ),
   switch: <Switch defaultChecked />,
