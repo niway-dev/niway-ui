@@ -199,6 +199,14 @@ const styles = stylex.create({
     textTransform: typography.titleTransform,
   },
   jump: { width: 210 },
+  srOnly: {
+    clipPath: "inset(50%)",
+    height: 1,
+    overflow: "hidden",
+    position: "absolute",
+    whiteSpace: "nowrap",
+    width: 1,
+  },
   command: {
     color: colors.mutedForeground,
     fontFamily: typography.fontMono,
@@ -217,6 +225,8 @@ const styles = stylex.create({
     // Room for the ring of the chosen tile.
     paddingBlock: layout.space2,
     paddingInline: layout.space2,
+    // So a tile's `offsetLeft` is measured from the strip, not from the page.
+    position: "relative",
     scrollbarWidth: "thin",
   },
   // Centred when it fits, scrolled from its first tile when it does not.
@@ -496,6 +506,12 @@ export default function StyleExplorer() {
     clearTimeout(snapBack.current);
     snapBack.current = setTimeout(() => setDragging(false), 450);
   };
+  // A release outside is heard only once a drag has captured the pointer. Short
+  // of that, leaving ends the press; after a drag, it forgets where it started.
+  const leave = () => {
+    if (!drag.current?.moved) release();
+    drag.current = null;
+  };
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -520,6 +536,7 @@ export default function StyleExplorer() {
           onPointerMove={move}
           onPointerUp={release}
           onPointerCancel={release}
+          onPointerLeave={leave}
           {...stylex.props(styles.scroller, dragging && styles.dragging)}
         >
           {slides.map((item, index) => {
@@ -593,6 +610,9 @@ export default function StyleExplorer() {
               <CopyIcon size={16} aria-hidden="true" />
             )}
           </Button>
+          <span role="status" data-slot="copy-status" {...stylex.props(styles.srOnly)}>
+            {copied ? "Install command copied" : ""}
+          </span>
           <Button
             size="icon"
             variant="secondary"

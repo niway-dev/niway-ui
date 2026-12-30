@@ -168,6 +168,39 @@ test("a second drag right after the first is not cut short", async ({ page }) =>
   await expect(carousel(page)).toHaveCSS("scroll-snap-type", "x mandatory");
 });
 
+test("a press released outside the carousel right after a drag leaves nothing behind", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await explore(page);
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const box = (await carousel(page).boundingBox())!;
+  const middle = box.x + box.width / 2;
+  const from = await position(page);
+  await page.mouse.move(middle, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(middle - 200, box.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => position(page)).toBeCloseTo(from + 1, 2);
+
+  // Inside the first drag's wait: press by the bottom edge and let go below it.
+  await page.mouse.move(middle, box.y + box.height - 2);
+  await page.mouse.down();
+  await page.mouse.move(middle, box.y + box.height + 20);
+  await page.mouse.up();
+  await page.clock.runFor(1000);
+  await expect(carousel(page)).toHaveCSS("scroll-snap-type", "x mandatory");
+  await expect(carousel(page)).toHaveCSS("cursor", "grab");
+
+  // A button held from outside drags nothing.
+  await page.mouse.down();
+  await page.mouse.move(middle - 100, box.y + box.height - 20, { steps: 4 });
+  await expect(carousel(page)).toHaveCSS("scroll-snap-type", "x mandatory");
+  expect(await position(page)).toBeCloseTo(from + 1, 2);
+  await page.mouse.up();
+});
+
 test("buttons, keys, the wheel, a drag and a click on a neighbour turn the carousel", async ({
   page,
 }) => {
@@ -230,6 +263,40 @@ test("a tile changes the page's style, and every tile keeps its own", async ({ p
   // Neither the values nor the optional tokens of the page's style leak into the others.
   expect(await token('[data-style-scope="default"]', "--primary")).toBe(primary);
   expect(await token('[data-style-scope="default"]', "--button-shadow")).toBe("");
+  // Each scope has its own theme's forced-colors edge, and only that theme's.
+  expect(await token('[data-style-scope="pixel-art"]', "--forced-colors-border-width")).toBe("2px");
+  expect(await token('[data-style-scope="default"]', "--forced-colors-border-width")).toBe("");
+});
+
+test("the chosen style is centred in the strip on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  // A tile from the middle of the strip, so there is room to scroll it to the centre.
+  const ids = ["default", ...themeIds];
+  const id = ids[Math.floor(ids.length / 2)]!;
+  await page.addInitScript((style) => localStorage.setItem("niway-style", style), id);
+  await explore(page);
+  await expect(tile(page, id)).toHaveAttribute("aria-pressed", "true");
+  const offCentre = () =>
+    tile(page, id).evaluate((button) => {
+      const item = button.parentElement!.getBoundingClientRect();
+      const list = button.closest("ul")!.getBoundingClientRect();
+      return Math.abs(item.left + item.width / 2 - (list.left + list.width / 2));
+    });
+  await expect.poll(offCentre).toBeLessThan(2);
+});
+
+test("copying the install command is announced", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await explore(page);
+  // In the page before there is anything to say, or screen readers miss it.
+  const status = page.locator('[data-slot="copy-status"]');
+  await expect(status).toHaveRole("status");
+  await expect(status).toHaveText("");
+  await page.getByRole("button", { name: "Copy the install command" }).click();
+  await expect(status).toHaveText("Install command copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/ add @niway\/card$/);
+  await next(page).click();
+  await expect(status).toHaveText("");
 });
 
 test("the home page leads to the explorer, which leads back and to the components", async ({
