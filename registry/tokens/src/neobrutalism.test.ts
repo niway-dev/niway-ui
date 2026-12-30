@@ -62,7 +62,20 @@ describe("neobrutalism theme", () => {
     expect(darkBlock).toContain("--shadow-card: none;");
     expect(darkBlock).toContain("--primary-button-shadow: 5px 5px 0 #ffe600;");
     expect(lightBlock).toContain("--choice-size: 26px;");
+    expect(lightBlock).toContain("--choice-dot-size: 12px;");
     expect(lightBlock).toContain("--choice-icon-stroke: 3.6;");
+    expect(lightBlock).toContain("--slider-track-height: 14px;");
+    expect(lightBlock).toContain("--slider-track-border-width: 2.5px;");
+    expect(lightBlock).toContain("--slider-track: #f3f1ea;");
+    expect(lightBlock).toContain("--slider-fill: transparent;");
+    expect(lightBlock).toContain("--slider-thumb-size: 30px;");
+    expect(lightBlock).toContain("--slider-thumb-radius: 4px;");
+    expect(lightBlock).toContain("--slider-thumb-background: #ffe600;");
+    expect(lightBlock).toContain("--slider-thumb-border: #0e0e10;");
+    expect(lightBlock).toContain("--slider-thumb-shadow: 3px 3px 0 #0e0e10;");
+    expect(darkBlock).toContain("--slider-track: #141416;");
+    expect(darkBlock).toContain("--slider-thumb-border: #060607;");
+    expect(darkBlock).toContain("--slider-thumb-shadow: none;");
     expect(lightBlock).toContain("--tooltip-arrow-size: 8px;");
     expect(lightBlock).toContain("--tooltip-line-height: 1.4;");
     expect(lightBlock).toContain("--skeleton-background: #ecebe6;");
@@ -96,8 +109,18 @@ describe("optional tokens", () => {
       overlayBlur: "4px",
       chartStrokeWidth: "0px",
       choiceSize: "calc(14px + 2 * var(--border-width))",
+      choiceDotSize: "8px",
       choiceIconSize: "12px",
       choiceIconStroke: "2",
+      sliderTrackHeight: "6px",
+      sliderTrackBorderWidth: "0px",
+      sliderTrack: "var(--muted)",
+      sliderFill: "var(--primary)",
+      sliderThumbSize: "16px",
+      sliderThumbRadius: "var(--radius-full, 9999px)",
+      sliderThumbBackground: "var(--background)",
+      sliderThumbBorder: "var(--primary)",
+      sliderThumbShadow: "var(--shadow-sm)",
       tooltipArrowSize: "0px",
       tooltipFontSize: "12px",
       tooltipLineHeight: "16px",

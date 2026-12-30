@@ -6,8 +6,12 @@ type Check = (page: Page) => Promise<void>;
 // One interaction per component. A registry component without an entry fails.
 const checks: Record<string, Check> = {
   accordion: async (page) => {
-    const first = demo(page).getByRole("button", { name: "Who owns the code?" });
-    const second = demo(page).getByRole("button", { name: "Do I need Tailwind?" });
+    const first = demo(page).getByRole("button", {
+      name: "Who owns the code?",
+    });
+    const second = demo(page).getByRole("button", {
+      name: "Do I need Tailwind?",
+    });
     await second.click();
     await expect(second).toHaveAttribute("aria-expanded", "true");
     await expect(first).toHaveAttribute("aria-expanded", "false");
@@ -24,7 +28,9 @@ const checks: Record<string, Check> = {
   "alert-dialog": async (page) => {
     const trigger = demo(page).getByRole("button", { name: "Delete project" });
     await trigger.click();
-    const dialog = page.getByRole("alertdialog", { name: "Delete this project?" });
+    const dialog = page.getByRole("alertdialog", {
+      name: "Delete this project?",
+    });
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -118,7 +124,9 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("button", { name: /next/i })).toBeDisabled();
   },
   progress: async (page) => {
-    const bar = demo(page).getByRole("progressbar", { name: "Uploading report" });
+    const bar = demo(page).getByRole("progressbar", {
+      name: "Uploading report",
+    });
     await demo(page).getByRole("button", { name: "Advance" }).click();
     await expect(bar).toHaveAttribute("aria-valuenow", "80");
     await expect(bar).toContainText("80%");
@@ -161,7 +169,9 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("status")).toHaveText("View: Backlog");
   },
   sheet: async (page) => {
-    const trigger = demo(page).getByRole("button", { name: "Filters from left" });
+    const trigger = demo(page).getByRole("button", {
+      name: "Filters from left",
+    });
     await trigger.click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await expect(sheet).toHaveAttribute("data-side", "left");
@@ -267,6 +277,33 @@ const checks: Record<string, Check> = {
     await demo(page).getByText("Remember this device").click();
     await expect(demo(page).getByRole("checkbox", { name: "Remember this device" })).toBeChecked();
   },
+  "radio-group": async (page) => {
+    const group = demo(page).getByRole("radiogroup", {
+      name: "Where reviews run",
+    });
+    const local = group.getByRole("radio", { name: "Local only" });
+    const github = group.getByRole("radio", { name: "GitHub Actions" });
+    const selfHosted = group.getByRole("radio", { name: "Self-hosted runner" });
+    await expect(local).toBeChecked();
+    await expect(selfHosted).toHaveAttribute("aria-disabled", "true");
+    await github.click();
+    await expect(github).toBeChecked();
+    await expect(demo(page).getByRole("status")).toHaveText("Reviews run: GitHub Actions");
+    // Arrows move and select, past the disabled item and around.
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(local).toBeChecked();
+    // Forced colors erase an author's background, so the chosen item needs system colours.
+    await page.emulateMedia({ forcedColors: "active" });
+    const fill = (radio: typeof local) =>
+      radio.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await expect.poll(async () => (await fill(local)) === (await fill(github))).toBe(false);
+    const dot = local.locator('[data-slot="radio-group-indicator"]');
+    expect(await dot.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
+      await fill(local),
+    );
+    await expect(local).toHaveCSS("outline-style", "solid");
+  },
   select: async (page) => {
     const trigger = demo(page).getByRole("combobox", { name: "Stack" });
     await trigger.click();
@@ -281,6 +318,51 @@ const checks: Record<string, Check> = {
     await expect(demo(page).getByRole("status")).toHaveText("Loading");
     await demo(page).getByRole("button", { name: "Show content" }).click();
     await expect(demo(page).getByRole("status")).toContainText("Grace Hopper");
+  },
+  slider: async (page) => {
+    const budget = demo(page).getByRole("slider", {
+      name: "Budget per review",
+    });
+    const low = demo(page).getByRole("slider", { name: "Lowest price" });
+    const high = demo(page).getByRole("slider", { name: "Highest price" });
+    const status = demo(page).getByRole("status").filter({ hasText: "for each review" });
+    await budget.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(status).toHaveText("Up to $7 for each review");
+    await page.keyboard.press("Home");
+    await expect(budget).toHaveValue("1");
+    await page.keyboard.press("End");
+    await expect(budget).toHaveValue("10");
+    await expect(budget).toHaveAttribute("aria-valuetext", "$10");
+
+    // Drag the thumb to the middle of the track with the mouse.
+    const single = demo(page).locator('[data-slot="slider"]').first();
+    const thumb = await single.locator('[data-slot="slider-thumb"]').boundingBox();
+    const track = await single.locator('[data-slot="slider-track"]').boundingBox();
+    if (thumb === null || track === null) throw new Error("the slider is not rendered");
+    await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(track.x + track.width / 2, track.y + track.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(budget).toHaveValue(/^[56]$/);
+
+    await expect(low).toHaveValue("2");
+    await high.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(high).toHaveValue("7");
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const trackElement = single.locator('[data-slot="slider-track"]');
+    await expect(trackElement).toHaveCSS("border-top-style", "solid");
+    await expect(trackElement).toHaveCSS("border-top-width", "1px");
+    const background = (slot: string) =>
+      single
+        .locator(`[data-slot="${slot}"]`)
+        .evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await background("slider-indicator")).not.toBe(await background("slider-track"));
+    await budget.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(single.locator('[data-slot="slider-thumb"]')).toHaveCSS("outline-style", "solid");
   },
   spinner: async (page) => {
     await expect(demo(page).getByRole("status", { name: "Loading projects" })).toBeVisible();

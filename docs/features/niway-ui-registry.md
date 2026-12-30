@@ -19,7 +19,7 @@ paths:
 `niway-ui` is a shadcn registry (`@niway`) of StyleX + Base UI components for projects without
 Tailwind. `shadcn add @niway/<name>` copies the source into the consumer, which then owns it.
 It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `button`, `input`,
-`textarea`, `label`, `field`, `checkbox`, `switch`, `select`, `combobox`, `dialog`,
+`textarea`, `label`, `field`, `checkbox`, `radio-group`, `slider`, `switch`, `select`, `combobox`, `dialog`,
 `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `toast`, `alert`, `badge`,
 `avatar`, `card`, `accordion`, `tabs`, `spinner`, `skeleton`, `table`, `separator`, `empty`,
 `chart`, `drawer`, `drawer-select`, `progress`, `breadcrumb`, `steps` and
@@ -157,6 +157,23 @@ them to the whole site.
   _Reopen when:_ a consumer needs the explorer or scoped themes as an installable item, or a theme
   file gets rules that the rewrite cannot carry over (it keeps only the light and dark
   declarations).
+- A group of radios inside a `Field` wraps each option in `FieldItem`, exported by `field`:
+  otherwise Base UI names every radio after the field's label, even over its own `<label>`.
+  _Rejected:_ wrapping inside `RadioGroupItem` (Base UI throws outside a `Field`); importing
+  Base UI's internal labelable provider into copied consumer code. _Reopen when:_ Base UI lets
+  a radio's own label win inside a `Field`.
+- `slider` keeps Base UI's centred thumb and pads the control by half a thumb plus its shadow,
+  so nothing leaves the container. Keyboard focus is an outline, which keeps the theme's thumb
+  shadow. _Rejected:_ `thumbAlignment="edge"`, which has to measure the thumb in the browser;
+  a box-shadow ring that replaces the shadow. _Reopen when:_ a theme's thumb shadow reaches
+  further than 3px.
+- A range `slider` takes `thumbLabels`, one name per thumb, and a root `aria-label` also names
+  each thumb: Base UI puts it on the group only and leaves the inputs unnamed. _Rejected:_
+  generated names such as "minimum" and "maximum", which would be English copy inside a
+  component. _Reopen when:_ Base UI forwards the root's name to its thumbs.
+- Neobrutalism draws the slider with no fill (`sliderFill` is transparent), as the design
+  reference does; the thumb and the value carry the amount. _Rejected:_ the primary fill of the
+  default theme. _Reopen when:_ the design reference gains a fill.
 
 ## Contracts
 
@@ -257,3 +274,5 @@ them to the whole site.
   (`useDirection`, passed to the portaled positioner and arrow as `data-direction`), not CSS
   `:dir()`: the portal can sit outside the element that carries `dir`, and Base UI places inline
   sides from its provider.
+- Base UI sizes `Slider.Indicator` with an inline `inherit`, which takes the track's border
+  box. `slider` overrides it with a `style`, or an outlined track would be overdrawn.

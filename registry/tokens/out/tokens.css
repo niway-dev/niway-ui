@@ -52,10 +52,14 @@
  *   --toast-icon, --toast-shadow, --progress-fill, --progress-fill-image,
  *   --progress-track, --progress-height, --progress-radius,
  *   --progress-border-width, --step-border-width, --step-current-shadow,
- *   --step-done-foreground, --choice-size, --choice-icon-size,
- *   --choice-icon-stroke, --tooltip-arrow-size, --tooltip-font-size,
- *   --tooltip-line-height, --tooltip-padding-block, --tooltip-padding-inline,
- *   --tooltip-radius, --skeleton-background, --skeleton-radius.
+ *   --step-done-foreground, --choice-size, --choice-dot-size,
+ *   --choice-icon-size, --choice-icon-stroke, --slider-track-height,
+ *   --slider-track-border-width, --slider-track, --slider-fill,
+ *   --slider-thumb-size, --slider-thumb-radius, --slider-thumb-background,
+ *   --slider-thumb-border, --slider-thumb-shadow, --tooltip-arrow-size,
+ *   --tooltip-font-size, --tooltip-line-height, --tooltip-padding-block,
+ *   --tooltip-padding-inline, --tooltip-radius, --skeleton-background,
+ *   --skeleton-radius.
  */
 
 :root,
