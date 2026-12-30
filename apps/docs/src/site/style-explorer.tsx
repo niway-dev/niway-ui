@@ -347,11 +347,12 @@ function Fit({ children, inert }: { children: ReactNode; inert: boolean }) {
     if (!box) return;
     const fit = () => {
       const content = contentWidth(box);
-      const scale = Math.min(
-        1.3,
-        (box.offsetWidth * demoGrowth) / content,
-        demoHeight / box.offsetHeight,
-      );
+      // Base UI lines a select's list up with its trigger as if both were scaled, but the list
+      // is in <body>: any scale here moves it off the trigger.
+      const natural = box.querySelector('[data-slot="select-trigger"]') !== null;
+      const scale = natural
+        ? 1
+        : Math.min(1.3, (box.offsetWidth * demoGrowth) / content, demoHeight / box.offsetHeight);
       box.style.transform = `scale(${scale}) translateX(${(box.offsetWidth - content) / 2}px)`;
     };
     fit();
