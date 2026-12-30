@@ -14,7 +14,7 @@ scheme is recorded in [ADR 0003](docs/adr/0003-distribution-and-update.md).
 
 ### input-group
 
-- New item: `InputGroup`, `InputGroupInput` and `InputGroupAddon`, a text field with an icon, a key or a button inside, or a shaded prefix or suffix. The input is a Base UI Input, so `Field` labels it and marks it invalid or disabled; the wrapper draws the box and follows its state. Cells read the `--field-addon-*` tokens: shaded, bold mono and ruled off in `theme-neobrutalism`.
+- New item: `InputGroup`, `InputGroupInput` and `InputGroupAddon`, a text field with an icon, a key or a button inside, or a shaded prefix or suffix. The input is a Base UI Input, so `Field` labels it and marks it invalid or disabled; the wrapper draws the box and follows its state. Cells read the `--field-addon-*` tokens: shaded, bold mono and ruled off in `theme-neobrutalism`. In forced colors the box takes `--forced-colors-border-width`, as the other fields do.
 
 ### kbd
 

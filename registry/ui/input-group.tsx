@@ -60,7 +60,11 @@ const styles = stylex.create({
     },
     borderRadius: radius.field,
     borderStyle: "solid",
-    borderWidth: layout.fieldBorderWidth,
+    // A theme with borderless fields sets a width here: forced colors erases the shadow.
+    borderWidth: {
+      default: layout.fieldBorderWidth,
+      "@media (forced-colors: active)": layout.forcedFieldBorderWidth,
+    },
     boxShadow: {
       ':has([data-slot="input-group-input"]:focus-visible)': shadows.fieldFocus,
       ':has([data-slot="input-group-input"][data-invalid])': {
@@ -132,6 +136,8 @@ const styles = stylex.create({
     minWidth: 0,
     // The field is already dimmed; dimming the input again would multiply.
     opacity: 1,
+    // The field draws the focus outline; the control rules would add a second one.
+    outlineStyle: "none",
     paddingBlock: 0,
     paddingInline: layout.space3,
     transitionProperty: "color",

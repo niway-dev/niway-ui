@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -159,6 +161,15 @@ const specimens: Record<string, ReactNode> = {
   combobox: menu,
   "drawer-select": menu,
   input: field,
+  "input-group": (
+    <div {...stylex.props(styles.stack)}>
+      <InputGroup>
+        <InputGroupAddon variant="cell">$</InputGroupAddon>
+        <InputGroupInput aria-label="Amount" defaultValue="6.00" />
+      </InputGroup>
+    </div>
+  ),
+  kbd: <Kbd>⌘K</Kbd>,
   textarea: field,
   field,
   label: title("Label"),
