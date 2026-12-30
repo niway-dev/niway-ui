@@ -26,9 +26,10 @@ It currently ships `theme`, `tokens`, `popup` and `field-control` (lib), plus `b
 `pagination`, plus sixteen themes. It is published for
 `https://ui.niway.dev/r/{name}.json`; a push to `main` deploys it once the Cloudflare
 repository secrets exist, and until then the deploy job skips with a warning. The same host
-serves the documentation site: a home page, four guides, one page per component with a live
-demo, the install command, the demo's source, props and accessibility notes, and a page per
-theme. A header select applies any of them to the whole site.
+serves the documentation site: a home page, a style explorer (`/explore/`: every component live,
+in any theme), four guides, one page per component with a live demo, the install command, the
+demo's source, props and accessibility notes, and a page per theme. A header select applies any of
+them to the whole site.
 
 ## How it works
 

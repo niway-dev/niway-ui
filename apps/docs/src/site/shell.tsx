@@ -185,6 +185,9 @@ export function Shell({
           <a href="/components/" {...stylex.props(styles.headerLink)}>
             Components
           </a>
+          <a href="/explore/" {...stylex.props(styles.headerLink)}>
+            Explore
+          </a>
           <a href={repositoryUrl} {...stylex.props(styles.headerLink)}>
             GitHub
           </a>

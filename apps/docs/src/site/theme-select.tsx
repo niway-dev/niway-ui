@@ -14,7 +14,7 @@ const styles = stylex.create({
   box: { width: 180 },
 });
 
-const items = [
+export const styleItems = [
   { value: "default", label: "Default", description: "The tokens without a theme: neutral greys." },
   ...themes.map((theme) => ({ value: theme.id, label: theme.name, description: theme.summary })),
 ];
@@ -27,7 +27,7 @@ const changed = "niway-style-change";
 const sheets = () => [...document.querySelectorAll<HTMLStyleElement>("style[data-niway-style]")];
 
 const known = (value: string | null | undefined) =>
-  items.some((item) => item.value === value) ? (value as string) : "default";
+  styleItems.some((item) => item.value === value) ? (value as string) : "default";
 
 /** The stored choice; with storage blocked, whatever the page shows now. */
 function current(): string {
@@ -44,7 +44,8 @@ function show(choice: string) {
   }
 }
 
-export default function ThemeSelect({ label = "Style" }: { label?: string }) {
+/** The style the page shows, and the way to change it; every control on the page follows. */
+export function useSiteStyle() {
   // Unknown until the script runs, as in the light/dark switch.
   const [choice, setChoice] = useState<string | null>(null);
 
@@ -73,11 +74,17 @@ export default function ThemeSelect({ label = "Style" }: { label?: string }) {
     window.dispatchEvent(new Event(changed));
   };
 
+  return [choice, pick] as const;
+}
+
+export default function ThemeSelect({ label = "Style" }: { label?: string }) {
+  const [choice, pick] = useSiteStyle();
+
   return (
     <div data-js-only="" {...stylex.props(styles.box)}>
       <DrawerSelect
         aria-label={label}
-        items={items}
+        items={styleItems}
         onValueChange={pick}
         placeholder="Theme"
         title="Choose a theme"

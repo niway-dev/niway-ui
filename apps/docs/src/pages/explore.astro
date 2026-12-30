@@ -1,0 +1,14 @@
+---
+import Base from "@/layouts/Base.astro";
+import { scopedStyles } from "@/site/scoped-styles";
+import StyleExplorer from "@/site/style-explorer";
+---
+
+<Base
+  title="Style explorer · niway-ui"
+  description="Every niway-ui component in every style, side by side."
+  wide
+>
+  <style is:inline set:html={scopedStyles()}></style>
+  <StyleExplorer client:only="react" />
+</Base>
