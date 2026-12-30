@@ -121,6 +121,9 @@ const styles = stylex.create({
     flexWrap: "wrap",
     gap: layout.space3,
   },
+  across: {
+    flexDirection: "row",
+  },
   tooltipEdges: {
     alignItems: "center",
     display: "flex",
@@ -217,7 +220,11 @@ function RadioGroupSection() {
             Enterprise
           </Label>
         </RadioGroup>
-        <RadioGroup aria-label="Radio states" defaultValue="invalid" style={styles.row}>
+        <RadioGroup
+          aria-label="Radio states"
+          defaultValue="invalid"
+          style={[styles.row, styles.across]}
+        >
           <RadioGroupItem value="default" aria-label="Unchecked radio" />
           <RadioGroupItem value="invalid" aria-label="Invalid checked radio" aria-invalid="true" />
           <RadioGroupItem value="unchecked" aria-label="Invalid radio" aria-invalid="true" />
