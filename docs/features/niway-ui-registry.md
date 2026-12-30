@@ -188,8 +188,8 @@ them to the whole site.
 - **A cell rounds its own outer corners** by the field radius less `--border-width`, with no
   `overflow: hidden` on the field, which would cut an addon button's focus ring.
   `--field-border-width` cannot be used there because `editorial` sets it to three lengths.
-  _Reopen when:_ a theme gives fields rounded corners and a border width other than
-  `--border-width`.
+  _Reopen when:_ a theme where this shows gives fields rounded corners and a border width other
+  than `--border-width`. `cut-paper` already does (no field border), at about 1px of radius.
 
 ## Contracts
 
