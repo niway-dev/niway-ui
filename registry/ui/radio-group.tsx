@@ -14,7 +14,8 @@
  *
  * Inside a `Field`, Base UI would give every radio the field's label as its
  * name, even over its own `<label>`. Wrap each option in `FieldItem` (the
- * `field` item's Base UI `Field.Item`) so it keeps its own label.
+ * `field` item's Base UI `Field.Item`) so it keeps its own label, with
+ * `FieldLabel` beside the item: around a disabled one it dims it twice.
  *
  * State comes from Base UI's `data-checked`, `data-disabled` and
  * `data-invalid` attributes (and an explicit `aria-invalid="true"`), never
@@ -53,7 +54,8 @@ const styles = stylex.create({
       default: colors.background,
       "@media (forced-colors: active)": {
         "[data-checked]": "Highlight",
-        "[data-disabled][data-disabled][data-checked]": "GrayText",
+        // Disabled wins over invalid: it needs one selector more.
+        "[data-disabled][data-disabled][data-disabled][data-checked]": "GrayText",
         "[data-invalid][data-invalid][data-checked]": "Highlight",
         '[aria-invalid="true"][aria-invalid="true"][data-checked]': "Highlight",
         default: "Canvas",
@@ -66,7 +68,9 @@ const styles = stylex.create({
       default: colors.input,
       "@media (forced-colors: active)": {
         "[data-checked]": "Highlight",
-        "[data-disabled][data-disabled][data-checked]": "GrayText",
+        "[data-disabled][data-disabled][data-disabled]": "GrayText",
+        "[data-invalid][data-invalid][data-checked]": "Highlight",
+        '[aria-invalid="true"][aria-invalid="true"][data-checked]': "Highlight",
         default: "CanvasText",
       },
     },

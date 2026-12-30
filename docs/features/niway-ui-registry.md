@@ -159,6 +159,8 @@ them to the whole site.
   declarations).
 - A group of radios inside a `Field` wraps each option in `FieldItem`, exported by `field`:
   otherwise Base UI names every radio after the field's label, even over its own `<label>`.
+  `FieldLabel` goes beside the item: a disabled `FieldItem` dims both, and a label around the
+  item would dim the circle twice.
   _Rejected:_ wrapping inside `RadioGroupItem` (Base UI throws outside a `Field`); importing
   Base UI's internal labelable provider into copied consumer code. _Reopen when:_ Base UI lets
   a radio's own label win inside a `Field`.
@@ -199,6 +201,8 @@ them to the whole site.
 
 ## Gotchas
 
+- Astro removes an island's `ssr` attribute before React has hydrated it, so it is not a
+  hydration signal: docs e2e tests read React's root on the island (`hydrated()`).
 - StyleX in Astro: keep `stylex.create` out of `.astro` files (PostCSS cannot read them), and
   `@vitejs/plugin-react` 6 runs no Babel, so the StyleX pass is `@rolldown/plugin-babel`.
 - A missing path serves the site's `404.html`, a missing registry item included. The shadcn CLI

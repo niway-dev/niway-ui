@@ -286,6 +286,21 @@ const checks: Record<string, Check> = {
     const selfHosted = group.getByRole("radio", { name: "Self-hosted runner" });
     await expect(local).toBeChecked();
     await expect(selfHosted).toHaveAttribute("aria-disabled", "true");
+    // A disabled option is dimmed once: opacity multiplies down the tree.
+    const dimming = (locator: typeof local) =>
+      locator.evaluate((element) => {
+        let opacity = 1;
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          opacity *= Number(getComputedStyle(node).opacity);
+        }
+        return opacity;
+      });
+    const selfHostedLabel = group.getByText("Self-hosted runner");
+    expect(await dimming(selfHosted)).toBe(0.5);
+    expect(await dimming(selfHostedLabel)).toBe(0.5);
+    expect(await dimming(local)).toBe(1);
+    await group.getByText("Both").click();
+    await expect(group.getByRole("radio", { name: "Both" })).toBeChecked();
     await github.click();
     await expect(github).toBeChecked();
     await expect(demo(page).getByRole("status")).toHaveText("Reviews run: GitHub Actions");

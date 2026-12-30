@@ -26,17 +26,13 @@ export default function RadioGroupDemo() {
         <RadioGroup value={place} onValueChange={setPlace}>
           {places.map((option) => (
             <FieldItem key={option.value}>
-              <FieldLabel>
-                <RadioGroupItem value={option.value} />
-                {option.label}
-              </FieldLabel>
+              <RadioGroupItem value={option.value} />
+              <FieldLabel>{option.label}</FieldLabel>
             </FieldItem>
           ))}
           <FieldItem disabled>
-            <FieldLabel data-disabled="">
-              <RadioGroupItem value="self-hosted" />
-              Self-hosted runner
-            </FieldLabel>
+            <RadioGroupItem value="self-hosted" />
+            <FieldLabel>Self-hosted runner</FieldLabel>
           </FieldItem>
         </RadioGroup>
         <FieldDescription>Self-hosted runners are not set up yet.</FieldDescription>

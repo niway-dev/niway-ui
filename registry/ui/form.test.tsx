@@ -278,6 +278,37 @@ describe("RadioGroup", () => {
     expect(screen.getByRole("radiogroup", { name: "Manual place" })).toBeTruthy();
   });
 
+  it("marks a label beside its item as disabled, from the FieldItem alone", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field>
+        <RadioGroup defaultValue="local">
+          <FieldItem>
+            <RadioGroupItem value="local" />
+            <FieldLabel>Local terminal</FieldLabel>
+          </FieldItem>
+          <FieldItem>
+            <RadioGroupItem value="ci" />
+            <FieldLabel>CI pipeline</FieldLabel>
+          </FieldItem>
+          <FieldItem disabled>
+            <RadioGroupItem value="self-hosted" />
+            <FieldLabel>Self-hosted</FieldLabel>
+          </FieldItem>
+        </RadioGroup>
+      </Field>,
+    );
+
+    const disabled = screen.getByRole("radio", { name: "Self-hosted" });
+    expect(disabled.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByText("Self-hosted").hasAttribute("data-disabled")).toBe(true);
+
+    await user.click(screen.getByText("CI pipeline"));
+    expect(screen.getByRole("radio", { name: "CI pipeline" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+  });
+
   it("keeps each item's own name and the field description inside a FieldItem", () => {
     render(
       <Field>
@@ -336,6 +367,25 @@ describe("RadioGroup", () => {
 });
 
 describe("Slider", () => {
+  it("takes the invalid state and the error of its Field", () => {
+    render(
+      <Field invalid>
+        <Slider defaultValue={[2, 8]} thumbLabels={["Lowest price", "Highest price"]} />
+        <FieldError>Pick a narrower range.</FieldError>
+      </Field>,
+    );
+
+    for (const name of ["Lowest price", "Highest price"]) {
+      const input = screen.getByRole("slider", { name });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(input.closest('[data-slot="slider-thumb"]')?.hasAttribute("data-invalid")).toBe(true);
+      const described = (input.getAttribute("aria-describedby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent);
+      expect(described).toContain("Pick a narrower range.");
+    }
+  });
+
   it("changes with arrows, Home and End", async () => {
     const user = userEvent.setup();
     render(<Slider aria-label="Volume" defaultValue={5} min={0} max={10} />);

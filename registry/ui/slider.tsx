@@ -125,7 +125,8 @@ const styles = stylex.create({
       "[data-invalid][data-invalid]": colors.destructive,
       default: colors.sliderThumbBorder,
       "@media (forced-colors: active)": {
-        "[data-disabled]": "GrayText",
+        // Three selectors, so that disabled wins over the invalid key above.
+        "[data-disabled][data-disabled][data-disabled]": "GrayText",
         default: "CanvasText",
       },
     },
@@ -144,7 +145,11 @@ const styles = stylex.create({
     height: layout.sliderThumbSize,
     outlineColor: {
       "[data-invalid][data-invalid]": colors.destructive,
-      "@media (forced-colors: active)": "Highlight",
+      "@media (forced-colors: active)": {
+        // The invalid key above outranks a plain default, so it is repeated here.
+        "[data-invalid][data-invalid]": "Highlight",
+        default: "Highlight",
+      },
       default: colors.ring,
     },
     outlineOffset: 2,

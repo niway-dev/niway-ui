@@ -86,6 +86,60 @@ test("the radio takes the theme's size and keeps a 38 by 30 hit area", async ({ 
   }
 });
 
+test("radios given a row by the caller sit side by side in it", async ({ page }) => {
+  const first = await box(page.getByRole("radio", { name: "Unchecked radio" }));
+  const second = await box(page.getByRole("radio", { name: "Invalid checked radio" }));
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+});
+
+test("a right to left slider fills from the right and its arrows follow", async ({ page }) => {
+  const root = slider(page, "Right to left slider");
+  const input = page.getByRole("slider", { name: "Right to left slider" });
+  const track = part(root, "track");
+  const thumb = part(root, "thumb");
+  const indicator = part(root, "indicator");
+  await root.scrollIntoViewIfNeeded();
+
+  /** How far along the track, from its left edge, a point lies. */
+  const share = async (x: number) => {
+    const rail = await box(track);
+    return (x - rail.x) / rail.width;
+  };
+  const centre = async (locator: Locator) => {
+    const rect = await box(locator);
+    return rect.x + rect.width / 2;
+  };
+
+  // A quarter of the range is a quarter in from the right.
+  expect(await share(await centre(thumb))).toBeCloseTo(0.75, 1);
+  const rail = await box(track);
+  const fill = await box(indicator);
+  expect(Math.abs(fill.x + fill.width - (rail.x + rail.width))).toBeLessThanOrEqual(3);
+  expect(fill.width / rail.width).toBeCloseTo(0.25, 1);
+
+  await input.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(input).toHaveValue("26");
+  await page.keyboard.press("ArrowRight");
+  await expect(input).toHaveValue("25");
+  await page.keyboard.press("ArrowUp");
+  await expect(input).toHaveValue("26");
+  await page.keyboard.press("End");
+  await expect(input).toHaveValue("100");
+  expect(await share(await centre(thumb))).toBeCloseTo(0, 1);
+
+  await dragTo(page, thumb, rail.x + rail.width * 0.8, rail.y + rail.height / 2);
+  await expect(input).toHaveValue(/^(19|20|21)$/);
+
+  const range = slider(page, "Right to left from");
+  const ends = part(range, "thumb");
+  expect(await centre(ends.first())).toBeGreaterThan(await centre(ends.last()));
+  const between = await box(part(range, "indicator"));
+  expect(Math.abs(between.x - (await centre(ends.last())))).toBeLessThanOrEqual(1);
+  expect(Math.abs(between.x + between.width - (await centre(ends.first())))).toBeLessThanOrEqual(1);
+});
+
 test("the slider draws the reference track and thumb, the fill inside the track", async ({
   page,
 }) => {
@@ -192,6 +246,35 @@ test.describe("forced colors", () => {
     await page.keyboard.press("ArrowDown");
     await expect(team).toBeFocused();
     await expect(team).toHaveCSS("outline-style", "solid");
+  });
+
+  /** The colour a system colour keyword computes to. */
+  const system = (page: Page, keyword: string) =>
+    page.evaluate((name) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = name;
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, keyword);
+
+  test("disabled and invalid keep their system colours", async ({ page }) => {
+    const gray = await system(page, "GrayText");
+    const highlight = await system(page, "Highlight");
+    const radio = (name: string) => page.getByRole("radio", { name, exact: true });
+
+    await expect(radio("Enterprise")).toHaveCSS("border-top-color", gray);
+    await expect(radio("Disabled invalid radio")).toHaveCSS("border-top-color", gray);
+    await expect(radio("Invalid checked radio")).toHaveCSS("border-top-color", highlight);
+
+    const locked = part(slider(page, "Disabled invalid slider"), "thumb");
+    await expect(locked).toHaveCSS("border-top-color", gray);
+
+    const invalid = part(slider(page, "Invalid slider"), "thumb");
+    await page.getByRole("slider", { name: "Invalid slider", exact: true }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(invalid).toHaveCSS("outline-style", "solid");
+    await expect(invalid).toHaveCSS("outline-color", highlight);
   });
 
   test("sliders keep the track, fill, thumb and focus visible", async ({ page }) => {

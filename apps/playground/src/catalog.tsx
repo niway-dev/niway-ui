@@ -221,6 +221,12 @@ function RadioGroupSection() {
           <RadioGroupItem value="default" aria-label="Unchecked radio" />
           <RadioGroupItem value="invalid" aria-label="Invalid checked radio" aria-invalid="true" />
           <RadioGroupItem value="unchecked" aria-label="Invalid radio" aria-invalid="true" />
+          <RadioGroupItem
+            value="locked"
+            aria-label="Disabled invalid radio"
+            aria-invalid="true"
+            disabled
+          />
         </RadioGroup>
         <RadioGroup aria-label="Locked plan" defaultValue="on" disabled>
           <Label style={styles.row}>
@@ -255,6 +261,21 @@ function SliderSection() {
         </Slider>
         <Slider aria-label="Disabled slider" defaultValue={60} disabled />
         <Slider aria-label="Invalid slider" defaultValue={30} aria-invalid="true" />
+        <Slider
+          aria-label="Disabled invalid slider"
+          defaultValue={70}
+          aria-invalid="true"
+          disabled
+        />
+        <DirectionProvider direction="rtl">
+          <div dir="rtl" {...stylex.props(styles.column)}>
+            <Slider aria-label="Right to left slider" defaultValue={25} />
+            <Slider
+              defaultValue={[10, 40]}
+              thumbLabels={["Right to left from", "Right to left to"]}
+            />
+          </div>
+        </DirectionProvider>
         <Slider aria-label="Level" defaultValue={50} orientation="vertical" />
       </div>
     </Section>

@@ -45,7 +45,8 @@ Every styled part takes `style` (StyleX styles) instead of `className`.
 - Name the group with `aria-labelledby`, `aria-label` or a `FieldLabel` in the same `Field`.
 - Name each item with a wrapping or sibling `label`, `aria-label` or `aria-labelledby`. Inside a
   `Field`, wrap each option in `FieldItem`: without it, every radio takes the field's label as its
-  name.
+  name. Put `FieldLabel` beside the item, not around it: a label around a disabled item dims it a
+  second time.
 - The circle is 16px by default and 26px in `theme-neobrutalism`; its invisible hit area is at
   least 38 by 30px.
 - In forced colors the chosen item is filled with the system highlight colour.
